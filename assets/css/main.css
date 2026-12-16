@@ -68,6 +68,7 @@ base → layouts → blocks → sections → utils.
 @import "./sections/home.css";
 @import "./sections/catalog.css";
 @import "./sections/product.css";
+@import "./sections/cart.css";
 @import "./sections/planner.css";
 @import "./sections/auth.css";
 @import "./sections/backups.css";

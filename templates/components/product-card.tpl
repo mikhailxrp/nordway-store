@@ -5,6 +5,7 @@
 $product['discount_percent'] и $product['meta_line'].
 */
 $productUrl = HOST . 'product/' . $product['slug'];
+$returnTo   = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/catalog', PHP_URL_PATH) ?: '/catalog');
 ?>
 <article class="product-card">
 	<div class="product-card__media">
@@ -49,5 +50,12 @@ $productUrl = HOST . 'product/' . $product['slug'];
 				<span class="product-card__old-price"><?= e(formatPrice((int)$product['old_price'])) ?></span>
 			<?php endif; ?>
 		</div>
+		<form method="post" action="<?= HOST ?>cart/add">
+			<?= csrfField() ?>
+			<input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>">
+			<input type="hidden" name="quantity" value="1">
+			<input type="hidden" name="return_to" value="<?= e($returnTo) ?>">
+			<button class="btn btn--dark btn--full" type="submit">В корзину</button>
+		</form>
 	</div>
 </article>

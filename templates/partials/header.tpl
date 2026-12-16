@@ -1,7 +1,12 @@
 <?php
+require_once ROOT . 'app/services/cart.php';
+
 $publicPath    = trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
 $publicSection = explode('/', $publicPath)[0] ?? '';
 $isCatalogNav  = in_array($publicSection, ['catalog', 'product'], true);
+$cartCount     = getCartTotalCount();
+$flashSuccess  = getFlash('success');
+$flashError    = getFlash('error');
 ?>
 <header class="store-header store-header--page">
 	<div class="store-header__bar" data-announcement-bar>
@@ -59,6 +64,19 @@ $isCatalogNav  = in_array($publicSection, ['catalog', 'product'], true);
 					</svg>
 				</button>
 
+				<a class="store-header__icon-action"
+					href="<?= HOST ?>cart"
+					aria-label="Корзина<?= $cartCount > 0 ? ', товаров: ' . (int)$cartCount : '' ?>"<?= $publicSection === 'cart' ? ' aria-current="page"' : '' ?>>
+					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+						<circle cx="9" cy="20" r="1.5"></circle>
+						<circle cx="17" cy="20" r="1.5"></circle>
+						<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 8H7"></path>
+					</svg>
+					<?php if ($cartCount > 0): ?>
+						<span class="counter-badge store-header__badge"><?= (int)$cartCount ?></span>
+					<?php endif; ?>
+				</a>
+
 				<button class="store-header__icon-action store-header__burger" type="button" data-mobile-nav-open aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Открыть меню навигации">
 					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false">
 						<path d="M4 7h16M4 12h16M4 17h16"></path>
@@ -83,6 +101,7 @@ $isCatalogNav  = in_array($publicSection, ['catalog', 'product'], true);
 			<ul class="mobile-nav__list">
 				<li><a class="mobile-nav__link" href="<?= HOST ?>"<?= $publicSection === '' ? ' aria-current="page"' : '' ?>>Главная</a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>catalog"<?= $isCatalogNav ? ' aria-current="page"' : '' ?>>Каталог снаряжения</a></li>
+				<li><a class="mobile-nav__link" href="<?= HOST ?>cart"<?= $publicSection === 'cart' ? ' aria-current="page"' : '' ?>>Корзина<?= $cartCount > 0 ? ' (' . (int)$cartCount . ')' : '' ?></a></li>
 				<?php if (isAdmin()): ?>
 					<li><a class="mobile-nav__link" href="<?= HOST ?>admin">Панель управления</a></li>
 				<?php endif; ?>
@@ -93,3 +112,36 @@ $isCatalogNav  = in_array($publicSection, ['catalog', 'product'], true);
 		</div>
 	</div>
 </div>
+
+<?php if ($flashSuccess !== null || $flashError !== null): ?>
+	<div class="container store-flash">
+		<?php if ($flashSuccess !== null): ?>
+			<div class="alert alert--success" role="status" data-alert>
+				<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+					<path d="M20 6L9 17l-5-5"></path>
+				</svg>
+				<div class="alert__content"><?= e($flashSuccess) ?></div>
+				<button class="alert__close" type="button" data-alert-close aria-label="Закрыть уведомление">
+					<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+						<path d="M18 6L6 18M6 6l12 12"></path>
+					</svg>
+				</button>
+			</div>
+		<?php endif; ?>
+
+		<?php if ($flashError !== null): ?>
+			<div class="alert alert--error" role="alert" data-alert>
+				<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+					<circle cx="12" cy="12" r="9"></circle>
+					<path d="M12 8v5M12 16h.01"></path>
+				</svg>
+				<div class="alert__content"><?= e($flashError) ?></div>
+				<button class="alert__close" type="button" data-alert-close aria-label="Закрыть уведомление">
+					<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+						<path d="M18 6L6 18M6 6l12 12"></path>
+					</svg>
+				</button>
+			</div>
+		<?php endif; ?>
+	</div>
+<?php endif; ?>

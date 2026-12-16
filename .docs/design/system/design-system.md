@@ -68,7 +68,7 @@
 Файлы стилей в `assets/css/`:
 - `base/`: `fonts.css`, `vars.css`, `reset.css`, `base.css`
 - `blocks/`: `button.css`, `input.css`, `card.css`, `badge.css`, `table.css`, `modal.css`, `alert.css`, `nav.css`, `ds-layout.css`, `ds-sidebar.css`, `ds-showcase.css`, `app-components.css`, `store-shell.css`, `admin-shell.css` (+ базовые модули админки)
-- `sections/`: `hero.css`, `home.css`, `catalog.css` (включая `.catalog-sidebar--static` для статичного списка категорий на мобильных и подсветку `.catalog-sidebar__cat-btn[aria-current="page"]`), `product.css`, `planner.css` (+ секции админки)
+- `sections/`: `hero.css`, `home.css`, `catalog.css` (включая `.catalog-sidebar--static` для статичного списка категорий на мобильных и подсветку `.catalog-sidebar__cat-btn[aria-current="page"]`), `product.css`, `cart.css` (раскладка `/cart`, `/checkout`, `/checkout/done` и флеш-уведомления `.store-flash`), `planner.css` (+ секции админки)
 - `utils/`: `utils.css`
 
 Интерактивные ES-модули в `assets/js/modules/` (подключены в `assets/js/main.js` на `DOMContentLoaded`):

@@ -37,6 +37,14 @@
 				<span>Категории</span>
 			</span>
 		</a>
+		<a class="admin-sidebar__link" href="<?= HOST ?>admin/orders"<?= $adminSection === 'orders' ? ' aria-current="page"' : '' ?>>
+			<span class="admin-sidebar__link-main">
+				<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+					<path d="M6 2h9l5 5v15H6zM15 2v5h5"></path>
+				</svg>
+				<span>Заказы</span>
+			</span>
+		</a>
 	</nav>
 
 	<nav class="admin-sidebar__group" aria-label="Контент и система">

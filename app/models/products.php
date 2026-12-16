@@ -123,6 +123,78 @@ function getPublishedProductBySlug(string $slug): array|false
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
+function getPublishedProductById(int $id): array|false
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'SELECT products.id, products.name, products.slug, products.sku,
+                products.price, products.old_price, products.weight_g, products.is_published
+         FROM products
+         WHERE products.id = :id AND products.is_published = 1
+         LIMIT 1'
+    );
+    $stmt->execute([':id' => $id]);
+
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+function getPublishedProductsByIds(array $ids): array
+{
+    $cleanIds = [];
+    foreach ($ids as $id) {
+        $intId = (int)$id;
+        if ($intId > 0) {
+            $cleanIds[$intId] = $intId;
+        }
+    }
+
+    if ($cleanIds === []) {
+        return [];
+    }
+
+    $pdo          = getDB();
+    $placeholders = [];
+    $params       = [];
+    $index        = 0;
+
+    foreach ($cleanIds as $intId) {
+        $key            = ':id_' . $index;
+        $placeholders[] = $key;
+        $params[$key]   = $intId;
+        $index++;
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT products.id, products.name, products.slug, products.sku,
+                products.price, products.old_price, products.weight_g,
+                (
+                    SELECT files.variants
+                    FROM product_images
+                    INNER JOIN files ON files.id = product_images.file_id
+                    WHERE product_images.product_id = products.id
+                    ORDER BY product_images.sort_order ASC, product_images.id ASC
+                    LIMIT 1
+                ) AS cover_variants
+         FROM products
+         WHERE products.is_published = 1
+           AND products.id IN (' . implode(', ', $placeholders) . ')'
+    );
+
+    foreach ($params as $key => $value) {
+        $stmt->bindValue($key, $value, PDO::PARAM_INT);
+    }
+
+    $stmt->execute();
+    $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+    $byId = [];
+    foreach ($rows as $row) {
+        $byId[(int)$row['id']] = $row;
+    }
+
+    return $byId;
+}
+
 function getProductBySku(string $sku): array|false
 {
     $pdo  = getDB();

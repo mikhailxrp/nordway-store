@@ -170,6 +170,51 @@ PHP с расширением GD; без него каталог пропуск�
 
 ---
 
+### `orders` — заказы покупателей
+
+Заказы, оформленные покупателями без регистрации через `/checkout`. Суммы фиксируются в рублях на сервере по актуальным ценам товаров и тарифам доставки из `config/shop.php`.
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `number` | TEXT NOT NULL UNIQUE | Человекочитаемый номер заказа формата `NW-{ГГММДД}-{id, 5 цифр}` |
+| `customer_name` | TEXT NOT NULL | Имя покупателя (до 100 символов) |
+| `phone` | TEXT NOT NULL | Телефон покупателя |
+| `email` | TEXT NOT NULL | Email покупателя |
+| `delivery_method` | TEXT NOT NULL | Ключ способа доставки из `config/shop.php` (`pickup`, `courier`) |
+| `delivery_address` | TEXT NOT NULL DEFAULT '' | Адрес доставки (заполняется для курьерской доставки) |
+| `payment_method` | TEXT NOT NULL | Ключ способа оплаты из `config/shop.php` (`on_delivery`) |
+| `comment` | TEXT NOT NULL DEFAULT '' | Комментарий покупателя к заказу |
+| `status` | TEXT NOT NULL DEFAULT 'new' | `new` \| `processing` \| `shipped` \| `completed` \| `cancelled` |
+| `items_total` | INTEGER NOT NULL | Сумма позиций в рублях |
+| `delivery_price` | INTEGER NOT NULL | Стоимость доставки в рублях |
+| `total` | INTEGER NOT NULL | Итоговая сумма заказа (`items_total + delivery_price`) |
+| `created_at` | TEXT NOT NULL | Дата создания (UTC) |
+| `updated_at` | TEXT NOT NULL | Дата последнего обновления (UTC) |
+
+Индексы: `idx_orders_status (status)`, `idx_orders_created_at (created_at)`
+
+---
+
+### `order_items` — позиции заказа
+
+Снимок позиций заказа на момент оформления. При удалении товара из каталога `product_id` сбрасывается в `NULL`, а название, артикул, цена и вес остаются в истории заказа.
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `order_id` | INTEGER NOT NULL → `orders(id)` ON DELETE CASCADE | Заказ |
+| `product_id` | INTEGER NULL → `products(id)` ON DELETE SET NULL | Товар в каталоге (`NULL`, если товар удалён) |
+| `name` | TEXT NOT NULL | Название товара на момент заказа |
+| `sku` | TEXT NOT NULL | Артикул товара на момент заказа |
+| `price` | INTEGER NOT NULL | Цена за единицу в рублях на момент заказа |
+| `quantity` | INTEGER NOT NULL | Количество (1–10) |
+| `weight_g` | INTEGER NULL | Вес единицы товара в граммах |
+
+Индексы: `idx_order_items_order (order_id)`
+
+---
+
 ### `posts` — референс-сущность
 
 Пример, по которому строятся остальные таблицы. Удалить при старте
@@ -309,6 +354,8 @@ PHP с расширением GD; без него каталог пропуск�
 categories 1 ── n products        products.category_id      → categories.id  ON DELETE RESTRICT
 products   1 ── n product_images  product_images.product_id → products.id    ON DELETE CASCADE
 files      1 ── n product_images  product_images.file_id    → files.id       ON DELETE SET NULL
+orders     1 ── n order_items     order_items.order_id      → orders.id      ON DELETE CASCADE
+products   1 ── n order_items     order_items.product_id    → products.id    ON DELETE SET NULL
 files      1 ── n posts           posts.cover_file_id       → files.id       ON DELETE SET NULL
 files      1 ── n pages           pages.cover_file_id       → files.id       ON DELETE SET NULL
 users      1 ── n files           files.uploaded_by         → users.id       ON DELETE SET NULL

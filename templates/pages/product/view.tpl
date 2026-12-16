@@ -121,6 +121,28 @@ $primaryImage    = $images[0] ?? null;
 					<?php if ($product['short_description'] !== ''): ?>
 						<p class="product-buy-box__lead"><?= nl2br(e($product['short_description'])) ?></p>
 					<?php endif; ?>
+
+					<form class="product-buy-box__actions" method="post" action="<?= HOST ?>cart/add">
+						<?= csrfField() ?>
+						<input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>">
+						<input type="hidden" name="return_to" value="/product/<?= e($product['slug']) ?>">
+
+						<div class="counter-input" data-counter>
+							<button class="counter-input__btn" type="button" data-counter-dec aria-label="Уменьшить количество">−</button>
+							<label class="sr-only" for="product-qty">Количество</label>
+							<input class="counter-input__value" id="product-qty" name="quantity" type="number" min="1" max="10" value="1" data-counter-value>
+							<button class="counter-input__btn" type="button" data-counter-inc aria-label="Увеличить количество">+</button>
+						</div>
+
+						<button class="btn btn--primary btn--lg btn--full" type="submit">
+							<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+								<circle cx="9" cy="20" r="1.5"></circle>
+								<circle cx="17" cy="20" r="1.5"></circle>
+								<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 8H7"></path>
+							</svg>
+							<span>В корзину</span>
+						</button>
+					</form>
 				</div>
 			</section>
 
