@@ -1,0 +1,187 @@
+/*
+Боковая навигация страниц дизайн-системы (только вертикальный сайдбар слева).
+Все цвета — в :root с парным блоком .dark-mode.
+Без JS панель остаётся открытой; JS добавляет .ds-sidebar--collapsible на <900px.
+*/
+
+:root {
+	--ds-sidebar-bg: var(--color-surface);
+	--ds-sidebar-border: var(--color-border);
+	--ds-sidebar-title-color: var(--color-text);
+	--ds-sidebar-label-color: var(--color-text-muted);
+	--ds-sidebar-link-color: var(--color-text-secondary);
+	--ds-sidebar-link-hover-bg: var(--color-bg);
+	--ds-sidebar-link-hover-color: var(--color-text);
+	--ds-sidebar-link-active-bg: var(--color-accent-soft);
+	--ds-sidebar-link-active-color: var(--color-accent-text);
+	--ds-sidebar-link-active-border: var(--color-accent);
+	--ds-sidebar-toggle-bg: var(--color-bg);
+	--ds-sidebar-toggle-color: var(--color-text);
+	--ds-sidebar-toggle-border: var(--color-border);
+}
+
+.dark-mode {
+	--ds-sidebar-link-active-color: var(--color-accent-hover);
+}
+
+.ds-sidebar {
+	background-color: var(--ds-sidebar-bg);
+	border-bottom: 1px solid var(--ds-sidebar-border);
+	position: sticky;
+	top: 0;
+	z-index: 50;
+
+	@media (min-width: 900px) {
+		border-bottom: 0;
+		border-right: 1px solid var(--ds-sidebar-border);
+	}
+}
+
+.ds-sidebar__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	padding: var(--space-3) var(--space-4);
+
+	@media (min-width: 900px) {
+		flex-direction: column;
+		align-items: stretch;
+		gap: var(--space-3);
+		padding: var(--space-5) var(--space-5) var(--space-4);
+		border-bottom: 1px solid var(--ds-sidebar-border);
+	}
+}
+
+.ds-sidebar__title {
+	font-family: var(--font-heading);
+	font-size: var(--text-base);
+	font-weight: var(--weight-extrabold);
+	color: var(--ds-sidebar-title-color);
+	line-height: 1.25;
+	text-decoration: none;
+}
+
+.ds-sidebar__title:hover {
+	color: var(--color-accent-text);
+}
+
+.ds-sidebar__controls {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+.ds-sidebar__theme-btn {
+	min-height: 44px;
+	padding: 0 var(--space-3);
+	border: 1px solid var(--ds-sidebar-toggle-border);
+	border-radius: var(--radius-md);
+	background-color: var(--ds-sidebar-toggle-bg);
+	color: var(--ds-sidebar-toggle-color);
+	font-size: var(--text-xs);
+	font-weight: var(--weight-semibold);
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	cursor: pointer;
+
+	@media (min-width: 900px) {
+		width: 100%;
+		justify-content: center;
+	}
+}
+
+.ds-sidebar__toggle {
+	min-height: 44px;
+	padding: 0 var(--space-4);
+	border: 1px solid var(--ds-sidebar-toggle-border);
+	border-radius: var(--radius-md);
+	background-color: var(--ds-sidebar-toggle-bg);
+	color: var(--ds-sidebar-toggle-color);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold);
+	cursor: pointer;
+
+	@media (min-width: 900px) {
+		display: none;
+	}
+}
+
+.ds-sidebar__panel {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+	padding: var(--space-4);
+	max-height: calc(100vh - 68px);
+	overflow-y: auto;
+	border-top: 1px solid var(--ds-sidebar-border);
+	background-color: var(--ds-sidebar-bg);
+
+	@media (min-width: 900px) {
+		display: flex;
+		max-height: none;
+		overflow-y: visible;
+		border-top: 0;
+		padding: var(--space-5);
+	}
+}
+
+.ds-sidebar--collapsible .ds-sidebar__panel {
+	@media (max-width: 899px) {
+		display: none;
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: 100%;
+		box-shadow: var(--shadow-lg);
+	}
+}
+
+.ds-sidebar--collapsible.is-open .ds-sidebar__panel {
+	@media (max-width: 899px) {
+		display: flex;
+	}
+}
+
+.ds-sidebar__group {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.ds-sidebar__group-label {
+	padding: 0 var(--space-3) var(--space-2);
+	font-size: var(--text-xs);
+	font-weight: var(--weight-semibold);
+	color: var(--ds-sidebar-label-color);
+}
+
+.ds-sidebar__link {
+	display: flex;
+	align-items: center;
+	min-height: 44px;
+	padding: var(--space-2) var(--space-3);
+	border-radius: var(--radius-md);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold);
+	color: var(--ds-sidebar-link-color);
+	text-decoration: none;
+	transition: background-color var(--transition-fast),
+		color var(--transition-fast);
+}
+
+.ds-sidebar__link--sub {
+	font-weight: var(--weight-medium);
+	padding-left: var(--space-4);
+}
+
+.ds-sidebar__link:hover {
+	background-color: var(--ds-sidebar-link-hover-bg);
+	color: var(--ds-sidebar-link-hover-color);
+}
+
+.ds-sidebar__link--active {
+	background-color: var(--ds-sidebar-link-active-bg);
+	color: var(--ds-sidebar-link-active-color);
+}

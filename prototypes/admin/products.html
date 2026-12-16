@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Управление товарами в админ-панели NORDWAY: поиск, фильтры по категории и статусу, цены, вес, остатки и быстрое редактирование.">
+	<title>Товары — Панель управления NORDWAY</title>
+	<link rel="icon" type="image/svg+xml" href="../../assets/favicon/favicon.svg">
+	<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon/favicon-32x32.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="../../assets/favicon/apple-touch-icon.png">
+	<meta name="theme-color" content="#202820">
+	<link rel="stylesheet" href="../../assets/css/main.css">
+</head>
+<body>
+	<div class="admin-shell">
+		<div class="admin-sidebar__backdrop" data-admin-backdrop hidden></div>
+
+		<aside class="admin-sidebar" id="admin-sidebar" data-admin-sidebar aria-label="Навигация админ-панели">
+			<div class="admin-sidebar__head">
+				<a class="brand-logo brand-logo--inverse" href="dashboard.html">
+					<svg class="icon icon--lg" viewBox="0 0 32 24" fill="none" aria-hidden="true" focusable="false">
+						<path d="M2 21L11 5l6 9 4-6 9 13" stroke="#F5F3EE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+						<path d="M8.5 9.5L11 5l3 4.5" stroke="#D87936" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+					</svg>
+					<span>NORDWAY</span>
+				</a>
+				<button class="admin-sidebar__close" type="button" data-admin-nav-close aria-label="Закрыть меню">
+					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+				</button>
+			</div>
+
+			<nav class="admin-sidebar__group" aria-label="Основные разделы">
+				<span class="admin-sidebar__group-label">Магазин</span>
+				<a class="admin-sidebar__link" href="dashboard.html">
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+						<span>Дашборд</span>
+					</span>
+				</a>
+				<a class="admin-sidebar__link" href="products.html" aria-current="page">
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M6 7h12v13H6zM9 7V5a3 3 0 0 1 6 0v2"></path></svg>
+						<span>Товары</span>
+					</span>
+					<span class="admin-sidebar__count">248</span>
+				</a>
+				<a class="admin-sidebar__link" href="product-form.html">
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg>
+						<span>Добавить товар</span>
+					</span>
+				</a>
+				<a class="admin-sidebar__link" href="dashboard.html#recent-orders">
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M6 2h9l5 5v15H6zM15 2v5h5"></path></svg>
+						<span>Заказы</span>
+					</span>
+					<span class="admin-sidebar__count">18</span>
+				</a>
+			</nav>
+
+			<div class="admin-sidebar__footer">
+				<a class="admin-sidebar__link" href="../catalog.html">Открыть каталог на сайте</a>
+				<a class="admin-sidebar__link" href="login.html">Выйти из панели</a>
+			</div>
+		</aside>
+
+		<div class="admin-workspace">
+			<header class="admin-topbar">
+				<div class="admin-topbar__left">
+					<button class="store-header__icon-action admin-topbar__burger" type="button" data-admin-nav-open aria-expanded="false" aria-controls="admin-sidebar" aria-label="Открыть боковое меню">
+						<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+					</button>
+					<span class="text-small">Каталог товаров</span>
+				</div>
+
+				<div class="admin-topbar__actions">
+					<span class="admin-topbar__user">
+						<span class="avatar avatar--sm">АД</span>
+						<span>admin@nordway.local</span>
+					</span>
+					<button class="store-header__icon-action" type="button" data-theme-toggle aria-label="Переключить светлую и тёмную тему">
+						<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+					</button>
+				</div>
+			</header>
+
+			<main class="admin-main" data-admin-products>
+				<header class="admin-page-head">
+					<div>
+						<h1 class="admin-page-head__title">Товары каталога</h1>
+						<p class="admin-page-head__subtitle" data-admin-products-count aria-live="polite">Показано 7 из 7</p>
+					</div>
+					<div class="admin-page-head__actions">
+						<a class="btn btn--primary" href="product-form.html">Добавить товар</a>
+					</div>
+				</header>
+
+				<section class="admin-panel" aria-label="Фильтры и таблица товаров">
+					<div class="admin-toolbar">
+						<div class="field">
+							<label class="field__label" for="admin-search">Поиск по названию или артикулу</label>
+							<div class="input-icon-wrap">
+								<svg class="input-icon-wrap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+								<input class="input" id="admin-search" type="search" placeholder="Например: Traverse или NW-TRV" data-admin-search>
+							</div>
+						</div>
+
+						<div class="field">
+							<label class="field__label" for="admin-category">Категория</label>
+							<span class="select">
+								<select class="input" id="admin-category" data-admin-category>
+									<option value="all">Все категории</option>
+									<option value="backpacks">Рюкзаки</option>
+									<option value="tents">Палатки</option>
+									<option value="footwear">Обувь</option>
+									<option value="clothing">Одежда</option>
+									<option value="sleeping">Спальные системы</option>
+									<option value="accessories">Аксессуары</option>
+								</select>
+							</span>
+						</div>
+
+						<div class="field">
+							<label class="field__label" for="admin-status">Наличие</label>
+							<span class="select">
+								<select class="input" id="admin-status" data-admin-status>
+									<option value="all">Любой статус</option>
+									<option value="active">В наличии</option>
+									<option value="low">Малый остаток</option>
+									<option value="out">Нет в наличии</option>
+								</select>
+							</span>
+						</div>
+
+						<button class="btn btn--secondary" type="button" data-admin-reset>Сбросить</button>
+					</div>
+
+					<div class="table-scroll">
+						<table class="table admin-products-table">
+							<caption class="sr-only">Таблица товаров интернет-магазина NORDWAY</caption>
+							<thead>
+								<tr>
+									<th scope="col">
+										<label class="sr-only" for="select-all-products">Выбрать все товары</label>
+										<input class="control__input" id="select-all-products" type="checkbox" data-select-all>
+									</th>
+									<th scope="col">Товар</th>
+									<th scope="col">Категория</th>
+									<th scope="col">Вес</th>
+									<th scope="col">Цена</th>
+									<th scope="col">Остаток</th>
+									<th scope="col">Статус</th>
+									<th scope="col" class="table__col-actions">Действия</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr data-admin-product-row data-search="Рюкзак NORDWAY Traverse 65 NW-TRV65-GR" data-category="backpacks" data-status="active">
+									<td class="admin-products-table__check"><input class="control__input" type="checkbox" data-row-check aria-label="Выбрать Рюкзак Traverse 65"></td>
+									<td class="admin-products-table__product">
+										<div class="admin-product-cell">
+											<img class="admin-product-cell__thumb" src="../../assets/img/products/backpack-traverse-65.webp" alt="Рюкзак Traverse 65" width="52" height="52" loading="lazy">
+											<div>
+												<a class="admin-product-cell__title" href="product-form.html">Рюкзак NORDWAY Traverse 65</a>
+												<span class="admin-product-cell__sku">NW-TRV65-GR / 3 варианта</span>
+											</div>
+										</div>
+									</td>
+									<td class="admin-products-table__meta" data-label="Категория">Рюкзаки</td>
+									<td class="tabular-nums admin-products-table__meta" data-label="Вес">2 300 г</td>
+									<td class="tabular-nums admin-products-table__meta admin-products-table__price" data-label="Цена"><strong>24 990 ₽</strong></td>
+									<td class="tabular-nums admin-products-table__meta" data-label="Остаток">14 шт.</td>
+									<td class="admin-products-table__status"><span class="badge badge--success">В наличии</span></td>
+									<td class="table__actions admin-products-table__actions">
+										<a class="btn btn--secondary btn--sm" href="product-form.html">Изменить</a>
+										<button class="btn btn--danger btn--sm" type="button" data-toast-trigger data-toast-variant="warning" data-toast-message="Удаление товара подтверждается через POST-запрос и CSRF-токен.">Удалить</button>
+									</td>
+								</tr>
+
+								<tr data-admin-product-row data-search="Палатка NORDWAY Ultralight 2 NW-TNT02-GR" data-category="tents" data-status="low">
+									<td class="admin-products-table__check"><input class="control__input" type="checkbox" data-row-check aria-label="Выбрать Палатка Ultralight 2"></td>
+									<td class="admin-products-table__product">
+										<div class="admin-product-cell">
+											<img class="admin-product-cell__thumb" src="../../assets/img/products/tent-ultralight-2.webp" alt="Палатка Ultralight 2" width="52" height="52" loading="lazy">
+											<div>
+												<a class="admin-product-cell__title" href="product-form.html">Палатка NORDWAY Ultralight 2</a>
+												<span class="admin-product-cell__sku">NW-TNT02-GR / 1 вариант</span>
+											</div>
+										</div>
+									</td>
+									<td class="admin-products-table__meta" data-label="Категория">Палатки</td>
+									<td class="tabular-nums admin-products-table__meta" data-label="Вес">1 650 г</td>
+									<td class="tabular-nums admin-products-table__meta admin-products-table__price" data-label="Цена"><strong>28 990 ₽</strong></td>
+									<td class="tabular-nums admin-products-table__meta" data-label="Остаток">2 шт.</td>
+									<td class="admin-products-table__status"><span class="badge badge--warning">Малый остаток</span></td>
+									<td class="table__actions admin-products-table__actions">
+										<a class="btn btn--secondary btn--sm" href="product-form.html">Изменить</a>
+										<button class="btn btn--danger btn--sm" type="button" data-toast-trigger data-toast-variant="warning" data-toast-message="Удаление товара подтверждается через POST-запрос.">Удалить</button>
+									</td>
+								</tr>
+
+								<tr data-admin-product-row data-search="Палатка NORDWAY Peak 3 NW-TNT03-OL" data-category="tents" data-status="active">
+									<td class="admin-products-table__check"><input class="control__input" type="checkbox" data-row-check aria-label="Выбрать Палатка Peak 3"></td>
+									<td class="admin-products-table__product">
+										<div class="admin-product-cell">
+											<img class="admin-product-cell__thumb" src="../../assets/img/products/tent-peak-3.webp" alt="Палатка Peak 3" width="52" height="52" loading="lazy">
+											<div>
+												<a class="admin-product-cell__title" href="product-form.html">Палатка NORDWAY Peak 3</a>
+												<span class="admin-product-cell__sku">NW-TNT03-OL / 2 варианта</span>
+											</div>
+										</div>
+									</td>
+									<td class="admin-products-table__meta" data-label="Категория">Палатки</td>
+									<td class="tabular-nums admin-products-table__meta" data-label="Вес">2 900 г</td>
+									<td class="tabular-nums admin-products-table__meta admin-products-table__price" data-label="Цена"><strong>24 990 ₽</strong></td>
+									<td class="tabular-nums admin-products-table__meta" data-label="Остаток">9 шт.</td>
+									<td class="admin-products-table__status"><span class="badge badge--success">В наличии</span></td>
+									<td class="table__actions admin-products-table__actions">
+										<a class="btn btn--secondary btn--sm" href="product-form.html">Изменить</a>
+										<button class="btn btn--danger btn--sm" type="button" data-toast-trigger data-toast-variant="warning" data-toast-message="Удаление товара подтверждается через POST-запрос.">Удалить</button>
+									</td>
+								</tr>
+
+								<tr data-admin-product-row data-search="Ботинки NORDWAY Ridge GTX NW-BTS-RDG" data-category="footwear" data-status="active">
+									<td class="admin-products-table__check"><input class="control__input" type="checkbox" data-row-check aria-label="Выбрать Ботинки Ridge GTX"></td>
+									<td class="admin-products-table__product">
+										<div class="admin-product-cell">
+											<img class="admin-product-cell__thumb" src="../../assets/img/products/boots-ridge-gtx.webp" alt="Ботинки Ridge GTX" width="52" height="52" loading="lazy">
+											<div>
+												<a class="admin-product-cell__title" href="product-form.html">Ботинки NORDWAY Ridge GTX</a>
+												<span class="admin-product-cell__sku">NW-BTS-RDG / 7 размеров</span>
+											</div>
+										</div>
+									</td>
+									<td class="admin-products-table__meta" data-label="Категория">Обувь</td>
+									<td class="tabular-nums admin-products-table__meta" data-label="Вес">1 180 г</td>
+									<td class="tabular-nums admin-products-table__meta admin-products-table__price" data-label="Цена"><strong>18 990 ₽</strong></td>
+									<td class="tabular-nums admin-products-table__meta" data-label="Остаток">23 шт.</td>
+									<td class="admin-products-table__status"><span class="badge badge--success">В наличии</span></td>
+									<td class="table__actions admin-products-table__actions">
+										<a class="btn btn--secondary btn--sm" href="product-form.html">Изменить</a>
+										<button class="btn btn--danger btn--sm" type="button" data-toast-trigger data-toast-variant="warning" data-toast-message="Удаление товара подтверждается через POST-запрос.">Удалить</button>
+									</td>
+								</tr>
+
+								<tr data-admin-product-row data-search="Куртка NORDWAY Glacier Pro NW-JKT-GLC" data-category="clothing" data-status="active">
+									<td class="admin-products-table__check"><input class="control__input" type="checkbox" data-row-check aria-label="Выбрать Куртка Glacier Pro"></td>
+									<td class="admin-products-table__product">
+										<div class="admin-product-cell">
+											<img class="admin-product-cell__thumb" src="../../assets/img/products/clothes-glacier-jacket.webp" alt="Куртка Glacier Pro" width="52" height="52" loading="lazy">
+											<div>
+												<a class="admin-product-cell__title" href="product-form.html">Куртка NORDWAY Glacier Pro</a>
+												<span class="admin-product-cell__sku">NW-JKT-GLC / 5 размеров</span>
+											</div>
+										</div>
+									</td>
+									<td class="admin-products-table__meta" data-label="Категория">Одежда</td>
+									<td class="tabular-nums admin-products-table__meta" data-label="Вес">540 г</td>
+									<td class="tabular-nums admin-products-table__meta admin-products-table__price" data-label="Цена"><strong>29 990 ₽</strong></td>
+									<td class="tabular-nums admin-products-table__meta" data-label="Остаток">11 шт.</td>
+									<td class="admin-products-table__status"><span class="badge badge--success">В наличии</span></td>
+									<td class="table__actions admin-products-table__actions">
+										<a class="btn btn--secondary btn--sm" href="product-form.html">Изменить</a>
+										<button class="btn btn--danger btn--sm" type="button" data-toast-trigger data-toast-variant="warning" data-toast-message="Удаление товара подтверждается через POST-запрос.">Удалить</button>
+									</td>
+								</tr>
+
+								<tr data-admin-product-row data-search="Спальник NORDWAY Polar -15 NW-SLP15-BK" data-category="sleeping" data-status="out">
+									<td class="admin-products-table__check"><input class="control__input" type="checkbox" data-row-check aria-label="Выбрать Спальник Polar -15"></td>
+									<td class="admin-products-table__product">
+										<div class="admin-product-cell">
+											<img class="admin-product-cell__thumb" src="../../assets/img/products/sleep-polar-15.webp" alt="Спальник Polar -15°C" width="52" height="52" loading="lazy">
+											<div>
+												<a class="admin-product-cell__title" href="product-form.html">Спальник NORDWAY Polar -15°C</a>
+												<span class="admin-product-cell__sku">NW-SLP15-BK / 2 длины</span>
+											</div>
+										</div>
+									</td>
+									<td class="admin-products-table__meta" data-label="Категория">Спальные системы</td>
+									<td class="tabular-nums admin-products-table__meta" data-label="Вес">1 580 г</td>
+									<td class="tabular-nums admin-products-table__meta admin-products-table__price" data-label="Цена"><strong>26 990 ₽</strong></td>
+									<td class="tabular-nums admin-products-table__meta" data-label="Остаток">0 шт.</td>
+									<td class="admin-products-table__status"><span class="badge badge--error">Нет в наличии</span></td>
+									<td class="table__actions admin-products-table__actions">
+										<a class="btn btn--secondary btn--sm" href="product-form.html">Изменить</a>
+										<button class="btn btn--danger btn--sm" type="button" data-toast-trigger data-toast-variant="warning" data-toast-message="Удаление товара подтверждается через POST-запрос.">Удалить</button>
+									</td>
+								</tr>
+
+								<tr data-admin-product-row data-search="Набор посуды NORDWAY Camp Set NW-ACC-CMP" data-category="accessories" data-status="active">
+									<td class="admin-products-table__check"><input class="control__input" type="checkbox" data-row-check aria-label="Выбрать Набор посуды Camp Set"></td>
+									<td class="admin-products-table__product">
+										<div class="admin-product-cell">
+											<img class="admin-product-cell__thumb" src="../../assets/img/products/acc-camp-cookset.webp" alt="Набор посуды Camp Set" width="52" height="52" loading="lazy">
+											<div>
+												<a class="admin-product-cell__title" href="product-form.html">Набор посуды NORDWAY Camp Set</a>
+												<span class="admin-product-cell__sku">NW-ACC-CMP / 1 вариант</span>
+											</div>
+										</div>
+									</td>
+									<td class="admin-products-table__meta" data-label="Категория">Аксессуары</td>
+									<td class="tabular-nums admin-products-table__meta" data-label="Вес">420 г</td>
+									<td class="tabular-nums admin-products-table__meta admin-products-table__price" data-label="Цена"><strong>4 990 ₽</strong></td>
+									<td class="tabular-nums admin-products-table__meta" data-label="Остаток">36 шт.</td>
+									<td class="admin-products-table__status"><span class="badge badge--success">В наличии</span></td>
+									<td class="table__actions admin-products-table__actions">
+										<a class="btn btn--secondary btn--sm" href="product-form.html">Изменить</a>
+										<button class="btn btn--danger btn--sm" type="button" data-toast-trigger data-toast-variant="warning" data-toast-message="Удаление товара подтверждается через POST-запрос.">Удалить</button>
+									</td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+
+					<nav class="catalog-pager" aria-label="Страницы списка товаров">
+						<div class="pager">
+							<a class="pager__btn pager__btn--prev" href="products.html" aria-disabled="true" tabindex="-1">Назад</a>
+							<a class="pager__btn" href="products.html" aria-current="page">1</a>
+							<a class="pager__btn" href="products.html?page=2">2</a>
+							<a class="pager__btn" href="products.html?page=3">3</a>
+							<a class="pager__btn pager__btn--next" href="products.html?page=2">Вперёд</a>
+						</div>
+					</nav>
+				</section>
+			</main>
+		</div>
+	</div>
+
+	<script type="module" src="../../assets/js/main.js"></script>
+</body>
+</html>

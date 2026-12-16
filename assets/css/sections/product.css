@@ -1,0 +1,301 @@
+/*
+Страница товара NORDWAY (prototypes/product.html):
+двухколоночная галерея + блок покупки, 6 плиток характеристик,
+промо-баннер серии, табы описания/характеристик/доставки/отзывов и кросс-селл.
+*/
+
+:root {
+	--series-banner-overlay: linear-gradient(
+		95deg,
+		rgba(18, 25, 19, 0.9) 0%,
+		rgba(26, 36, 28, 0.65) 52%,
+		rgba(26, 36, 28, 0.16) 100%
+	);
+}
+
+/* ── Основной блок товара (галерея + покупка) ────────────── */
+
+.product-hero {
+	display: grid;
+	grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+	gap: var(--space-8);
+	align-items: start;
+	padding-bottom: var(--space-8);
+
+	@media (max-width: 1024px) {
+		grid-template-columns: 1fr;
+		gap: var(--space-6);
+	}
+}
+
+.product-gallery--photo .product-gallery__stage {
+	padding: 0;
+	min-height: 480px;
+	background: var(--color-surface-muted);
+
+	@media (max-width: 768px) {
+		min-height: 340px;
+	}
+}
+
+.product-gallery__stage-img {
+	width: 100%;
+	height: 100%;
+	min-height: 480px;
+	object-fit: cover;
+	display: block;
+
+	@media (max-width: 768px) {
+		min-height: 340px;
+	}
+}
+
+.product-gallery__thumb {
+	width: 72px;
+	height: 72px;
+	padding: 3px;
+
+	@media (max-width: 599px) {
+		width: 58px;
+		height: 58px;
+	}
+}
+
+.product-buy-box--page {
+	padding: var(--space-6);
+
+	@media (max-width: 539px) {
+		padding: var(--space-4);
+	}
+}
+
+.product-buy-box__title {
+	margin: 0;
+	font-size: clamp(1.5rem, 1.25rem + 1vw, 2.25rem);
+	line-height: 1.15;
+}
+
+.product-buy-box__lead {
+	margin: 0;
+	font-size: var(--text-sm);
+	color: var(--color-text-secondary);
+	line-height: var(--leading-relaxed);
+}
+
+.product-buy-box__controls-grid {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--space-5);
+	padding-top: var(--space-2);
+
+	@media (max-width: 599px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.product-buy-box__variant-group {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.product-buy-box__variant-label {
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold);
+	color: var(--color-text);
+}
+
+.product-buy-box__variant-value {
+	font-weight: var(--weight-regular);
+	color: var(--color-text-muted);
+}
+
+.product-buy-box__stock {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-medium);
+	color: var(--color-success);
+}
+
+.product-buy-box__stock-dot {
+	width: 8px;
+	height: 8px;
+	border-radius: var(--radius-full);
+	background-color: var(--color-success);
+}
+
+.product-buy-box__cta-stack {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+.product-buy-box__secondary-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-3);
+}
+
+/* ── Промо-баннер линейки с реальной фотографией ─────────── */
+
+.series-banner--photo {
+	position: relative;
+	overflow: hidden;
+	min-height: 260px;
+	justify-content: center;
+}
+
+.series-banner__img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center 40%;
+}
+
+.series-banner__overlay {
+	position: absolute;
+	inset: 0;
+	background: var(--series-banner-overlay);
+}
+
+.series-banner__content {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: var(--space-3);
+	max-width: 520px;
+}
+
+/* ── Табы контента товара (Описание + Сводка отзывов) ────── */
+
+.product-details-grid {
+	display: grid;
+	grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+	gap: var(--space-8);
+	align-items: start;
+
+	@media (max-width: 960px) {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--space-6);
+	}
+}
+
+.product-details-grid > * {
+	min-width: 0;
+}
+
+.product-details-grid .reviews-summary {
+	@media (max-width: 479px) {
+		padding: var(--space-4);
+	}
+}
+
+.product-checklist {
+	list-style: none;
+	padding: 0;
+	margin: var(--space-4) 0 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+.product-checklist__item {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-3);
+	font-size: var(--text-sm);
+	color: var(--color-text);
+}
+
+.product-checklist__icon {
+	width: 18px;
+	height: 18px;
+	color: var(--color-accent-text);
+	flex: none;
+	margin-top: 2px;
+}
+
+.product-specs-dl {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-3) var(--space-8);
+	margin: 0;
+
+	@media (max-width: 768px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.product-specs-dl__row {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--space-4);
+	padding: var(--space-3) 0;
+	border-bottom: 1px solid var(--color-border-muted);
+	font-size: var(--text-sm);
+}
+
+.product-specs-dl__term {
+	color: var(--color-text-muted);
+}
+
+.product-specs-dl__value {
+	margin: 0;
+	font-weight: var(--weight-semibold);
+	text-align: right;
+	font-variant-numeric: tabular-nums;
+}
+
+.product-delivery-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--space-5);
+
+	@media (max-width: 899px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.product-delivery-item {
+	padding: var(--space-5);
+	border-radius: var(--radius-lg);
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.product-delivery-item__title {
+	margin: 0;
+	font-size: var(--text-base);
+}
+
+.product-delivery-item__desc {
+	margin: 0;
+	font-size: var(--text-sm);
+	color: var(--color-text-secondary);
+}
+
+.product-reviews-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+/* Модальное окно увеличения фото */
+.product-zoom-img {
+	width: 100%;
+	max-height: 70vh;
+	object-fit: contain;
+	border-radius: var(--radius-lg);
+	background-color: var(--color-surface-muted);
+	display: block;
+}

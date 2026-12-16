@@ -1,0 +1,551 @@
+/*
+Навигационные и структурные блоки сайта:
+breadcrumbs, tabs (underline / pills, sm / md, withIcons),
+accordion (single / multiple), pagination (numbered / prev-next / load-more),
+формы авторизации (auth-card), шапка витрины (store-header) и футер (store-footer).
+Сайдбар дизайн-системы описан отдельно в ds-sidebar.css.
+*/
+
+:root {
+	--tab-color: var(--color-text-muted);
+	--tab-active-color: var(--color-text);
+	--tab-indicator: var(--color-accent);
+	--tab-pill-active-bg: var(--color-primary);
+	--tab-pill-active-color: var(--color-text-inverse);
+
+	--accordion-bg: var(--color-surface);
+	--accordion-border: var(--color-border);
+
+	--store-bar-bg: #202820;
+	--store-bar-color: #f5f3ee;
+	--store-footer-bg: #1c241c;
+	--store-footer-color: #f5f3ee;
+	--store-footer-muted: #b5beb2;
+}
+
+.dark-mode {
+	--tab-pill-active-bg: #f3f1ec;
+	--tab-pill-active-color: #141914;
+	--store-bar-bg: #0f130f;
+	--store-footer-bg: #0f130f;
+}
+
+/* ── Хлебные крошки ──────────────────────────────────────── */
+
+.breadcrumbs__list {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2);
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	font-size: var(--text-sm);
+	color: var(--color-text-muted);
+}
+
+.breadcrumbs__item {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+.breadcrumbs__link {
+	color: var(--color-text-muted);
+}
+
+.breadcrumbs__link:hover {
+	color: var(--color-accent-text);
+}
+
+.breadcrumbs__current {
+	color: var(--color-text);
+	font-weight: var(--weight-medium);
+}
+
+/* ── Табы ────────────────────────────────────────────────── */
+
+.tabs {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.tabs__list {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+.tabs--underline .tabs__list {
+	border-bottom: 1px solid var(--color-border);
+	gap: var(--space-5);
+}
+
+.tabs__tab {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: 44px;
+	padding: var(--space-2) var(--space-1);
+	border: 0;
+	background: transparent;
+	color: var(--tab-color);
+	font-family: var(--font-body);
+	font-size: var(--text-base);
+	font-weight: var(--weight-semibold);
+	cursor: pointer;
+	transition: color 220ms cubic-bezier(0.22, 1, 0.36, 1),
+		background-color 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tabs--sm .tabs__tab {
+	min-height: 36px;
+	font-size: var(--text-sm);
+}
+
+.tabs__tab:hover {
+	color: var(--tab-active-color);
+}
+
+.tabs--underline .tabs__tab::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	bottom: -1px;
+	height: 2px;
+	background-color: var(--tab-indicator);
+	transform: scaleX(0);
+	transform-origin: center;
+	opacity: 0;
+	transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+		opacity 220ms ease;
+}
+
+.tabs--underline .tabs__tab[aria-selected="true"] {
+	color: var(--tab-active-color);
+}
+
+.tabs--underline .tabs__tab[aria-selected="true"]::after {
+	transform: scaleX(1);
+	opacity: 1;
+}
+
+.tabs--pills .tabs__tab {
+	padding: var(--space-2) var(--space-4);
+	border-radius: var(--radius-full);
+	background-color: var(--color-surface-muted);
+}
+
+.tabs--pills .tabs__tab[aria-selected="true"] {
+	background-color: var(--tab-pill-active-bg);
+	color: var(--tab-pill-active-color);
+}
+
+.tabs__panel {
+	padding: var(--space-4) 0;
+	opacity: 0;
+	transform: translateY(6px);
+	transition: opacity 260ms cubic-bezier(0.22, 1, 0.36, 1),
+		transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tabs__panel.is-active {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+.tabs__panel[hidden] {
+	display: none;
+}
+
+/* ── Аккордеон ───────────────────────────────────────────── */
+
+.accordion {
+	display: flex;
+	flex-direction: column;
+	border: 1px solid var(--accordion-border);
+	border-radius: var(--radius-lg);
+	background-color: var(--accordion-bg);
+	overflow: hidden;
+}
+
+.accordion__item + .accordion__item {
+	border-top: 1px solid var(--accordion-border);
+}
+
+.accordion__trigger {
+	width: 100%;
+	min-height: 52px;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4);
+	padding: var(--space-4) var(--space-5);
+	border: 0;
+	background: transparent;
+	color: var(--color-text);
+	font-family: var(--font-heading);
+	font-size: var(--text-base);
+	font-weight: var(--weight-bold);
+	text-align: left;
+	cursor: pointer;
+	transition: background-color var(--transition-fast);
+}
+
+.accordion__trigger:hover {
+	background-color: var(--color-bg);
+}
+
+.accordion__chevron {
+	width: 18px;
+	height: 18px;
+	flex: none;
+	color: var(--color-text-muted);
+	transition: transform 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.accordion__trigger[aria-expanded="true"] .accordion__chevron {
+	transform: rotate(180deg);
+}
+
+.accordion__panel {
+	display: grid;
+	grid-template-rows: 0fr;
+	opacity: 0;
+	transition: grid-template-rows 300ms cubic-bezier(0.22, 1, 0.36, 1),
+		opacity 240ms ease;
+}
+
+.accordion__panel.is-open {
+	grid-template-rows: 1fr;
+	opacity: 1;
+}
+
+.accordion__panel[hidden] {
+	display: none;
+}
+
+.accordion__body {
+	overflow: hidden;
+	padding: 0 var(--space-5);
+	color: var(--color-text-secondary);
+	font-size: var(--text-sm);
+	line-height: var(--leading-relaxed);
+	transition: padding-bottom 300ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.accordion__panel.is-open .accordion__body {
+	padding-bottom: var(--space-4);
+}
+
+/* ── Пагинация ───────────────────────────────────────────── */
+
+.pager {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+
+	@media (max-width: 479px) {
+		width: 100%;
+	}
+}
+
+.pager__btn {
+	min-width: 40px;
+	min-height: 40px;
+	padding: 0 var(--space-3);
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background-color: var(--color-surface);
+	color: var(--color-text);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-medium);
+	font-variant-numeric: tabular-nums;
+	text-decoration: none;
+	cursor: pointer;
+
+	@media (max-width: 479px) {
+		min-height: 44px;
+	}
+}
+
+.pager__btn--prev,
+.pager__btn--next {
+	@media (max-width: 479px) {
+		order: 2;
+		flex: 1 1 calc(50% - var(--space-2));
+	}
+}
+
+.pager__btn:hover:not([aria-disabled="true"]) {
+	border-color: var(--color-primary);
+	color: var(--color-text);
+}
+
+.pager__btn[aria-current="page"] {
+	background-color: var(--color-primary);
+	border-color: var(--color-primary);
+	color: var(--color-text-inverse);
+}
+
+.pager__btn[aria-disabled="true"] {
+	opacity: 0.45;
+	pointer-events: none;
+}
+
+.pager__ellipsis {
+	padding: 0 var(--space-2);
+	color: var(--color-text-muted);
+
+	@media (max-width: 479px) {
+		padding: 0 var(--space-1);
+	}
+}
+
+/* ── Формы авторизации (auth-card) ───────────────────────── */
+
+.auth-card {
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-xl);
+	padding: var(--space-6);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.auth-card__title {
+	font-family: var(--font-heading);
+	font-size: var(--text-xl);
+	font-weight: var(--weight-bold);
+	margin: 0;
+}
+
+.auth-card__subtitle {
+	font-size: var(--text-sm);
+	color: var(--color-text-muted);
+	margin: 0;
+}
+
+.auth-card__form {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.auth-card__row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+}
+
+/* ── Витринная шапка NORDWAY (.store-header) ─────────────── */
+
+.store-header {
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	overflow: hidden;
+	background-color: var(--color-bg);
+}
+
+.store-header__bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	padding: var(--space-2) var(--space-5);
+	background-color: var(--store-bar-bg);
+	color: var(--store-bar-color);
+	font-size: var(--text-xs);
+}
+
+.store-header__bar .store-header__icon-action {
+	color: var(--store-bar-color);
+}
+
+.store-header__bar .store-header__icon-action:hover {
+	background-color: rgba(255, 255, 255, 0.12);
+}
+
+.store-header__bar-text {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	margin: 0 auto;
+}
+
+.store-header__main {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4);
+	padding: var(--space-4) var(--space-5);
+	background-color: var(--color-bg);
+}
+
+.brand-logo {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	font-family: var(--font-heading);
+	font-size: var(--text-lg);
+	font-weight: var(--weight-extrabold);
+	letter-spacing: 0.04em;
+	color: var(--color-text);
+}
+
+.brand-logo--inverse {
+	color: #f5f3ee;
+}
+
+.store-header__nav {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-5);
+}
+
+.store-header__nav-link {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold);
+	color: var(--color-text);
+}
+
+.store-header__actions {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+.store-header__icon-action {
+	position: relative;
+	width: 40px;
+	height: 40px;
+	border: 0;
+	border-radius: var(--radius-full);
+	background: transparent;
+	color: var(--color-text);
+	display: inline-grid;
+	place-content: center;
+	cursor: pointer;
+}
+
+.store-header__icon-action:hover {
+	background-color: var(--color-surface-muted);
+}
+
+.store-header__badge {
+	position: absolute;
+	top: 2px;
+	right: 2px;
+}
+
+/* ── Витринный футер NORDWAY (.store-footer) ─────────────── */
+
+.store-footer {
+	background-color: var(--store-footer-bg);
+	color: var(--store-footer-color);
+	border-radius: var(--radius-lg);
+	padding: var(--space-8) var(--space-6) var(--space-5);
+}
+
+.store-footer__grid {
+	display: grid;
+	grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr));
+	gap: var(--space-6);
+
+	@media (max-width: 899px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	@media (max-width: 539px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.store-footer__tagline {
+	margin: var(--space-3) 0 var(--space-4);
+	font-size: var(--text-sm);
+	color: var(--store-footer-muted);
+}
+
+.store-footer__socials {
+	display: flex;
+	gap: var(--space-2);
+}
+
+.store-footer__social {
+	width: 36px;
+	height: 36px;
+	border-radius: var(--radius-full);
+	border: 1px solid rgba(245, 243, 238, 0.2);
+	color: var(--store-footer-color);
+	display: inline-grid;
+	place-content: center;
+}
+
+.store-footer__social:hover {
+	border-color: var(--color-accent);
+	color: var(--color-accent);
+}
+
+.store-footer__col-title {
+	font-family: var(--font-heading);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-bold);
+	color: var(--store-footer-color);
+	margin: 0 0 var(--space-3);
+}
+
+.store-footer__list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.store-footer__link {
+	font-size: var(--text-sm);
+	color: var(--store-footer-muted);
+}
+
+.store-footer__link:hover {
+	color: #ffffff;
+}
+
+.store-footer__bottom {
+	margin-top: var(--space-6);
+	padding-top: var(--space-4);
+	border-top: 1px solid rgba(245, 243, 238, 0.14);
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	font-size: var(--text-xs);
+	color: var(--store-footer-muted);
+}
+
+.store-footer__legal {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-4);
+}

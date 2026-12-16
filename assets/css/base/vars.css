@@ -1,0 +1,226 @@
+/*
+Глобальные токены дизайн-системы NORDWAY.
+Источник значений: .docs/design/system/variables.json и .docs/design/direction.md.
+
+Правило (.docs/specs/css-component-vars.md):
+— дефолты всех переменных объявляются в :root;
+— тёмная тема переопределяет их парным блоком .dark-mode;
+— компоненты только читают переменные.
+*/
+
+:root {
+	/* ── Цвета дизайн-системы (variables.json: colors.light) ── */
+	--color-primary: #202820;
+	--color-primary-hover: #2e392e;
+	--color-secondary: #59674c;
+	--color-secondary-hover: #48543d;
+	--color-secondary-soft: #e7ece2;
+
+	--color-accent: #d87936;
+	--color-accent-hover: #c26728;
+	--color-accent-active: #aa571f;
+	--color-accent-soft: #f9ede3;
+	--color-accent-text: #9e4e18;
+	--color-on-accent: #ffffff;
+
+	--color-bg: #f5f3ee;
+	--color-surface: #ffffff;
+	--color-surface-muted: #eae6dd;
+
+	--color-text: #202820;
+	--color-text-secondary: #4a5449;
+	--color-text-muted: #5d665b;
+	--color-text-inverse: #f5f3ee;
+
+	--color-border: #ddd8ce;
+	--color-border-strong: #b8b2a6;
+	--color-border-muted: #ebe7df;
+
+	/* Семантические цвета */
+	--color-success: #3f6e4a;
+	--color-success-soft: #e5f0e7;
+	--color-warning: #8a5a00;
+	--color-warning-accent: #c98a2b;
+	--color-warning-soft: #f8eedc;
+	--color-danger: #b84238;
+	--color-danger-soft: #fae8e6;
+	--color-info: #3d5d6e;
+	--color-info-soft: #e6eff3;
+
+	/* Продуктовые статусы (colors.product) */
+	--color-product-sale: #d87936;
+	--color-product-new: #59674c;
+	--color-product-hit: #202820;
+	--color-product-out-of-stock: #6d736b;
+
+	/* Фокус и выделение */
+	--color-focus: #202820;
+	--color-selection-bg: #f3d8c2;
+	--color-selection-text: #202820;
+
+	/* Обратная совместимость с алиасами базовых шаблонов админки */
+	--color-bg-primary: var(--color-bg);
+	--color-bg-secondary: var(--color-surface);
+	--color-bg-tertiary: var(--color-surface-muted);
+	--color-text-primary: var(--color-text);
+	--color-text-faint: var(--color-text-muted);
+	--color-text-placeholder: var(--color-text-muted);
+	--color-border-soft: var(--color-border-muted);
+
+	/* ── Типографика (variables.json: typography) ───────────── */
+	--font-body: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+		sans-serif;
+	--font-heading: "Manrope", -apple-system, BlinkMacSystemFont, "Segoe UI",
+		Roboto, sans-serif;
+	--font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+	--font-base: var(--font-body);
+
+	--text-xs: 0.75rem;
+	--text-sm: 0.875rem;
+	--text-base: 1rem;
+	--text-lg: 1.125rem;
+	--text-xl: 1.25rem;
+	--text-2xl: 1.5rem;
+	--text-3xl: 2rem;
+	--text-4xl: 3rem;
+
+	--weight-regular: 400;
+	--weight-medium: 500;
+	--weight-semibold: 600;
+	--weight-bold: 700;
+	--weight-extrabold: 800;
+	--weight-black: 800;
+
+	--leading-tight: 1.15;
+	--leading-normal: 1.5;
+	--leading-relaxed: 1.65;
+
+	--tracking-tight: -0.02em;
+	--tracking-normal: 0;
+	--tracking-wide: 0.06em;
+
+	/* Алиасы типографики для существующих модулей */
+	--font-size-3xs: 0.75rem;
+	--font-size-xs: var(--text-xs);
+	--font-size-sm: var(--text-sm);
+	--font-size-base: var(--text-base);
+	--font-size-md: var(--text-base);
+	--font-size-lg: var(--text-lg);
+	--font-size-xl: var(--text-xl);
+	--font-size-2xl: clamp(1.375rem, 1.1rem + 0.8vw, 1.75rem);
+	--font-size-h2: clamp(1.5rem, 1.2rem + 1.2vw, 2rem);
+	--font-size-h1: clamp(1.875rem, 1.35rem + 2.2vw, 3rem);
+	--line-height-base: var(--leading-normal);
+	--line-height-prose: var(--leading-relaxed);
+	--line-height-tight: var(--leading-tight);
+	--line-height-heading: 1.12;
+	--tracking-display: var(--tracking-tight);
+	--tracking-heading: -0.015em;
+	--tracking-meta: var(--tracking-wide);
+
+	/* ── Отступы (variables.json: spacing) ──────────────────── */
+	--space-0: 0;
+	--space-1: 0.25rem;
+	--space-2: 0.5rem;
+	--space-3: 0.75rem;
+	--space-4: 1rem;
+	--space-5: 1.25rem;
+	--space-6: 1.5rem;
+	--space-7: 2rem;
+	--space-8: 2rem;
+	--space-9: 3rem;
+	--space-10: 2.5rem;
+	--space-12: 3rem;
+	--space-16: 4rem;
+	--space-20: 5rem;
+	--space-24: 6rem;
+
+	/* ── Радиусы (variables.json: borderRadius) ─────────────── */
+	--radius-none: 0;
+	--radius-sm: 0.375rem;
+	--radius-md: 0.5rem;
+	--radius-lg: 0.75rem;
+	--radius-xl: 1rem;
+	--radius-2xl: 1.25rem;
+	--radius-full: 9999px;
+	--radius-pill: var(--radius-full);
+
+	--radius-button: 0.5rem;
+	--radius-card: 0.75rem;
+	--radius-badge: 0.375rem;
+	--radius-input: 0.5rem;
+	--radius-image: 0.75rem;
+
+	/* ── Тени (variables.json: shadows) ─────────────────────── */
+	--shadow-xs: 0 1px 2px rgba(32, 40, 32, 0.05);
+	--shadow-sm: 0 2px 6px rgba(32, 40, 32, 0.06);
+	--shadow-md: 0 6px 16px rgba(32, 40, 32, 0.08);
+	--shadow-lg: 0 12px 28px rgba(32, 40, 32, 0.12);
+	--shadow-xl: 0 20px 44px rgba(32, 40, 32, 0.16);
+	--shadow-card: 0 2px 10px rgba(32, 40, 32, 0.05);
+
+	/* ── Переходы (variables.json: transitions) ─────────────── */
+	--transition-fast: 150ms ease;
+	--transition-base: 250ms ease;
+	--transition-normal: 250ms ease;
+	--transition-slow: 400ms ease;
+
+	/* ── Сетка и ширина контента ────────────────────────────── */
+	--container-width: 1280px;
+	--container-narrow: 784px;
+	--measure: 68ch;
+}
+
+.dark-mode {
+	--color-primary: #f3f1ec;
+	--color-primary-hover: #ffffff;
+	--color-secondary: #758765;
+	--color-secondary-hover: #879a76;
+	--color-secondary-soft: #252e21;
+
+	--color-accent: #e08645;
+	--color-accent-hover: #eb9557;
+	--color-accent-active: #c97335;
+	--color-accent-soft: #34261b;
+	--color-accent-text: #eb9557;
+	--color-on-accent: #141914;
+
+	--color-bg: #141914;
+	--color-surface: #1d241d;
+	--color-surface-muted: #262f26;
+
+	--color-text: #f3f1ec;
+	--color-text-secondary: #c5cbc2;
+	--color-text-muted: #9ba498;
+	--color-text-inverse: #141914;
+
+	--color-border: #2e382e;
+	--color-border-strong: #455245;
+	--color-border-muted: #232b23;
+
+	--color-success: #6fb07c;
+	--color-success-soft: #1d2d21;
+	--color-warning: #e0a444;
+	--color-warning-accent: #e0a444;
+	--color-warning-soft: #2d2414;
+	--color-danger: #e4756b;
+	--color-danger-soft: #331c1a;
+	--color-info: #7ea8be;
+	--color-info-soft: #1b2830;
+
+	--color-product-sale: #e08645;
+	--color-product-new: #758765;
+	--color-product-hit: #f3f1ec;
+	--color-product-out-of-stock: #7c857a;
+
+	--color-focus: #f3f1ec;
+	--color-selection-bg: #4d321c;
+	--color-selection-text: #f3f1ec;
+
+	--shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.25);
+	--shadow-sm: 0 2px 6px rgba(0, 0, 0, 0.3);
+	--shadow-md: 0 6px 16px rgba(0, 0, 0, 0.36);
+	--shadow-lg: 0 12px 28px rgba(0, 0, 0, 0.44);
+	--shadow-xl: 0 20px 44px rgba(0, 0, 0, 0.52);
+	--shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28);
+}

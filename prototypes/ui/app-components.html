@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Компоненты приложения NORDWAY: витрина каталога, страница товара, умный планировщик экипировки, корзина, журнал и личный кабинет.">
+	<title>Компоненты приложения — Дизайн-система NORDWAY</title>
+	<link rel="icon" type="image/svg+xml" href="../../assets/favicon/favicon.svg">
+	<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon/favicon-32x32.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="../../assets/favicon/apple-touch-icon.png">
+	<meta name="theme-color" content="#202820">
+	<link rel="stylesheet" href="../../assets/css/main.css">
+</head>
+<body>
+	<div class="ds-layout">
+		<aside class="ds-layout__sidebar ds-sidebar" id="ds-sidebar">
+			<div class="ds-sidebar__head">
+				<a class="ds-sidebar__title" href="ui.html">NORDWAY — дизайн-система</a>
+				<div class="ds-sidebar__controls">
+					<button class="ds-sidebar__theme-btn" type="button" data-theme-toggle aria-label="Переключить светлую и тёмную тему">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+							<circle cx="12" cy="12" r="4"></circle>
+							<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+						</svg>
+						<span>Тема</span>
+					</button>
+					<button class="ds-sidebar__toggle" type="button" data-ds-sidebar-toggle aria-expanded="false" aria-controls="ds-sidebar-panel">Разделы</button>
+				</div>
+			</div>
+
+			<div class="ds-sidebar__panel" id="ds-sidebar-panel">
+				<nav class="ds-sidebar__group" aria-label="Страницы дизайн-системы">
+					<span class="ds-sidebar__group-label">Страницы</span>
+					<a class="ds-sidebar__link" href="ui.html">Токены</a>
+					<a class="ds-sidebar__link" href="general.html">Общие элементы</a>
+					<a class="ds-sidebar__link ds-sidebar__link--active" href="app-components.html" aria-current="page">Компоненты приложения</a>
+				</nav>
+
+				<nav class="ds-sidebar__group" aria-label="Разделы страницы">
+					<span class="ds-sidebar__group-label">На этой странице (23)</span>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#site-header">site_header</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#site-footer">site_footer</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#hero-banner">hero_banner</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#category-card">category_card</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#activity-card">activity_card</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#product-card">product_card</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#product-gallery">product_gallery</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#product-buy-box">product_buy_box</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#product-spec-tiles">product_spec_tiles</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#series-promo-banner">series_promo_banner</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#gear-planner-widget">gear_planner_widget</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#gear-planner-form">gear_planner_form</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#kit-configurator">kit_configurator</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#kit-checklist">kit_checklist</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#expert-kit-card">expert_kit_card</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#catalog-filters">catalog_filters</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#product-comparison-table">product_comparison_table</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#reviews-summary">reviews_summary</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#cart-item-row">cart_item_row</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#order-summary-panel">order_summary_panel</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#journal-article-card">journal_article_card</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#newsletter-banner">newsletter_banner</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#saved-trip-card">saved_trip_card</a>
+				</nav>
+			</div>
+		</aside>
+
+		<main class="ds-layout__main">
+			<header class="ds-header">
+				<h1 class="ds-header__title">Компоненты приложения NORDWAY</h1>
+				<p class="ds-header__lead">Все 23 доменных компонента из <code>.docs/design/system/app-components.json</code> с демонстрацией частей, вариантов и состояний.</p>
+			</header>
+
+			<!-- 1. site_header -->
+			<section class="ds-section" id="site-header">
+				<h2 class="ds-section__title">site_header</h2>
+				<p class="ds-section__desc">Верхняя полоса доставки и главная шапка сайта с логотипом, навигацией и действиями покупателя.</p>
+
+				<div class="store-header">
+					<div class="store-header__bar">
+						<span class="store-header__bar-text">
+							<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+							<span>Бесплатная доставка по всей России при заказе от 5 000 ₽</span>
+						</span>
+						<button class="store-header__icon-action" type="button" aria-label="Скрыть полосу доставки">
+							<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+						</button>
+					</div>
+					<div class="store-header__main">
+						<a class="brand-logo" href="#site-header">
+							<svg class="icon icon--lg" viewBox="0 0 32 24" fill="none" aria-hidden="true" focusable="false">
+								<path d="M2 21L11 5l6 9 4-6 9 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+								<path d="M8.5 9.5L11 5l3 4.5" stroke="#D87936" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+							</svg>
+							<span>NORDWAY</span>
+						</a>
+
+						<nav class="store-header__nav" aria-label="Основная навигация витрины">
+							<a class="store-header__nav-link" href="#category-card">Каталог</a>
+							<a class="store-header__nav-link" href="#gear-planner-form">Экипировка</a>
+							<a class="store-header__nav-link" href="#journal-article-card">Журнал</a>
+						</nav>
+
+						<div class="store-header__actions">
+							<button class="store-header__icon-action" type="button" aria-label="Поиск">
+								<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+							</button>
+							<button class="store-header__icon-action" type="button" aria-label="Избранное">
+								<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M12 20.5s-7-4.5-9-8.5C1.5 9 3.5 5.5 7 5.5c2 0 3.7 1.1 5 2.8 1.3-1.7 3-2.8 5-2.8 3.5 0 5.5 3.5 4 6.5-2 4-9 8.5-9 8.5z"></path></svg>
+							</button>
+							<button class="store-header__icon-action" type="button" aria-label="Личный кабинет">
+								<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="12" cy="8" r="4"></circle><path d="M4 20c1.6-3.8 4.4-5.5 8-5.5s6.4 1.7 8 5.5"></path></svg>
+							</button>
+							<button class="store-header__icon-action" type="button" aria-label="Корзина: 2 товара">
+								<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.5"></circle><circle cx="17" cy="20" r="1.5"></circle><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 8H7"></path></svg>
+								<span class="counter-badge store-header__badge">2</span>
+							</button>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 2. site_footer -->
+			<section class="ds-section" id="site-footer">
+				<h2 class="ds-section__title">site_footer</h2>
+				<p class="ds-section__desc">Нижний навигационный блок сайта с брендингом, соцсетями и колонками разделов.</p>
+
+				<footer class="store-footer">
+					<div class="store-footer__grid">
+						<div>
+							<span class="brand-logo brand-logo--inverse">
+								<svg class="icon icon--lg" viewBox="0 0 32 24" fill="none" aria-hidden="true" focusable="false">
+									<path d="M2 21L11 5l6 9 4-6 9 13" stroke="#F5F3EE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+									<path d="M8.5 9.5L11 5l3 4.5" stroke="#D87936" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+								</svg>
+								<span>NORDWAY</span>
+							</span>
+							<p class="store-footer__tagline">Снаряжение для путешествий, походов и жизни на природе.</p>
+							<div class="store-footer__socials">
+								<a class="store-footer__social" href="#site-footer" aria-label="VK">VK</a>
+								<a class="store-footer__social" href="#site-footer" aria-label="Telegram">TG</a>
+								<a class="store-footer__social" href="#site-footer" aria-label="YouTube">YT</a>
+							</div>
+						</div>
+						<div>
+							<h3 class="store-footer__col-title">Каталог</h3>
+							<ul class="store-footer__list">
+								<li><a class="store-footer__link" href="#category-card">Рюкзаки</a></li>
+								<li><a class="store-footer__link" href="#category-card">Палатки</a></li>
+								<li><a class="store-footer__link" href="#category-card">Обувь</a></li>
+								<li><a class="store-footer__link" href="#category-card">Спальные системы</a></li>
+							</ul>
+						</div>
+						<div>
+							<h3 class="store-footer__col-title">Экипировка</h3>
+							<ul class="store-footer__list">
+								<li><a class="store-footer__link" href="#gear-planner-form">Подбор экипировки</a></li>
+								<li><a class="store-footer__link" href="#expert-kit-card">Готовые комплекты</a></li>
+								<li><a class="store-footer__link" href="#product-card">Бестселлеры</a></li>
+							</ul>
+						</div>
+						<div>
+							<h3 class="store-footer__col-title">Журнал</h3>
+							<ul class="store-footer__list">
+								<li><a class="store-footer__link" href="#journal-article-card">Маршруты</a></li>
+								<li><a class="store-footer__link" href="#journal-article-card">Советы</a></li>
+								<li><a class="store-footer__link" href="#journal-article-card">Обзоры</a></li>
+							</ul>
+						</div>
+						<div>
+							<h3 class="store-footer__col-title">О компании</h3>
+							<ul class="store-footer__list">
+								<li><a class="store-footer__link" href="#site-footer">О NORDWAY</a></li>
+								<li><a class="store-footer__link" href="#site-footer">Доставка и оплата</a></li>
+								<li><a class="store-footer__link" href="#site-footer">Возврат и гарантия</a></li>
+							</ul>
+						</div>
+					</div>
+					<div class="store-footer__bottom">
+						<span>© NORDWAY. Все права защищены.</span>
+						<div class="store-footer__legal">
+							<a class="store-footer__link" href="#site-footer">Политика конфиденциальности</a>
+							<a class="store-footer__link" href="#site-footer">Пользовательское соглашение</a>
+						</div>
+					</div>
+				</footer>
+			</section>
+
+			<!-- 3. hero_banner -->
+			<section class="ds-section" id="hero-banner">
+				<h2 class="ds-section__title">hero_banner</h2>
+				<p class="ds-section__desc">Полноширинный первый экран главной страницы с приглашением в каталог и планировщик экипировки.</p>
+
+				<div class="hero-banner">
+					<div class="hero-banner__content">
+						<h3 class="hero-banner__title ds-size-4xl">Туда, где заканчиваются дороги</h3>
+						<p class="hero-banner__subtitle">Снаряжение для первых походов и больших экспедиций — чтобы вы могли отправляться дальше, выше и свободнее.</p>
+						<div class="hero-banner__actions">
+							<a class="btn btn--primary btn--large" href="#product-card">
+								<span>Выбрать снаряжение</span>
+								<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+							</a>
+							<a class="btn btn--secondary btn--large" href="#gear-planner-form">Собрать экипировку</a>
+						</div>
+					</div>
+					<div class="hero-banner__dots" role="tablist" aria-label="Слайды главного баннера">
+						<button class="hero-banner__dot is-active" type="button" aria-label="Слайд 1"></button>
+						<button class="hero-banner__dot" type="button" aria-label="Слайд 2"></button>
+						<button class="hero-banner__dot" type="button" aria-label="Слайд 3"></button>
+					</div>
+				</div>
+			</section>
+
+			<!-- 4. category_card -->
+			<section class="ds-section" id="category-card">
+				<h2 class="ds-section__title">category_card</h2>
+				<p class="ds-section__desc">Фотокарточка категории каталога в секции «Всё, что нужно в пути». Варианты: <code>landscape</code> и <code>compact</code>.</p>
+
+				<div class="ds-grid-3">
+					<a class="category-card" href="#category-card">
+						<div class="category-card__bg category-card__bg--packs" aria-hidden="true"></div>
+						<div class="category-card__overlay" aria-hidden="true"></div>
+						<div class="category-card__content">
+							<h3 class="category-card__title">Рюкзаки</h3>
+							<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+						</div>
+					</a>
+					<a class="category-card" href="#category-card">
+						<div class="category-card__bg category-card__bg--tents" aria-hidden="true"></div>
+						<div class="category-card__overlay" aria-hidden="true"></div>
+						<div class="category-card__content">
+							<h3 class="category-card__title">Палатки</h3>
+							<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+						</div>
+					</a>
+					<a class="category-card category-card--compact" href="#category-card">
+						<div class="category-card__bg category-card__bg--boots" aria-hidden="true"></div>
+						<div class="category-card__overlay" aria-hidden="true"></div>
+						<div class="category-card__content">
+							<h3 class="category-card__title">Обувь (compact)</h3>
+							<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+						</div>
+					</a>
+				</div>
+			</section>
+
+			<!-- 5. activity_card -->
+			<section class="ds-section" id="activity-card">
+				<h2 class="ds-section__title">activity_card</h2>
+				<p class="ds-section__desc">Карточка типа путешествия в секции «Куда отправимся?» с переходом к подборке или планировщику.</p>
+
+				<div class="ds-grid-3">
+					<a class="activity-card" href="#gear-planner-form">
+						<div class="activity-card__bg" aria-hidden="true"></div>
+						<div class="activity-card__overlay" aria-hidden="true"></div>
+						<div class="activity-card__footer">
+							<div>
+								<h3 class="activity-card__title">Треккинг</h3>
+								<p class="activity-card__desc">Маршруты на несколько дней и больше</p>
+							</div>
+							<span class="btn btn--circle-arrow" aria-hidden="true">
+								<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+							</span>
+						</div>
+					</a>
+					<a class="activity-card" href="#gear-planner-form">
+						<div class="activity-card__bg activity-card__bg--camping" aria-hidden="true"></div>
+						<div class="activity-card__overlay" aria-hidden="true"></div>
+						<div class="activity-card__footer">
+							<div>
+								<h3 class="activity-card__title">Кемпинг</h3>
+								<p class="activity-card__desc">Комфортный отдых на природе</p>
+							</div>
+							<span class="btn btn--circle-arrow" aria-hidden="true">
+								<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+							</span>
+						</div>
+					</a>
+					<a class="activity-card" href="#gear-planner-form">
+						<div class="activity-card__bg activity-card__bg--mountain" aria-hidden="true"></div>
+						<div class="activity-card__overlay" aria-hidden="true"></div>
+						<div class="activity-card__footer">
+							<div>
+								<h3 class="activity-card__title">Горные походы</h3>
+								<p class="activity-card__desc">Высота, характер и настоящий вызов</p>
+							</div>
+							<span class="btn btn--circle-arrow" aria-hidden="true">
+								<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+							</span>
+						</div>
+					</a>
+				</div>
+			</section>
+
+			<!-- 6. product_card -->
+			<section class="ds-section" id="product-card">
+				<h2 class="ds-section__title">product_card</h2>
+				<p class="ds-section__desc">Карточка товара: варианты <code>default, compact_cross_sell, horizontal_list</code> и состояния (скидка, в корзине, нет в наличии).</p>
+
+				<div class="ds-stack">
+					<div class="ds-grid-3">
+						<article class="product-card">
+							<div class="product-card__media">
+								<div class="product-card__badges">
+									<span class="badge badge--sm badge--hit">Хит</span>
+									<span class="badge badge--sm badge--sale">−11%</span>
+								</div>
+								<div class="product-card__tools">
+									<button class="product-card__icon-btn is-active" type="button" aria-label="В избранном">
+										<svg class="icon icon--sm" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 20.5s-7-4.5-9-8.5C1.5 9 3.5 5.5 7 5.5c2 0 3.7 1.1 5 2.8 1.3-1.7 3-2.8 5-2.8 3.5 0 5.5 3.5 4 6.5-2 4-9 8.5-9 8.5z"></path></svg>
+									</button>
+									<button class="product-card__icon-btn" type="button" aria-label="Сравнить товар">
+										<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M10 3v18M14 8v13M6 13v8M18 5v16"></path></svg>
+									</button>
+								</div>
+								<div class="product-card__visual">
+									<svg class="icon icon--xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8zM9 8V5a3 3 0 0 1 6 0v3M6 14h12"></path></svg>
+									<span class="text-muted">Traverse 65 л</span>
+								</div>
+							</div>
+							<div class="product-card__body">
+								<div class="product-card__rating">
+									<span class="rating-stars" aria-hidden="true"><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg></span>
+									<span>4,9 (328)</span>
+								</div>
+								<h3 class="product-card__title">Рюкзак NORDWAY Traverse 65</h3>
+								<span class="product-card__meta">Вес 2,3 кг · 3 сезона</span>
+							</div>
+							<div class="product-card__footer">
+								<div class="product-card__prices">
+									<span class="product-card__price">24 990 ₽</span>
+									<span class="product-card__old-price">27 990 ₽</span>
+								</div>
+								<button class="btn btn--dark btn--full" type="button">В корзину</button>
+							</div>
+						</article>
+
+						<article class="product-card product-card--compact">
+							<div class="product-card__media">
+								<div class="product-card__badges"><span class="badge badge--sm badge--new">Новинка</span></div>
+								<div class="product-card__visual">
+									<svg class="icon icon--xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M3 20l9-15 9 15H3zM12 5v15"></path></svg>
+									<span class="text-muted">Summit 3 (compact)</span>
+								</div>
+							</div>
+							<div class="product-card__body">
+								<div class="product-card__rating"><span class="rating-stars" aria-hidden="true"><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg></span><span>4,7 (58)</span></div>
+								<h3 class="product-card__title">Палатка NORDWAY Summit 3</h3>
+							</div>
+							<div class="product-card__footer">
+								<span class="product-card__price">19 990 ₽</span>
+								<button class="btn btn--dark btn--icon" type="button" aria-label="Добавить палатку в корзину">
+									<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.5"></circle><circle cx="17" cy="20" r="1.5"></circle><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 8H7"></path></svg>
+								</button>
+							</div>
+						</article>
+
+						<article class="product-card product-card--out-of-stock">
+							<div class="product-card__media">
+								<div class="product-card__badges"><span class="badge badge--sm badge--out-of-stock">Нет в наличии</span></div>
+								<div class="product-card__visual">
+									<svg class="icon icon--xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true" focusable="false"><path d="M4 17l3-9h6l2 4h5v5H4z"></path></svg>
+									<span class="text-muted">Ridge GTX</span>
+								</div>
+							</div>
+							<div class="product-card__body">
+								<div class="product-card__rating"><span class="rating-stars" aria-hidden="true"><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg></span><span>4,9 (476)</span></div>
+								<h3 class="product-card__title">Ботинки NORDWAY Ridge GTX</h3>
+								<span class="product-card__meta">Вес 1,1 кг · мембрана</span>
+							</div>
+							<div class="product-card__footer">
+								<span class="product-card__price">18 990 ₽</span>
+								<button class="btn btn--secondary btn--full" type="button" disabled>Нет в наличии</button>
+							</div>
+						</article>
+					</div>
+
+					<article class="product-card product-card--horizontal">
+						<div class="product-card__media">
+							<div class="product-card__visual"><span class="text-muted">Glacier Pro</span></div>
+						</div>
+						<div class="product-card__body">
+							<div class="product-card__rating"><span class="rating-stars" aria-hidden="true"><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg></span><span>4,8 (154)</span></div>
+							<h3 class="product-card__title">Куртка мембранная NORDWAY Glacier Pro (horizontal_list)</h3>
+							<span class="product-card__meta">Водозащита 15 000 мм · вес 520 г · в корзине</span>
+						</div>
+						<div class="product-card__footer">
+							<span class="product-card__price">29 990 ₽</span>
+							<button class="btn btn--secondary" type="button">В корзине (1)</button>
+						</div>
+					</article>
+				</div>
+			</section>
+
+			<!-- 7. product_gallery -->
+			<section class="ds-section" id="product-gallery">
+				<h2 class="ds-section__title">product_gallery</h2>
+				<p class="ds-section__desc">Галерея фотографий и видео на странице товара с вертикальными миниатюрами и увеличением.</p>
+
+				<div class="product-gallery">
+					<div class="product-gallery__thumbs" role="group" aria-label="Миниатюры товара">
+						<button class="product-gallery__thumb is-active" type="button" aria-pressed="true">Вид 1</button>
+						<button class="product-gallery__thumb" type="button" aria-pressed="false">Спинка</button>
+						<button class="product-gallery__thumb" type="button" aria-pressed="false">Детали</button>
+						<button class="product-gallery__thumb" type="button" aria-pressed="false">
+							<span>Видео</span>
+							<span class="product-gallery__video-mark" aria-hidden="true">
+								<svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
+							</span>
+						</button>
+					</div>
+					<div class="product-gallery__stage">
+						<div>
+							<p class="ds-font-accent ds-size-2xl ds-weight-700">Рюкзак NORDWAY Traverse 65</p>
+							<p class="product-gallery__stage-caption">Основное фото галереи (активная миниатюра «Вид 1»)</p>
+						</div>
+						<button class="product-gallery__stage-action product-gallery__stage-action--wish" type="button" aria-label="Добавить в избранное">
+							<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M12 20.5s-7-4.5-9-8.5C1.5 9 3.5 5.5 7 5.5c2 0 3.7 1.1 5 2.8 1.3-1.7 3-2.8 5-2.8 3.5 0 5.5 3.5 4 6.5-2 4-9 8.5-9 8.5z"></path></svg>
+						</button>
+						<button class="product-gallery__stage-action product-gallery__stage-action--zoom" type="button" aria-label="Увеличить изображение">
+							<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5M11 8v6M8 11h6"></path></svg>
+						</button>
+					</div>
+				</div>
+			</section>
+
+			<!-- 8. product_buy_box -->
+			<section class="ds-section" id="product-buy-box">
+				<h2 class="ds-section__title">product_buy_box</h2>
+				<p class="ds-section__desc">Правый блок покупки на странице товара с ценой, выбором модификаций и действиями заказа.</p>
+
+				<div class="product-buy-box">
+					<h3 class="ds-size-2xl">Рюкзак NORDWAY Traverse 65</h3>
+					<div class="product-buy-box__meta">
+						<div class="product-card__rating"><span class="rating-stars" aria-hidden="true"><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg></span><span>4,8 (126 отзывов)</span></div>
+						<span class="data">Артикул: NW-TRV65-GR</span>
+					</div>
+					<div class="product-buy-box__price-row">
+						<span class="product-buy-box__price">24 990 ₽</span>
+						<span class="product-buy-box__old-price">27 990 ₽</span>
+						<span class="badge badge--md badge--sale">−11%</span>
+						<span class="badge badge--md badge--success">В наличии: 9 шт.</span>
+					</div>
+					<p class="text-small">Надёжный походный рюкзак для длительных маршрутов и автономных путешествий. Объём 65 литров, анатомическая вентилируемая спинка.</p>
+
+					<div class="product-buy-box__highlights">
+						<div class="product-buy-box__highlight">
+							<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M12 2l7 4v6c0 5-3.5 8.5-7 10-3.5-1.5-7-5-7-10V6l7-4z"></path></svg>
+							<div><strong class="product-buy-box__highlight-title">Защита от влаги</strong><span class="product-buy-box__highlight-desc">Прочный материал с водоотталкивающей пропиткой DWR</span></div>
+						</div>
+						<div class="product-buy-box__highlight">
+							<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M3 12h18M3 6h18M3 18h18"></path></svg>
+							<div><strong class="product-buy-box__highlight-title">Продуманная организация</strong><span class="product-buy-box__highlight-desc">Нижний доступ в спальное отделение и крепления для треккинговых палок</span></div>
+						</div>
+					</div>
+
+					<div class="ds-grid-2">
+						<div class="field">
+							<span class="field__label">Объём</span>
+							<div class="size-badges">
+								<button class="size-badges__item" type="button">55 л</button>
+								<button class="size-badges__item is-active" type="button" aria-pressed="true">65 л</button>
+								<button class="size-badges__item" type="button">75 л</button>
+							</div>
+						</div>
+						<div class="field">
+							<span class="field__label">Цвет: Тёмно-зелёный</span>
+							<div class="swatch-thumbs">
+								<button class="swatch-thumbs__item is-active" type="button" aria-pressed="true" aria-label="Тёмно-зелёный"><span class="swatch-thumbs__preview swatch-thumbs__preview--forest">GR</span></button>
+								<button class="swatch-thumbs__item" type="button" aria-label="Терракотовый"><span class="swatch-thumbs__preview swatch-thumbs__preview--terracotta">OR</span></button>
+								<button class="swatch-thumbs__item" type="button" aria-label="Синий"><span class="swatch-thumbs__preview swatch-thumbs__preview--slate">BL</span></button>
+							</div>
+						</div>
+					</div>
+
+					<div class="product-buy-box__actions">
+						<div class="counter-input" data-counter>
+							<button class="counter-input__btn" type="button" data-counter-dec aria-label="Уменьшить">−</button>
+							<label class="sr-only" for="buybox-qty">Количество</label>
+							<input class="counter-input__value" id="buybox-qty" type="number" min="1" max="9" value="1" data-counter-value>
+							<button class="counter-input__btn" type="button" data-counter-inc aria-label="Увеличить">+</button>
+						</div>
+						<button class="btn btn--primary btn--large" type="button">В корзину</button>
+					</div>
+
+					<div class="ds-row">
+						<button class="btn btn--secondary" type="button">Купить в 1 клик</button>
+						<button class="btn btn--ghost" type="button">Сравнить модель</button>
+					</div>
+
+					<div class="product-buy-box__delivery">
+						<div class="product-buy-box__delivery-row"><span>Доставка по России от 2 дней, бесплатно от 5 000 ₽</span></div>
+						<div class="product-buy-box__delivery-row"><span>Возврат в течение 30 дней без лишних вопросов</span></div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 9. product_spec_tiles -->
+			<section class="ds-section" id="product-spec-tiles">
+				<h2 class="ds-section__title">product_spec_tiles</h2>
+				<p class="ds-section__desc">Ряд плиток с ключевыми техническими параметрами товара (объём, вес, материал, водозащита, вентиляция, длительность).</p>
+
+				<div class="spec-tiles">
+					<div class="spec-tiles__item">
+						<svg class="spec-tiles__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M6 8a6 6 0 0 1 12 0v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8z"></path></svg>
+						<span class="spec-tiles__label">Объём</span>
+						<span class="spec-tiles__value">65 л</span>
+					</div>
+					<div class="spec-tiles__item">
+						<svg class="spec-tiles__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M12 3v18M5 10l7-7 7 7"></path></svg>
+						<span class="spec-tiles__label">Вес</span>
+						<span class="spec-tiles__value">2,3 кг</span>
+					</div>
+					<div class="spec-tiles__item">
+						<svg class="spec-tiles__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M4 8h16M4 16h16M8 4v16M16 4v16"></path></svg>
+						<span class="spec-tiles__label">Материал</span>
+						<span class="spec-tiles__value">Ripstop 420D</span>
+					</div>
+					<div class="spec-tiles__item">
+						<svg class="spec-tiles__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M12 3s6 7 6 11a6 6 0 1 1-12 0c0-4 6-11 6-11z"></path></svg>
+						<span class="spec-tiles__label">Водозащита</span>
+						<span class="spec-tiles__value">DWR 3 000 мм</span>
+					</div>
+					<div class="spec-tiles__item">
+						<svg class="spec-tiles__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M3 8h13a3 3 0 1 0-3-3M3 16h16a2 2 0 1 1-2 2"></path></svg>
+						<span class="spec-tiles__label">Вентиляция</span>
+						<span class="spec-tiles__value">AirFlow спинка</span>
+					</div>
+					<div class="spec-tiles__item">
+						<svg class="spec-tiles__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false"><path d="M3 19l6-11 4 6 3-4 5 9H3z"></path></svg>
+						<span class="spec-tiles__label">Длительность</span>
+						<span class="spec-tiles__value">5–14 дней</span>
+					</div>
+				</div>
+			</section>
+
+			<!-- 10. series_promo_banner -->
+			<section class="ds-section" id="series-promo-banner">
+				<h2 class="ds-section__title">series_promo_banner</h2>
+				<p class="ds-section__desc">Широкий брендовый баннер на странице товара, раскрывающий линейку снаряжения.</p>
+
+				<div class="series-banner">
+					<h3 class="series-banner__title ds-size-3xl">Создан для больших маршрутов</h3>
+					<p class="series-banner__desc">Traverse 65 — надёжный спутник в походах, треккинге и экспедициях. Больше свободы для новых открытий с комфортом и уверенностью в снаряжении.</p>
+					<a class="btn btn--primary" href="#product-card">Узнать больше о серии Traverse</a>
+				</div>
+			</section>
+
+			<!-- 11. gear_planner_widget -->
+			<section class="ds-section" id="gear-planner-widget">
+				<h2 class="ds-section__title">gear_planner_widget</h2>
+				<p class="ds-section__desc">Компактный интерактивный блок быстрого старта планировщика экипировки на главной странице.</p>
+
+				<div class="planner-widget">
+					<div>
+						<h3 class="planner-widget__title ds-size-3xl">Большое путешествие начинается со сборов</h3>
+						<p class="planner-widget__subtitle">Умный подбор экипировки под ваш маршрут, сезон и бюджет. Расскажите о планах — мы соберём оптимальный комплект.</p>
+					</div>
+					<form class="planner-widget__form" action="#" method="get">
+						<div class="field">
+							<label class="field__label" for="pw-type">Тип путешествия</label>
+							<div class="select">
+								<select class="input" id="pw-type">
+									<option>Треккинг</option>
+									<option>Кемпинг</option>
+									<option>Горный поход</option>
+									<option>Автопутешествие</option>
+								</select>
+							</div>
+						</div>
+						<div class="field">
+							<label class="field__label" for="pw-season">Сезон</label>
+							<div class="select">
+								<select class="input" id="pw-season">
+									<option>Лето</option>
+									<option>Весна</option>
+									<option>Осень</option>
+									<option>Зима</option>
+								</select>
+							</div>
+						</div>
+						<div class="field">
+							<label class="field__label" for="pw-days">Длительность</label>
+							<div class="select">
+								<select class="input" id="pw-days">
+									<option>До 7 дней</option>
+									<option>Выходные (1–3 дня)</option>
+									<option>Более 7 дней</option>
+								</select>
+							</div>
+						</div>
+						<div class="field">
+							<label class="field__label" for="pw-budget">Бюджет</label>
+							<div class="select">
+								<select class="input" id="pw-budget">
+									<option>До 50 000 ₽</option>
+									<option>До 80 000 ₽</option>
+									<option>Без ограничений</option>
+								</select>
+							</div>
+						</div>
+						<div class="planner-widget__submit">
+							<button class="btn btn--primary btn--large btn--full" type="submit">Собрать экипировку</button>
+						</div>
+					</form>
+				</div>
+			</section>
+
+			<!-- 12. gear_planner_form -->
+			<section class="ds-section" id="gear-planner-form">
+				<h2 class="ds-section__title">gear_planner_form</h2>
+				<p class="ds-section__desc">Полная форма параметров путешествия «Собери своё приключение» на странице умного планировщика.</p>
+
+				<form class="planner-form" action="#" method="get">
+					<div class="planner-form__cover">
+						<h3 class="planner-form__cover-title ds-size-2xl">Собери своё приключение</h3>
+						<p class="planner-form__cover-subtitle">Расскажите о предстоящем путешествии, а мы подберём комплект с расчётом веса и бюджета.</p>
+					</div>
+					<div class="planner-form__body">
+						<fieldset class="planner-form__fieldset">
+							<legend class="planner-form__legend">Тип путешествия</legend>
+							<div class="planner-form__options">
+								<label class="control"><input class="control__input" type="radio" name="pf-type"><span>Треккинг</span></label>
+								<label class="control"><input class="control__input" type="radio" name="pf-type"><span>Кемпинг</span></label>
+								<label class="control"><input class="control__input" type="radio" name="pf-type" checked><span>Горный поход</span></label>
+								<label class="control"><input class="control__input" type="radio" name="pf-type"><span>Автопутешествие</span></label>
+							</div>
+						</fieldset>
+
+						<fieldset class="planner-form__fieldset">
+							<legend class="planner-form__legend">Сезон</legend>
+							<div class="planner-form__options">
+								<button class="chip" type="button" aria-pressed="false">Весна</button>
+								<button class="chip chip--active" type="button" aria-pressed="true">Лето</button>
+								<button class="chip" type="button" aria-pressed="false">Осень</button>
+								<button class="chip" type="button" aria-pressed="false">Зима</button>
+							</div>
+						</fieldset>
+
+						<fieldset class="planner-form__fieldset">
+							<legend class="planner-form__legend">Ваш опыт</legend>
+							<div class="planner-form__options">
+								<label class="control"><input class="control__input" type="radio" name="pf-exp" checked><span>Новичок</span></label>
+								<label class="control"><input class="control__input" type="radio" name="pf-exp"><span>Любитель</span></label>
+								<label class="control"><input class="control__input" type="radio" name="pf-exp"><span>Опытный</span></label>
+							</div>
+						</fieldset>
+
+						<div class="ds-grid-2">
+							<div class="range-field">
+								<div class="range-field__head">
+									<label class="field__label" for="pf-duration">Продолжительность</label>
+									<span class="range-field__value" id="pf-duration-out">7 дней</span>
+								</div>
+								<input class="range-slider" id="pf-duration" type="range" min="1" max="21" value="7" data-range-output="pf-duration-out" data-range-unit="дн.">
+							</div>
+
+							<div class="range-field">
+								<div class="range-field__head">
+									<label class="field__label" for="pf-budget">Бюджет</label>
+									<span class="range-field__value" id="pf-budget-out">80 000 ₽</span>
+								</div>
+								<input class="range-slider" id="pf-budget" type="range" min="25000" max="150000" step="5000" value="80000" data-range-output="pf-budget-out" data-range-unit="₽">
+							</div>
+						</div>
+
+						<fieldset class="planner-form__fieldset">
+							<legend class="planner-form__legend">Количество человек</legend>
+							<div class="planner-form__options">
+								<label class="control"><input class="control__input" type="radio" name="pf-people" checked><span>1</span></label>
+								<label class="control"><input class="control__input" type="radio" name="pf-people"><span>2</span></label>
+								<label class="control"><input class="control__input" type="radio" name="pf-people"><span>3</span></label>
+								<label class="control"><input class="control__input" type="radio" name="pf-people"><span>4</span></label>
+								<label class="control"><input class="control__input" type="radio" name="pf-people"><span>5+</span></label>
+							</div>
+						</fieldset>
+
+						<button class="btn btn--dark btn--large btn--full" type="submit">Подобрать экипировку</button>
+					</div>
+				</form>
+			</section>
+
+			<!-- 13. kit_configurator -->
+			<section class="ds-section" id="kit-configurator">
+				<h2 class="ds-section__title">kit_configurator</h2>
+				<p class="ds-section__desc">Персональная комплектация снаряжения с пересчётом веса и бюджета, заменой товаров, отметкой «уже есть» и проверкой полноты.</p>
+
+				<div class="kit-config">
+					<div class="ds-row">
+						<span class="chip chip--active">Горный поход</span>
+						<span class="chip">Лето</span>
+						<span class="chip">7 дней</span>
+						<span class="chip">1 человек</span>
+						<span class="chip">Бюджет 80 000 ₽</span>
+					</div>
+
+					<div class="alert alert--warning" role="status">
+						<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18.5A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.5L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+						<div class="alert__content"><strong class="alert__title">Недостаёт 1 обязательного компонента</strong>Для маршрута 7 дней в горах рекомендуется добавить туристический коврик.</div>
+					</div>
+
+					<div class="kit-config__summary">
+						<div><span class="kit-config__metric-label">К покупке (без «Уже есть»)</span><span class="kit-config__metric-value">44 980 ₽</span></div>
+						<div><span class="kit-config__metric-label">Общий вес комплекта</span><span class="kit-config__metric-value">6,4 кг</span></div>
+						<div><span class="kit-config__metric-label">Готовность комплекта</span><span class="kit-config__metric-value">3 из 4 обязательных</span></div>
+					</div>
+
+					<div class="ds-stack">
+						<span class="text-muted">Распределение веса по категориям: Укрытие 34% · Сон 26% · Рюкзак 22% · Кухня 18%</span>
+						<div class="kit-config__breakdown" aria-label="Визуальная разбивка веса комплекта">
+							<span class="kit-config__seg--shelter"></span>
+							<span class="kit-config__seg--sleep"></span>
+							<span class="kit-config__seg--pack"></span>
+							<span class="kit-config__seg--cook"></span>
+						</div>
+					</div>
+
+					<div class="kit-config__item">
+						<div>
+							<span class="kit-config__item-cat">Рюкзак · обязательно</span>
+							<h3 class="kit-config__item-title">Рюкзак NORDWAY Traverse 65</h3>
+							<span class="kit-config__item-meta">2,3 кг · 24 990 ₽</span>
+						</div>
+						<label class="control"><input class="control__input" type="checkbox"><span>Уже есть</span></label>
+						<button class="btn btn--secondary btn--small" type="button">Заменить</button>
+					</div>
+
+					<div class="kit-config__item kit-config__item--owned">
+						<div>
+							<span class="kit-config__item-cat">Спальная система · отмечено «Уже есть»</span>
+							<h3 class="kit-config__item-title">Спальный мешок NORDWAY Alpine 0</h3>
+							<span class="kit-config__item-meta">1,2 кг · учтён в весе, не входит в сумму заказа</span>
+						</div>
+						<label class="control"><input class="control__input" type="checkbox" checked><span>Уже есть</span></label>
+						<button class="btn btn--ghost btn--small" type="button">Заменить</button>
+					</div>
+
+					<div class="kit-config__item kit-config__item--missing">
+						<div>
+							<span class="kit-config__item-cat">Коврик · не выбран</span>
+							<h3 class="kit-config__item-title">Требуется коврик с R-value от 3.0</h3>
+							<span class="kit-config__item-meta">Подберите модель для защиты от холода земли в горах</span>
+						</div>
+						<span class="badge badge--warning">Недостаёт</span>
+						<button class="btn btn--primary btn--small" type="button">Подобрать</button>
+					</div>
+
+					<div class="kit-config__footer">
+						<button class="btn btn--secondary" type="button">Сохранить проект путешествия</button>
+						<button class="btn btn--primary btn--large" type="button">Добавить комплект в корзину — 44 980 ₽</button>
+					</div>
+				</div>
+			</section>
+
+			<!-- 14. kit_checklist -->
+			<section class="ds-section" id="kit-checklist">
+				<h2 class="ds-section__title">kit_checklist</h2>
+				<p class="ds-section__desc">Чек-лист готовности к путешествию с отметкой собранных позиций, печатью/PDF и копированием ссылки.</p>
+
+				<div class="kit-checklist">
+					<div class="ds-row">
+						<strong>Собрано 4 из 6 позиций</strong>
+						<span class="badge badge--success">67%</span>
+					</div>
+					<div class="kit-checklist__progress-track" aria-hidden="true"><div class="kit-checklist__progress-fill"></div></div>
+					<ul class="kit-checklist__list">
+						<li class="kit-checklist__row">
+							<label class="control"><input class="control__input" type="checkbox" checked><span>Рюкзак NORDWAY Traverse 65</span></label>
+							<span class="badge badge--sm">2,3 кг</span>
+						</li>
+						<li class="kit-checklist__row">
+							<label class="control"><input class="control__input" type="checkbox" checked><span>Палатка NORDWAY Peak 3</span></label>
+							<span class="badge badge--sm">2,8 кг</span>
+						</li>
+						<li class="kit-checklist__row">
+							<label class="control"><input class="control__input" type="checkbox"><span>Налобный фонарь + запасные батарейки</span></label>
+							<span class="badge badge--sm">0,12 кг</span>
+						</li>
+					</ul>
+					<div class="ds-row">
+						<button class="btn btn--secondary btn--small" type="button">Печать / PDF</button>
+						<button class="btn btn--ghost btn--small" type="button" data-toast-trigger data-toast-variant="info" data-toast-message="Ссылка на чек-лист скопирована.">Поделиться ссылкой</button>
+					</div>
+				</div>
+			</section>
+
+			<!-- 15. expert_kit_card -->
+			<section class="ds-section" id="expert-kit-card">
+				<h2 class="ds-section__title">expert_kit_card</h2>
+				<p class="ds-section__desc">Карточка готового экспертного комплекта под популярный маршрут (Weekend, Expedition, Алтай).</p>
+
+				<div class="ds-grid-2">
+					<article class="expert-kit-card">
+						<div class="expert-kit-card__content">
+							<span class="expert-kit-card__label">Комплект</span>
+							<h3 class="expert-kit-card__title">Weekend</h3>
+							<p class="expert-kit-card__desc">Всё необходимое для коротких поездок и походов на выходные.</p>
+							<div class="expert-kit-card__meta">
+								<span class="expert-kit-card__price">от 39 990 ₽</span>
+								<span class="expert-kit-card__weight">≈ 5,4 кг</span>
+							</div>
+							<div class="ds-row">
+								<a class="btn btn--circle-arrow" href="#kit-configurator" aria-label="Открыть комплект Weekend">
+									<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+								</a>
+							</div>
+						</div>
+						<div class="expert-kit-card__visual"><span>Рюкзак + коврик + горелка</span></div>
+					</article>
+
+					<article class="expert-kit-card">
+						<div class="expert-kit-card__content">
+							<span class="expert-kit-card__label">Комплект</span>
+							<h3 class="expert-kit-card__title">Expedition</h3>
+							<p class="expert-kit-card__desc">Надёжный набор для длительных маршрутов и серьёзных экспедиций.</p>
+							<div class="expert-kit-card__meta">
+								<span class="expert-kit-card__price">от 89 990 ₽</span>
+								<span class="expert-kit-card__weight">≈ 9,8 кг</span>
+							</div>
+							<div class="ds-row">
+								<a class="btn btn--circle-arrow" href="#kit-configurator" aria-label="Открыть комплект Expedition">
+									<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+								</a>
+							</div>
+						</div>
+						<div class="expert-kit-card__visual"><span>Палатка + спальник + рюкзак 75 л</span></div>
+					</article>
+				</div>
+			</section>
+
+			<!-- 16. catalog_filters -->
+			<section class="ds-section" id="catalog-filters">
+				<h2 class="ds-section__title">catalog_filters</h2>
+				<p class="ds-section__desc">Панель фильтров и сортировки каталога с учётом outdoor-параметров и активных чипсов.</p>
+
+				<div class="ds-grid-2">
+					<aside class="catalog-filters" aria-label="Фильтры каталога">
+						<div class="catalog-filters__group">
+							<h3 class="catalog-filters__heading">Сезонность</h3>
+							<label class="control"><input class="control__input" type="checkbox" checked><span>Лето</span></label>
+							<label class="control"><input class="control__input" type="checkbox" checked><span>Демисезон (3 сезона)</span></label>
+							<label class="control"><input class="control__input" type="checkbox"><span>Зима</span></label>
+						</div>
+						<div class="catalog-filters__group">
+							<h3 class="catalog-filters__heading">Объём рюкзака</h3>
+							<div class="size-badges">
+								<button class="size-badges__item" type="button">30–45 л</button>
+								<button class="size-badges__item is-active" type="button" aria-pressed="true">50–70 л</button>
+								<button class="size-badges__item" type="button">75+ л</button>
+							</div>
+						</div>
+						<label class="toggle"><input class="toggle__input" type="checkbox" checked><span>Только в наличии</span></label>
+						<button class="btn btn--ghost btn--small" type="button">Сбросить фильтры</button>
+					</aside>
+
+					<div class="ds-surface ds-stack">
+						<div class="ds-row">
+							<span class="chip">Лето <button class="chip__remove" type="button" aria-label="Снять фильтр Лето"><svg class="icon icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></span>
+							<span class="chip">50–70 л <button class="chip__remove" type="button" aria-label="Снять фильтр 50–70 л"><svg class="icon icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></span>
+						</div>
+						<div class="field">
+							<label class="field__label" for="cat-sort">Сортировка</label>
+							<div class="select">
+								<select class="input" id="cat-sort">
+									<option>Сначала популярные</option>
+									<option>Сначала легче по весу</option>
+									<option>По возрастанию цены</option>
+								</select>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 17. product_comparison_table -->
+			<section class="ds-section" id="product-comparison-table">
+				<h2 class="ds-section__title">product_comparison_table</h2>
+				<p class="ds-section__desc">Таблица сравнения нескольких моделей снаряжения по весу, объёму, сезонности и цене с подсветкой отличий.</p>
+
+				<div class="ds-surface ds-stack">
+					<label class="toggle"><input class="toggle__input" type="checkbox" checked><span>Показать только отличия</span></label>
+					<div class="table-scroll">
+						<table class="table comparison-table">
+							<caption>Сравнение моделей рюкзаков NORDWAY</caption>
+							<thead>
+								<tr>
+									<th scope="col">Параметр</th>
+									<th scope="col">Traverse 55</th>
+									<th scope="col">Traverse 65</th>
+									<th scope="col">Expedition 80</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<th scope="row">Объём</th>
+									<td class="comparison-table__diff tabular-nums">55 л</td>
+									<td class="comparison-table__diff tabular-nums">65 л</td>
+									<td class="comparison-table__diff tabular-nums">80 л</td>
+								</tr>
+								<tr>
+									<th scope="row">Вес</th>
+									<td class="comparison-table__diff tabular-nums">1,95 кг</td>
+									<td class="comparison-table__diff tabular-nums">2,30 кг</td>
+									<td class="comparison-table__diff tabular-nums">2,75 кг</td>
+								</tr>
+								<tr>
+									<th scope="row">Водозащита</th>
+									<td>DWR 3 000 мм</td>
+									<td>DWR 3 000 мм</td>
+									<td>DWR 3 000 мм</td>
+								</tr>
+								<tr>
+									<th scope="row">Цена</th>
+									<td class="tabular-nums"><strong>22 490 ₽</strong></td>
+									<td class="tabular-nums"><strong>24 990 ₽</strong></td>
+									<td class="tabular-nums"><strong>28 990 ₽</strong></td>
+								</tr>
+							</tbody>
+						</table>
+					</div>
+				</div>
+			</section>
+
+			<!-- 18. reviews_summary -->
+			<section class="ds-section" id="reviews-summary">
+				<h2 class="ds-section__title">reviews_summary</h2>
+				<p class="ds-section__desc">Блок сводного рейтинга, распределения оценок и отзывов покупателей на странице товара.</p>
+
+				<div class="reviews-summary">
+					<div class="reviews-summary__top">
+						<div>
+							<div class="reviews-summary__score">4,8 <span class="text-small">из 5</span></div>
+							<div class="rating-stars" aria-hidden="true"><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg></div>
+							<div class="text-muted">126 отзывов</div>
+						</div>
+						<div class="reviews-summary__bars">
+							<div class="reviews-summary__bar-row"><span>5 из 5</span><div class="reviews-summary__bar-track"><div class="reviews-summary__bar-fill reviews-summary__bar-fill--89"></div></div><span>89%</span></div>
+							<div class="reviews-summary__bar-row"><span>4 из 5</span><div class="reviews-summary__bar-track"><div class="reviews-summary__bar-fill reviews-summary__bar-fill--8"></div></div><span>8%</span></div>
+							<div class="reviews-summary__bar-row"><span>3 из 5</span><div class="reviews-summary__bar-track"><div class="reviews-summary__bar-fill reviews-summary__bar-fill--2"></div></div><span>2%</span></div>
+							<div class="reviews-summary__bar-row"><span>2 из 5</span><div class="reviews-summary__bar-track"><div class="reviews-summary__bar-fill reviews-summary__bar-fill--1"></div></div><span>1%</span></div>
+						</div>
+					</div>
+					<article class="review-card">
+						<div class="review-card__head">
+							<div class="review-card__author">
+								<span class="avatar avatar--sm">АМ</span>
+								<span>Алексей М.</span>
+								<span class="badge badge--sm badge--success">Проверенная покупка</span>
+							</div>
+							<time class="text-muted" datetime="2026-11-12">12 ноября 2026</time>
+						</div>
+						<div class="rating-stars" aria-hidden="true"><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2l-5-4.9 6.9-1z"></path></svg></div>
+						<p class="text-small">Пример карточки отзыва: удобная посадка, спина не устаёт на переходах до 18 км в день.</p>
+					</article>
+				</div>
+			</section>
+
+			<!-- 19. cart_item_row -->
+			<section class="ds-section" id="cart-item-row">
+				<h2 class="ds-section__title">cart_item_row</h2>
+				<p class="ds-section__desc">Позиция товара в корзине с поддержкой группировки товаров из подобранного комплекта.</p>
+
+				<div class="ds-stack">
+					<article class="cart-item">
+						<div class="cart-item__thumb">65 л</div>
+						<div class="cart-item__info">
+							<div class="cart-item__badges">
+								<span class="badge badge--sm badge--info">Комплект «Алтай»</span>
+								<span class="badge badge--sm badge--warning">Осталось 2 шт.</span>
+							</div>
+							<h3 class="cart-item__title">Рюкзак NORDWAY Traverse 65</h3>
+							<span class="cart-item__meta">Цвет: Тёмно-зелёный · Вес 2,3 кг</span>
+						</div>
+						<div class="counter-input" data-counter>
+							<button class="counter-input__btn" type="button" data-counter-dec aria-label="Уменьшить">−</button>
+							<label class="sr-only" for="cart-row-qty">Количество</label>
+							<input class="counter-input__value" id="cart-row-qty" type="number" min="1" max="5" value="1" data-counter-value>
+							<button class="counter-input__btn" type="button" data-counter-inc aria-label="Увеличить">+</button>
+						</div>
+						<span class="cart-item__total">24 990 ₽</span>
+						<button class="btn btn--ghost btn--icon" type="button" aria-label="Удалить товар из корзины">
+							<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+						</button>
+					</article>
+				</div>
+			</section>
+
+			<!-- 20. order_summary_panel -->
+			<section class="ds-section" id="order-summary-panel">
+				<h2 class="ds-section__title">order_summary_panel</h2>
+				<p class="ds-section__desc">Итоговая панель корзины и оформления заказа с расчётом скидок, веса и доставки.</p>
+
+				<aside class="order-summary" aria-label="Итог заказа">
+					<h3 class="ds-subsection__title">Ваш заказ</h3>
+					<div class="order-summary__row"><span>Товары (3 шт.)</span><span>54 970 ₽</span></div>
+					<div class="order-summary__row"><span>Общий вес снаряжения</span><span>5,8 кг</span></div>
+					<div class="order-summary__row"><span>Скидка за комплект (−10%)</span><span>−5 497 ₽</span></div>
+					<div class="order-summary__row"><span>Доставка</span><span>Бесплатно</span></div>
+					<div class="order-summary__promo">
+						<label class="sr-only" for="summary-promo">Промокод</label>
+						<input class="input" id="summary-promo" type="text" placeholder="Промокод">
+						<button class="btn btn--secondary" type="button">Применить</button>
+					</div>
+					<div class="order-summary__row order-summary__total">
+						<span>Итого</span>
+						<span>49 473 ₽</span>
+					</div>
+					<button class="btn btn--primary btn--large btn--full" type="button">Перейти к оформлению</button>
+				</aside>
+			</section>
+
+			<!-- 21. journal_article_card -->
+			<section class="ds-section" id="journal-article-card">
+				<h2 class="ds-section__title">journal_article_card</h2>
+				<p class="ds-section__desc">Карточка статьи туристического журнала с рубрикой, временем чтения и переходом к экипировке.</p>
+
+				<div class="ds-grid-2">
+					<article class="journal-card">
+						<div class="journal-card__media">
+							<span class="badge badge--md badge--new">Маршруты</span>
+							<span class="badge badge--sm badge--hit">Готовый комплект</span>
+						</div>
+						<div class="journal-card__body">
+							<h3 class="journal-card__title">Алтай: 5 маршрутов, которые стоит пройти хотя бы раз</h3>
+							<p class="journal-card__excerpt">Подробный разбор троп, перепадов высот и списка проверенного снаряжения для каждого участка.</p>
+							<div class="journal-card__meta">
+								<time class="journal-card__meta-item" datetime="2026-05-12">12 мая 2026</time>
+								<span class="journal-card__meta-item">8 мин чтения</span>
+							</div>
+						</div>
+					</article>
+
+					<article class="journal-card">
+						<div class="journal-card__media journal-card__media--camp">
+							<span class="badge badge--md badge--new">Советы</span>
+						</div>
+						<div class="journal-card__body">
+							<h3 class="journal-card__title">Кемпинг с комфортом: как собрать идеальный лагерь</h3>
+							<p class="journal-card__excerpt">Как выбрать место под палатку, организовать походную кухню и не тащить лишний вес.</p>
+							<div class="journal-card__meta">
+								<time class="journal-card__meta-item" datetime="2026-04-28">28 апреля 2026</time>
+								<span class="journal-card__meta-item">6 мин чтения</span>
+							</div>
+						</div>
+					</article>
+				</div>
+			</section>
+
+			<!-- 22. newsletter_banner -->
+			<section class="ds-section" id="newsletter-banner">
+				<h2 class="ds-section__title">newsletter_banner</h2>
+				<p class="ds-section__desc">Полноширинный тёмный баннер подписки на маршруты, обзоры и сезонные подборки над футером.</p>
+
+				<div class="newsletter-banner">
+					<div class="newsletter-banner__info">
+						<svg class="newsletter-banner__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+							<rect x="3" y="5" width="18" height="14" rx="2"></rect>
+							<path d="M3 7l9 6 9-6"></path>
+						</svg>
+						<div>
+							<h3 class="newsletter-banner__title">Будьте ближе к приключениям</h3>
+							<p class="newsletter-banner__desc">Подпишитесь на рассылку NORDWAY — новые маршруты, обзоры снаряжения и сезонные подборки.</p>
+						</div>
+					</div>
+					<form class="newsletter-banner__form" action="#" method="post">
+						<label class="sr-only" for="news-email">Ваш e-mail</label>
+						<input class="input newsletter-banner__input" id="news-email" type="email" placeholder="Ваш e-mail" required>
+						<button class="btn btn--primary newsletter-banner__submit" type="submit" aria-label="Подписаться на рассылку">
+							<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+						</button>
+					</form>
+				</div>
+			</section>
+
+			<!-- 23. saved_trip_card -->
+			<section class="ds-section" id="saved-trip-card">
+				<h2 class="ds-section__title">saved_trip_card</h2>
+				<p class="ds-section__desc">Карточка сохранённого проекта путешествия в личном кабинете пользователя (состояния <code>draft, ready, ordered</code>).</p>
+
+				<div class="ds-grid-2">
+					<article class="saved-trip-card">
+						<div class="saved-trip-card__head">
+							<h3 class="saved-trip-card__title">Алтай: озеро Аккем</h3>
+							<span class="badge badge--md badge--warning">Черновик · 75%</span>
+						</div>
+						<div class="saved-trip-card__chips">
+							<span class="chip">Горный поход</span>
+							<span class="chip">Лето</span>
+							<span class="chip">7 дней</span>
+							<span class="chip">2 чел.</span>
+						</div>
+						<div class="saved-trip-card__stats">
+							<div><span class="saved-trip-card__stat-label">Позиций</span><span class="saved-trip-card__stat-value">9 шт.</span></div>
+							<div><span class="saved-trip-card__stat-label">Общий вес</span><span class="saved-trip-card__stat-value">8,6 кг</span></div>
+							<div><span class="saved-trip-card__stat-label">Бюджет</span><span class="saved-trip-card__stat-value">68 400 ₽</span></div>
+						</div>
+						<div class="saved-trip-card__actions">
+							<button class="btn btn--primary btn--small" type="button">Открыть в планировщике</button>
+							<button class="btn btn--secondary btn--small" type="button">Недостающие в корзину</button>
+							<button class="btn btn--danger btn--small" type="button">Удалить</button>
+						</div>
+					</article>
+
+					<article class="saved-trip-card">
+						<div class="saved-trip-card__head">
+							<h3 class="saved-trip-card__title">Карелия на выходные</h3>
+							<span class="badge badge--md badge--success">Готов к выезду</span>
+						</div>
+						<div class="saved-trip-card__chips">
+							<span class="chip">Кемпинг</span>
+							<span class="chip">Лето</span>
+							<span class="chip">3 дня</span>
+							<span class="chip">4 чел.</span>
+						</div>
+						<div class="saved-trip-card__stats">
+							<div><span class="saved-trip-card__stat-label">Позиций</span><span class="saved-trip-card__stat-value">6 шт.</span></div>
+							<div><span class="saved-trip-card__stat-label">Общий вес</span><span class="saved-trip-card__stat-value">11,2 кг</span></div>
+							<div><span class="saved-trip-card__stat-label">Бюджет</span><span class="saved-trip-card__stat-value">41 900 ₽</span></div>
+						</div>
+						<div class="saved-trip-card__actions">
+							<button class="btn btn--dark btn--small" type="button">Открыть чек-лист</button>
+							<button class="btn btn--ghost btn--small" type="button">Повторить заказ</button>
+						</div>
+					</article>
+				</div>
+			</section>
+		</main>
+	</div>
+
+	<script type="module" src="../../assets/js/main.js"></script>
+</body>
+</html>

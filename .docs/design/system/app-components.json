@@ -1,0 +1,325 @@
+{
+  "site_header": {
+    "description": "Верхняя полоса доставки и главная шапка сайта с логотипом, навигацией и действиями покупателя",
+    "parts": [
+      "announcement_bar",
+      "announcement_close",
+      "logo",
+      "nav_links",
+      "nav_dropdown",
+      "search_trigger",
+      "wishlist_button",
+      "account_button",
+      "cart_button_with_counter",
+      "theme_toggle",
+      "mobile_menu_trigger"
+    ],
+    "variants": ["default", "sticky", "mobile_drawer"],
+    "states": ["default", "dropdown_open", "search_open", "authenticated", "guest"]
+  },
+  "site_footer": {
+    "description": "Нижний навигационный блок сайта с брендингом, соцсетями и колонками разделов",
+    "parts": [
+      "brand_logo",
+      "brand_tagline",
+      "social_links",
+      "nav_columns",
+      "copyright",
+      "legal_links"
+    ],
+    "variants": ["default"],
+    "states": ["default"]
+  },
+  "hero_banner": {
+    "description": "Полноширинный первый экран главной страницы с приглашением в каталог и планировщик экипировки",
+    "parts": [
+      "background_image",
+      "overlay",
+      "heading",
+      "subtitle",
+      "primary_cta",
+      "secondary_cta",
+      "slide_indicators"
+    ],
+    "variants": ["slider", "static"],
+    "states": ["default", "slide_active"]
+  },
+  "category_card": {
+    "description": "Фотокарточка категории каталога в секции «Всё, что нужно в пути»",
+    "parts": ["image", "overlay", "title", "arrow_icon"],
+    "variants": ["landscape", "compact"],
+    "states": ["default", "hover", "focus"]
+  },
+  "activity_card": {
+    "description": "Карточка типа путешествия в секции «Куда отправимся?» с переходом к подборке или планировщику",
+    "parts": ["image", "overlay", "title", "description", "circle_arrow_button"],
+    "variants": ["portrait"],
+    "states": ["default", "hover", "focus"]
+  },
+  "product_card": {
+    "description": "Карточка товара для витрины бестселлеров, каталога, избранного и блока сопутствующих товаров",
+    "parts": [
+      "image",
+      "status_badges",
+      "wishlist_button",
+      "compare_button",
+      "rating_stars",
+      "review_count",
+      "title",
+      "key_meta",
+      "price",
+      "old_price",
+      "add_to_cart_button"
+    ],
+    "variants": ["default", "compact_cross_sell", "horizontal_list"],
+    "states": ["default", "hover", "in_cart", "wishlisted", "compared", "out_of_stock"]
+  },
+  "product_gallery": {
+    "description": "Галерея фотографий и видео на странице товара с вертикальными миниатюрами и увеличением",
+    "parts": [
+      "thumbnails_list",
+      "video_thumbnail_badge",
+      "main_image",
+      "wishlist_button",
+      "zoom_button",
+      "lightbox_modal"
+    ],
+    "variants": ["vertical_thumbs", "mobile_slider"],
+    "states": ["default", "thumb_active", "zoom_open", "video_playing"]
+  },
+  "product_buy_box": {
+    "description": "Правый блок покупки на странице товара с ценой, выбором модификаций и действиями заказа",
+    "parts": [
+      "title",
+      "rating_summary_link",
+      "sku_code",
+      "price_block",
+      "discount_badge",
+      "short_description",
+      "feature_highlights",
+      "size_volume_selector",
+      "color_swatch_selector",
+      "stock_status",
+      "quantity_counter",
+      "add_to_cart_button",
+      "one_click_buy_button",
+      "compare_action",
+      "delivery_and_return_info"
+    ],
+    "variants": ["default", "with_discount", "out_of_stock"],
+    "states": ["default", "variant_selected", "added_to_cart", "loading"]
+  },
+  "product_spec_tiles": {
+    "description": "Ряд плиток с ключевыми техническими параметрами товара (объём, вес, материал, водозащита, сезонность)",
+    "parts": ["tile_icon", "tile_label", "tile_value"],
+    "variants": ["six_column_strip", "compact_grid"],
+    "states": ["default"]
+  },
+  "series_promo_banner": {
+    "description": "Широкий брендовый баннер на странице товара, раскрывающий линейку снаряжения",
+    "parts": ["background_image", "overlay", "heading", "description", "cta_button"],
+    "variants": ["default"],
+    "states": ["default", "hover"]
+  },
+  "gear_planner_widget": {
+    "description": "Компактный интерактивный блок быстрого старта планировщика экипировки на главной странице",
+    "parts": [
+      "background_image",
+      "heading",
+      "subtitle",
+      "trip_type_select",
+      "season_select",
+      "duration_select",
+      "budget_select",
+      "submit_button"
+    ],
+    "variants": ["home_banner"],
+    "states": ["default", "submitting"]
+  },
+  "gear_planner_form": {
+    "description": "Полная форма параметров путешествия «Собери своё приключение» на странице умного планировщика",
+    "parts": [
+      "cover_image",
+      "heading",
+      "subtitle",
+      "trip_type_radios",
+      "season_pills",
+      "experience_radios",
+      "duration_slider",
+      "people_count_radios",
+      "budget_slider",
+      "submit_button"
+    ],
+    "variants": ["full_page", "collapsible_editor"],
+    "states": ["default", "dirty", "calculating", "error"]
+  },
+  "kit_configurator": {
+    "description": "Персональная комплектация снаряжения с пересчётом веса и бюджета, заменой товаров и проверкой полноты",
+    "parts": [
+      "trip_params_bar",
+      "readiness_alerts",
+      "summary_totals",
+      "weight_budget_breakdown",
+      "category_group_header",
+      "kit_item_row",
+      "already_owned_toggle",
+      "replace_item_button",
+      "alternative_picker_modal",
+      "add_missing_category_slot",
+      "add_kit_to_cart_button",
+      "save_trip_button"
+    ],
+    "variants": ["editable", "readonly_shared"],
+    "states": ["complete", "missing_required", "over_budget", "item_owned", "replacing_item"]
+  },
+  "kit_checklist": {
+    "description": "Чек-лист готовности к путешествию с отметкой собранных позиций, печатью/PDF и копированием ссылки",
+    "parts": [
+      "progress_bar",
+      "category_section",
+      "checklist_item",
+      "item_weight_badge",
+      "print_pdf_button",
+      "share_link_button"
+    ],
+    "variants": ["interactive", "print_view"],
+    "states": ["in_progress", "all_packed", "link_copied"]
+  },
+  "expert_kit_card": {
+    "description": "Карточка готового экспертного комплекта под популярный маршрут (Weekend, Expedition, Алтай)",
+    "parts": [
+      "eyebrow_label",
+      "title",
+      "description",
+      "starting_price",
+      "total_weight_meta",
+      "image",
+      "circle_arrow_button"
+    ],
+    "variants": ["wide_two_column", "catalog_grid"],
+    "states": ["default", "hover", "focus"]
+  },
+  "catalog_filters": {
+    "description": "Панель фильтров и сортировки каталога с учётом outdoor-параметров и активных чипсов",
+    "parts": [
+      "category_tree",
+      "price_range_slider",
+      "weight_range_slider",
+      "volume_filter",
+      "season_filter",
+      "activity_filter",
+      "in_stock_toggle",
+      "active_filter_chips",
+      "sort_select",
+      "reset_filters_button",
+      "mobile_filter_drawer"
+    ],
+    "variants": ["sidebar", "mobile_drawer"],
+    "states": ["default", "filtered", "loading", "empty_results"]
+  },
+  "product_comparison_table": {
+    "description": "Таблица сравнения нескольких моделей снаряжения по весу, объёму, сезонности и цене",
+    "parts": [
+      "diff_only_toggle",
+      "product_header_column",
+      "remove_product_button",
+      "attribute_group_row",
+      "attribute_value_cell",
+      "add_to_cart_row"
+    ],
+    "variants": ["default"],
+    "states": ["default", "differences_only", "empty"]
+  },
+  "reviews_summary": {
+    "description": "Блок сводного рейтинга, распределения оценок и отзывов покупателей на странице товара",
+    "parts": [
+      "average_score",
+      "stars_display",
+      "total_reviews_count",
+      "rating_distribution_bars",
+      "review_card",
+      "verified_purchase_badge",
+      "review_photos",
+      "write_review_button",
+      "all_reviews_link"
+    ],
+    "variants": ["embedded_preview", "full_tab"],
+    "states": ["default", "empty", "form_open"]
+  },
+  "cart_item_row": {
+    "description": "Позиция товара в корзине с поддержкой группировки товаров из подобранного комплекта",
+    "parts": [
+      "thumbnail",
+      "title_link",
+      "selected_variant_meta",
+      "weight_meta",
+      "kit_group_badge",
+      "stock_notice",
+      "quantity_counter",
+      "unit_price",
+      "line_total",
+      "remove_button"
+    ],
+    "variants": ["standalone_item", "kit_grouped_item"],
+    "states": ["default", "updating", "low_stock", "removed"]
+  },
+  "order_summary_panel": {
+    "description": "Итоговая панель корзины и оформления заказа с расчётом скидок, веса и доставки",
+    "parts": [
+      "items_count",
+      "total_weight",
+      "subtotal",
+      "kit_discount_row",
+      "promo_code_input",
+      "delivery_cost_row",
+      "grand_total",
+      "checkout_cta_button"
+    ],
+    "variants": ["cart", "checkout"],
+    "states": ["default", "promo_applied", "promo_invalid", "submitting"]
+  },
+  "journal_article_card": {
+    "description": "Карточка статьи туристического журнала с рубрикой, временем чтения и переходом к экипировке",
+    "parts": [
+      "cover_image",
+      "category_badge",
+      "title",
+      "excerpt",
+      "publish_date",
+      "reading_time",
+      "recommended_kit_badge"
+    ],
+    "variants": ["featured_two_column", "grid_card", "compact_related"],
+    "states": ["default", "hover", "focus"]
+  },
+  "newsletter_banner": {
+    "description": "Полноширинный тёмный баннер подписки на маршруты, обзоры и сезонные подборки над футером",
+    "parts": [
+      "background_texture",
+      "mail_icon",
+      "heading",
+      "subtitle",
+      "email_input",
+      "submit_arrow_button",
+      "status_message"
+    ],
+    "variants": ["default"],
+    "states": ["default", "submitting", "subscribed", "error"]
+  },
+  "saved_trip_card": {
+    "description": "Карточка сохранённого проекта путешествия в личном кабинете пользователя",
+    "parts": [
+      "trip_title",
+      "trip_params_chips",
+      "items_count",
+      "total_weight",
+      "total_budget",
+      "readiness_indicator",
+      "open_planner_button",
+      "add_missing_to_cart_button",
+      "delete_trip_button"
+    ],
+    "variants": ["default"],
+    "states": ["draft", "ready", "ordered"]
+  }
+}

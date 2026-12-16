@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Универсальные UI-элементы дизайн-системы NORDWAY: кнопки, поля ввода, бейджи, модальные окна, табы, аккордеон и формы авторизации.">
+	<title>Общие элементы — Дизайн-система NORDWAY</title>
+	<link rel="icon" type="image/svg+xml" href="../../assets/favicon/favicon.svg">
+	<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon/favicon-32x32.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="../../assets/favicon/apple-touch-icon.png">
+	<meta name="theme-color" content="#202820">
+	<link rel="stylesheet" href="../../assets/css/main.css">
+</head>
+<body>
+	<div class="ds-layout">
+		<aside class="ds-layout__sidebar ds-sidebar" id="ds-sidebar">
+			<div class="ds-sidebar__head">
+				<a class="ds-sidebar__title" href="ui.html">NORDWAY — дизайн-система</a>
+				<div class="ds-sidebar__controls">
+					<button class="ds-sidebar__theme-btn" type="button" data-theme-toggle aria-label="Переключить светлую и тёмную тему">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+							<circle cx="12" cy="12" r="4"></circle>
+							<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+						</svg>
+						<span>Тема</span>
+					</button>
+					<button class="ds-sidebar__toggle" type="button" data-ds-sidebar-toggle aria-expanded="false" aria-controls="ds-sidebar-panel">Разделы</button>
+				</div>
+			</div>
+
+			<div class="ds-sidebar__panel" id="ds-sidebar-panel">
+				<nav class="ds-sidebar__group" aria-label="Страницы дизайн-системы">
+					<span class="ds-sidebar__group-label">Страницы</span>
+					<a class="ds-sidebar__link" href="ui.html">Токены</a>
+					<a class="ds-sidebar__link ds-sidebar__link--active" href="general.html" aria-current="page">Общие элементы</a>
+					<a class="ds-sidebar__link" href="app-components.html">Компоненты приложения</a>
+				</nav>
+
+				<nav class="ds-sidebar__group" aria-label="Разделы страницы">
+					<span class="ds-sidebar__group-label">На этой странице</span>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#typography">Типографика</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#buttons">Кнопки</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#form-elements">Поля ввода</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#special-forms">Специальные поля</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#badges-chips">Бейджи и чипы</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#icons">Иконки</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#dividers">Разделители</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#avatars">Аватары</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#tooltips">Тултипы</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#modals">Модальные окна</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#notifications">Уведомления</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#pagination">Пагинация</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#breadcrumbs">Хлебные крошки</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#tabs">Табы</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#accordion">Аккордеон</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#skeletons">Скелетоны</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#auth-forms">Формы авторизации</a>
+				</nav>
+			</div>
+		</aside>
+
+		<main class="ds-layout__main">
+			<header class="ds-header">
+				<h1 class="ds-header__title">Универсальные UI-элементы</h1>
+				<p class="ds-header__lead">Все элементы из <code>.docs/design/system/common-elements.json</code> с рабочими состояниями и интерактивностью.</p>
+			</header>
+
+			<!-- 1. Типографика -->
+			<section class="ds-section" id="typography">
+				<h2 class="ds-section__title">Типографика</h2>
+				<p class="ds-section__desc">Уровни заголовков <code>h1–h4</code> и текстовые варианты <code>body, lead, small, muted, link</code>.</p>
+
+				<div class="ds-grid-2">
+					<div class="ds-surface ds-stack">
+						<span class="ds-type-meta">headings: h1, h2, h3, h4</span>
+						<p class="ds-font-accent ds-size-4xl ds-weight-700">H1 Заголовок экрана</p>
+						<h2>H2 Заголовок секции</h2>
+						<h3>H3 Заголовок карточки</h3>
+						<h4>H4 Подзаголовок группы</h4>
+					</div>
+					<div class="ds-surface ds-stack">
+						<span class="ds-type-meta">text: body, lead, small, muted, link</span>
+						<p class="text-lead">Lead — вводный абзац, объясняющий смысл раздела и помогающий выбрать снаряжение.</p>
+						<p class="text-body">Body — основной текст 16px для описаний, инструкций по уходу и статей журнала.</p>
+						<p class="text-small">Small — вторичный текст для подписей к характеристикам и условий доставки.</p>
+						<p class="text-muted">Muted — приглушённые мета-данные, дата публикации, артикул товара.</p>
+						<p><a class="text-link" href="#buttons">Перейти к разделу кнопок</a></p>
+					</div>
+				</div>
+			</section>
+
+			<!-- 2. Кнопки -->
+			<section class="ds-section" id="buttons">
+				<h2 class="ds-section__title">Кнопки</h2>
+				<p class="ds-section__desc">Типы (<code>primary, secondary, dark, ghost, danger, link</code>), размеры, состояния и модификаторы.</p>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Типы</h3>
+					<div class="ds-surface ds-row">
+						<button class="btn btn--primary" type="button">Собрать экипировку</button>
+						<button class="btn btn--dark" type="button">Добавить в корзину</button>
+						<button class="btn btn--secondary" type="button">Купить в 1 клик</button>
+						<button class="btn btn--ghost" type="button">Сбросить фильтры</button>
+						<button class="btn btn--danger" type="button">Удалить проект</button>
+						<button class="btn btn--link" type="button">Весь каталог</button>
+					</div>
+				</div>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Размеры (<code>small, medium, large</code>)</h3>
+					<div class="ds-surface ds-row ds-row--end">
+						<button class="btn btn--primary btn--small" type="button">Small</button>
+						<button class="btn btn--primary btn--medium" type="button">Medium</button>
+						<button class="btn btn--primary btn--large" type="button">Large</button>
+					</div>
+				</div>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Состояния (<code>default, hover, active, focus, disabled, loading</code>)</h3>
+					<div class="ds-surface ds-row">
+						<button class="btn btn--primary" type="button">Default</button>
+						<button class="btn btn--primary is-hover" type="button">Hover</button>
+						<button class="btn btn--primary is-active" type="button">Active</button>
+						<button class="btn btn--primary is-focus" type="button">Focus</button>
+						<button class="btn btn--primary" type="button" disabled>Disabled</button>
+						<button class="btn btn--primary is-loading" type="button" aria-busy="true">
+							<span class="btn__spinner" aria-hidden="true"></span>
+							<span>Подбираем комплект</span>
+						</button>
+					</div>
+				</div>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Модификаторы (<code>withIcon, iconOnly, circleArrow, fullWidth</code>)</h3>
+					<div class="ds-surface ds-stack">
+						<div class="ds-row">
+							<button class="btn btn--dark" type="button">
+								<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+									<circle cx="9" cy="20" r="1.5"></circle>
+									<circle cx="17" cy="20" r="1.5"></circle>
+									<path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 8H7"></path>
+								</svg>
+								<span>В корзину</span>
+							</button>
+							<button class="btn btn--secondary btn--icon" type="button" aria-label="Добавить в избранное">
+								<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+									<path d="M12 20.5s-7-4.5-9-8.5C1.5 9 3.5 5.5 7 5.5c2 0 3.7 1.1 5 2.8 1.3-1.7 3-2.8 5-2.8 3.5 0 5.5 3.5 4 6.5-2 4-9 8.5-9 8.5z"></path>
+								</svg>
+							</button>
+							<button class="btn btn--circle-arrow" type="button" aria-label="Перейти к маршруту">
+								<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+									<path d="M5 12h14M13 6l6 6-6 6"></path>
+								</svg>
+							</button>
+						</div>
+						<button class="btn btn--primary btn--full" type="button">Добавить весь комплект в корзину</button>
+					</div>
+				</div>
+			</section>
+
+			<!-- 3. Поля ввода -->
+			<section class="ds-section" id="form-elements">
+				<h2 class="ds-section__title">Поля ввода</h2>
+				<p class="ds-section__desc">Текстовые поля, списки, переключатели, ползунки и все состояния ввода.</p>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Inputs (<code>text, email, password, number, search, tel, textarea</code>)</h3>
+					<div class="ds-surface ds-grid-2">
+						<div class="field">
+							<label class="field__label" for="demo-text">Имя получателя (text)</label>
+							<input class="input" id="demo-text" type="text" placeholder="Алексей Морозов">
+						</div>
+						<div class="field">
+							<label class="field__label" for="demo-email">Электронная почта (email)</label>
+							<input class="input" id="demo-email" type="email" autocomplete="email" placeholder="alexey@example.com">
+						</div>
+						<div class="field">
+							<label class="field__label" for="demo-password">Пароль (password)</label>
+							<div class="password-field">
+								<input class="input password-field__input" id="demo-password" type="password" autocomplete="current-password" value="nordway2026">
+								<button class="password-field__toggle" type="button" data-password-toggle="demo-password" aria-controls="demo-password" aria-pressed="false" aria-label="Показать пароль" hidden>
+									<svg class="password-field__icon password-field__icon--show" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+										<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+										<circle cx="12" cy="12" r="3"></circle>
+									</svg>
+									<svg class="password-field__icon password-field__icon--hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+										<path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.4 17.4 0 0 1-2.7 3.6M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"></path>
+										<path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"></path>
+									</svg>
+								</button>
+							</div>
+						</div>
+						<div class="field">
+							<label class="field__label" for="demo-number">Количество дней (number)</label>
+							<input class="input" id="demo-number" type="number" min="1" max="30" value="7">
+						</div>
+						<div class="field">
+							<label class="field__label" for="demo-search">Поиск снаряжения (search)</label>
+							<div class="input-icon-wrap">
+								<svg class="input-icon-wrap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+									<circle cx="11" cy="11" r="7"></circle>
+									<path d="M20 20l-3.5-3.5"></path>
+								</svg>
+								<input class="input" id="demo-search" type="search" placeholder="Рюкзак 65 л, палатка...">
+							</div>
+						</div>
+						<div class="field">
+							<label class="field__label" for="demo-tel">Телефон для доставки (tel)</label>
+							<input class="input" id="demo-tel" type="tel" autocomplete="tel" placeholder="+7 (999) 123-45-67">
+						</div>
+						<div class="field">
+							<label class="field__label" for="demo-textarea">Комментарий к маршруту (textarea)</label>
+							<textarea class="input" id="demo-textarea" placeholder="Например: ночёвки выше 2 000 м, нужен тёплый спальник"></textarea>
+						</div>
+					</div>
+				</div>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Select (<code>basic, with_icon, search_suggestion, multi_select</code>)</h3>
+					<div class="ds-surface ds-grid-2">
+						<div class="field">
+							<label class="field__label" for="demo-select-basic">Категория (basic)</label>
+							<div class="select">
+								<select class="input" id="demo-select-basic">
+									<option>Рюкзаки</option>
+									<option>Палатки</option>
+									<option>Спальные системы</option>
+								</select>
+							</div>
+						</div>
+						<div class="field">
+							<label class="field__label" for="demo-select-icon">Тип путешествия (with_icon)</label>
+							<div class="select select--with-icon">
+								<svg class="select__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+									<path d="M3 19l6-11 4 6 3-4 5 9H3z"></path>
+								</svg>
+								<select class="input" id="demo-select-icon">
+									<option>Горный поход</option>
+									<option>Треккинг</option>
+									<option>Кемпинг</option>
+									<option>Автопутешествие</option>
+								</select>
+							</div>
+						</div>
+						<div class="field search-suggest">
+							<label class="field__label" for="demo-suggest">Поиск с подсказками (search_suggestion)</label>
+							<input class="input" id="demo-suggest" type="search" value="Traverse">
+							<ul class="search-suggest__list" aria-label="Подсказки поиска">
+								<li class="search-suggest__item"><span>Рюкзак NORDWAY Traverse 65</span><span class="text-muted">24 990 ₽</span></li>
+								<li class="search-suggest__item"><span>Рюкзак NORDWAY Traverse 55</span><span class="text-muted">22 490 ₽</span></li>
+							</ul>
+						</div>
+						<div class="field">
+							<label class="field__label" for="demo-multi">Сезонность (multi_select)</label>
+							<div class="multi-select">
+								<span class="chip chip--active">Весна</span>
+								<span class="chip chip--active">Лето</span>
+								<input class="multi-select__input" id="demo-multi" type="text" placeholder="Добавить сезон...">
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Controls и Sliders (<code>checkbox, radio, toggle, single_range, double_range</code>)</h3>
+					<div class="ds-surface ds-grid-2">
+						<div class="ds-stack">
+							<label class="control"><input class="control__input" type="checkbox" checked><span>Водозащитная пропитка DWR</span></label>
+							<label class="control"><input class="control__input" type="checkbox"><span>Включать посуду и горелку</span></label>
+							<div class="ds-row">
+								<label class="control"><input class="control__input" type="radio" name="demo-exp" checked><span>Новичок</span></label>
+								<label class="control"><input class="control__input" type="radio" name="demo-exp"><span>Любитель</span></label>
+								<label class="control"><input class="control__input" type="radio" name="demo-exp"><span>Опытный</span></label>
+							</div>
+							<label class="toggle"><input class="toggle__input" type="checkbox" checked><span>Только товары в наличии</span></label>
+						</div>
+
+						<div class="ds-stack">
+							<div class="range-field">
+								<div class="range-field__head">
+									<label class="field__label" for="demo-budget-range">Бюджет комплекта (single_range)</label>
+									<span class="range-field__value" id="demo-budget-out">80 000 ₽</span>
+								</div>
+								<input class="range-slider" id="demo-budget-range" type="range" min="20000" max="150000" step="5000" value="80000" data-range-output="demo-budget-out" data-range-unit="₽">
+							</div>
+
+							<div class="double-range">
+								<span class="field__label">Диапазон цены (double_range)</span>
+								<div class="double-range__inputs">
+									<label class="sr-only" for="demo-price-min">Цена от</label>
+									<input class="input" id="demo-price-min" type="number" value="8000" aria-label="Цена от">
+									<label class="sr-only" for="demo-price-max">Цена до</label>
+									<input class="input" id="demo-price-max" type="number" value="35000" aria-label="Цена до">
+								</div>
+								<div class="double-range__track" aria-hidden="true">
+									<div class="double-range__fill"></div>
+									<div class="double-range__thumb double-range__thumb--min"></div>
+									<div class="double-range__thumb double-range__thumb--max"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Состояния полей (<code>default, focus, filled, error, disabled</code>)</h3>
+					<div class="ds-surface ds-grid-3">
+						<div class="field">
+							<label class="field__label" for="st-default">Default</label>
+							<input class="input" id="st-default" type="text" placeholder="Введите значение">
+						</div>
+						<div class="field">
+							<label class="field__label" for="st-focus">Focus</label>
+							<input class="input is-focus" id="st-focus" type="text" value="Алтай">
+						</div>
+						<div class="field">
+							<label class="field__label" for="st-filled">Filled</label>
+							<input class="input is-filled" id="st-filled" type="text" value="Горный поход, 7 дней">
+						</div>
+						<div class="field">
+							<label class="field__label" for="st-error">Error</label>
+							<input class="input input--error" id="st-error" type="email" value="wrong-email" aria-invalid="true" aria-describedby="st-error-msg">
+							<span class="field__error" id="st-error-msg" role="alert">Укажите адрес в формате name@domain.ru</span>
+						</div>
+						<div class="field">
+							<label class="field__label" for="st-disabled">Disabled</label>
+							<input class="input" id="st-disabled" type="text" value="Автоматический расчёт" disabled>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 4. Специальные элементы форм -->
+			<section class="ds-section" id="special-forms">
+				<h2 class="ds-section__title">Специальные элементы форм</h2>
+				<p class="ds-section__desc"><code>tags_input, counter_input, file_dropzone, color_picker_dots, color_swatch_thumbs, size_badges</code>.</p>
+
+				<div class="ds-surface ds-grid-2">
+					<div class="field">
+						<label class="field__label" for="demo-tags">Теги маршрута (tags_input)</label>
+						<div class="tags-input">
+							<span class="chip">Алтай <button class="chip__remove" type="button" aria-label="Убрать тег Алтай"><svg class="icon icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></span>
+							<span class="chip">Высота 2500 м <button class="chip__remove" type="button" aria-label="Убрать тег Высота 2500 м"><svg class="icon icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></span>
+							<input class="tags-input__field" id="demo-tags" type="text" placeholder="Добавить тег...">
+						</div>
+					</div>
+
+					<div class="field">
+						<span class="field__label">Количество (counter_input)</span>
+						<div class="counter-input" data-counter>
+							<button class="counter-input__btn" type="button" data-counter-dec aria-label="Уменьшить количество">−</button>
+							<label class="sr-only" for="demo-qty">Количество товара</label>
+							<input class="counter-input__value" id="demo-qty" type="number" min="1" max="20" value="1" data-counter-value>
+							<button class="counter-input__btn" type="button" data-counter-inc aria-label="Увеличить количество">+</button>
+						</div>
+					</div>
+
+					<div class="field">
+						<span class="field__label">Загрузка фото отзыва (file_dropzone)</span>
+						<label class="file-dropzone" for="demo-file">
+							<svg class="file-dropzone__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+								<path d="M12 16V4M7 9l5-5 5 5M4 20h16"></path>
+							</svg>
+							<span class="file-dropzone__title">Перетащите файлы или выберите на устройстве</span>
+							<span class="file-dropzone__hint">JPG, PNG, WebP до 5 МБ</span>
+							<input class="sr-only" id="demo-file" type="file" accept="image/*">
+						</label>
+					</div>
+
+					<div class="ds-stack">
+						<div class="field">
+							<span class="field__label">Выбор цвета точками (color_picker_dots)</span>
+							<div class="color-dots" role="group" aria-label="Выбор цвета">
+								<button class="color-dots__item is-active" type="button" aria-pressed="true" aria-label="Тёмно-зелёный"><span class="color-dots__swatch color-dots__swatch--forest"></span></button>
+								<button class="color-dots__item" type="button" aria-pressed="false" aria-label="Терракотовый"><span class="color-dots__swatch color-dots__swatch--terracotta"></span></button>
+								<button class="color-dots__item" type="button" aria-pressed="false" aria-label="Сланцево-синий"><span class="color-dots__swatch color-dots__swatch--slate"></span></button>
+								<button class="color-dots__item" type="button" aria-pressed="false" aria-label="Песочный"><span class="color-dots__swatch color-dots__swatch--sand"></span></button>
+							</div>
+						</div>
+
+						<div class="field">
+							<span class="field__label">Миниатюры расцветок (color_swatch_thumbs)</span>
+							<div class="swatch-thumbs" role="group" aria-label="Расцветки товара">
+								<button class="swatch-thumbs__item is-active" type="button" aria-pressed="true" aria-label="Цвет Хвоя"><span class="swatch-thumbs__preview swatch-thumbs__preview--forest">GR</span></button>
+								<button class="swatch-thumbs__item" type="button" aria-pressed="false" aria-label="Цвет Терракота"><span class="swatch-thumbs__preview swatch-thumbs__preview--terracotta">OR</span></button>
+								<button class="swatch-thumbs__item" type="button" aria-pressed="false" aria-label="Цвет Графит"><span class="swatch-thumbs__preview swatch-thumbs__preview--slate">BL</span></button>
+							</div>
+						</div>
+
+						<div class="field">
+							<span class="field__label">Объём / размер (size_badges)</span>
+							<div class="size-badges" role="group" aria-label="Объём рюкзака">
+								<button class="size-badges__item" type="button" aria-pressed="false">55 л</button>
+								<button class="size-badges__item is-active" type="button" aria-pressed="true">65 л</button>
+								<button class="size-badges__item" type="button" aria-pressed="false">75 л</button>
+								<button class="size-badges__item" type="button" disabled>85 л</button>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 5. Бейджи и чипы -->
+			<section class="ds-section" id="badges-chips">
+				<h2 class="ds-section__title">Бейджи и чипы</h2>
+				<p class="ds-section__desc"><code>badge (sm, md, lg)</code>, <code>chip (default, active, removable)</code>, <code>counter_badge (default, dot)</code>.</p>
+
+				<div class="ds-surface ds-stack">
+					<div class="ds-row">
+						<span class="badge badge--sm badge--sale">−11%</span>
+						<span class="badge badge--md badge--new">Новинка</span>
+						<span class="badge badge--lg badge--hit">Хит продаж</span>
+						<span class="badge badge--md badge--out-of-stock">Нет в наличии</span>
+						<span class="badge badge--md badge--success">В наличии</span>
+						<span class="badge badge--md badge--warning">Мало на складе</span>
+						<span class="badge badge--md badge--error">Нет спальника</span>
+						<span class="badge badge--md badge--info">Маршруты</span>
+					</div>
+					<div class="ds-row">
+						<button class="chip" type="button" aria-pressed="false">Весна</button>
+						<button class="chip chip--active" type="button" aria-pressed="true">Лето</button>
+						<span class="chip">Вес до 2,5 кг <button class="chip__remove" type="button" aria-label="Снять фильтр веса"><svg class="icon icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg></button></span>
+					</div>
+					<div class="ds-row">
+						<span class="text-small">Счётчик корзины:</span>
+						<span class="counter-badge">3</span>
+						<span class="counter-badge">12</span>
+						<span class="text-small">Индикатор-точка:</span>
+						<span class="counter-badge counter-badge--dot" aria-label="Есть новое уведомление"></span>
+					</div>
+				</div>
+			</section>
+
+			<!-- 6. Иконки -->
+			<section class="ds-section" id="icons">
+				<h2 class="ds-section__title">Иконки</h2>
+				<p class="ds-section__desc">Единая шкала контурных SVG-иконок с <code>currentColor</code>: <code>xs, sm, md, lg, xl</code>.</p>
+
+				<div class="ds-surface ds-row ds-row--end">
+					<div class="ds-stack"><svg class="icon icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M3 19l6-11 4 6 3-4 5 9H3z"></path></svg><span class="ds-type-meta">xs (14px)</span></div>
+					<div class="ds-stack"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M3 19l6-11 4 6 3-4 5 9H3z"></path></svg><span class="ds-type-meta">sm (16px)</span></div>
+					<div class="ds-stack"><svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M3 19l6-11 4 6 3-4 5 9H3z"></path></svg><span class="ds-type-meta">md (20px)</span></div>
+					<div class="ds-stack"><svg class="icon icon--lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M3 19l6-11 4 6 3-4 5 9H3z"></path></svg><span class="ds-type-meta">lg (24px)</span></div>
+					<div class="ds-stack"><svg class="icon icon--xl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M3 19l6-11 4 6 3-4 5 9H3z"></path></svg><span class="ds-type-meta">xl (32px)</span></div>
+				</div>
+			</section>
+
+			<!-- 7. Разделители -->
+			<section class="ds-section" id="dividers">
+				<h2 class="ds-section__title">Разделители</h2>
+				<p class="ds-section__desc"><code>horizontal, vertical, with_label</code>.</p>
+
+				<div class="ds-surface ds-stack">
+					<hr class="divider">
+					<div class="ds-row">
+						<span>Бесплатная доставка от 5 000 ₽</span>
+						<span class="divider--vertical" aria-hidden="true"></span>
+						<span>Гарантия 2 года</span>
+					</div>
+					<div class="divider-label">или продолжите с готовым комплектом</div>
+				</div>
+			</section>
+
+			<!-- 8. Аватары -->
+			<section class="ds-section" id="avatars">
+				<h2 class="ds-section__title">Аватары</h2>
+				<p class="ds-section__desc">Размеры <code>xs, sm, md, lg, xl</code> и варианты <code>image, initials, placeholder</code>.</p>
+
+				<div class="ds-surface ds-stack">
+					<div class="ds-row ds-row--end">
+						<span class="avatar avatar--xs">АМ</span>
+						<span class="avatar avatar--sm">АМ</span>
+						<span class="avatar avatar--md">АМ</span>
+						<span class="avatar avatar--lg">АМ</span>
+						<span class="avatar avatar--xl">АМ</span>
+					</div>
+					<div class="ds-row">
+						<span class="avatar avatar--lg" aria-label="Аватар-изображение">
+							<svg class="avatar__img" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+								<rect width="64" height="64" fill="#3a4c39"></rect>
+								<path d="M8 52l16-24 10 14 8-10 14 20H8z" fill="#d87936"></path>
+							</svg>
+						</span>
+						<span class="avatar avatar--lg">ЕС</span>
+						<span class="avatar avatar--lg" aria-label="Аватар-заглушка">
+							<svg class="icon icon--lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+								<circle cx="12" cy="8" r="4"></circle>
+								<path d="M4 20c1.6-3.8 4.4-5.5 8-5.5s6.4 1.7 8 5.5"></path>
+							</svg>
+						</span>
+					</div>
+				</div>
+			</section>
+
+			<!-- 9. Тултипы -->
+			<section class="ds-section" id="tooltips">
+				<h2 class="ds-section__title">Тултипы</h2>
+				<p class="ds-section__desc">Позиции <code>top, right, bottom, left</code> (наведите курсор или перейдите по Tab).</p>
+
+				<div class="ds-surface ds-tooltip-stage">
+					<span class="tooltip-wrap">
+						<button class="btn btn--secondary btn--small" type="button">Top</button>
+						<span class="tooltip tooltip--top" role="tooltip">Вес с учётом чехла: 2,3 кг</span>
+					</span>
+					<span class="tooltip-wrap">
+						<button class="btn btn--secondary btn--small" type="button">Right</button>
+						<span class="tooltip tooltip--right" role="tooltip">Водозащита 3 000 мм</span>
+					</span>
+					<span class="tooltip-wrap">
+						<button class="btn btn--secondary btn--small" type="button">Bottom</button>
+						<span class="tooltip tooltip--bottom" role="tooltip">Рекомендуется на 5–14 дней</span>
+					</span>
+					<span class="tooltip-wrap">
+						<button class="btn btn--secondary btn--small" type="button">Left</button>
+						<span class="tooltip tooltip--left" role="tooltip">Заменить на более лёгкий</span>
+					</span>
+				</div>
+			</section>
+
+			<!-- 10. Модальные окна -->
+			<section class="ds-section" id="modals">
+				<h2 class="ds-section__title">Модальные окна</h2>
+				<p class="ds-section__desc">Размеры <code>sm, md, lg, full</code> и части <code>header, body, footer, close</code>. Кнопки ниже открывают рабочее модальное окно.</p>
+
+				<div class="ds-surface ds-stack">
+					<div class="ds-row">
+						<button class="btn btn--primary" type="button" data-modal-open="demo-modal-sm">Открыть modal sm</button>
+						<button class="btn btn--dark" type="button" data-modal-open="demo-modal-md">Открыть modal md</button>
+						<button class="btn btn--secondary" type="button" data-modal-open="demo-modal-lg">Открыть modal lg</button>
+						<button class="btn btn--ghost" type="button" data-modal-open="demo-modal-full">Открыть modal full</button>
+					</div>
+
+					<div class="modal modal--md modal--static">
+						<div class="modal__header">
+							<h3 class="modal__title">Заменить товар в комплекте</h3>
+							<button class="modal__close" type="button" aria-label="Закрыть окно">
+								<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+							</button>
+						</div>
+						<div class="modal__body">
+							<p class="text-small">Пример статичной структуры: <code>modal__header</code>, <code>modal__body</code>, <code>modal__footer</code> и кнопка <code>modal__close</code>.</p>
+						</div>
+						<div class="modal__footer">
+							<button class="btn btn--secondary btn--small" type="button">Отмена</button>
+							<button class="btn btn--primary btn--small" type="button">Выбрать замену</button>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 11. Уведомления -->
+			<section class="ds-section" id="notifications">
+				<h2 class="ds-section__title">Уведомления</h2>
+				<p class="ds-section__desc"><code>alert (success, warning, error, info, dismissible)</code> и всплывающие <code>toast</code>.</p>
+
+				<div class="ds-stack">
+					<div class="alert alert--success" data-alert role="status">
+						<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M20 6L9 17l-5-5"></path></svg>
+						<div class="alert__content"><strong class="alert__title">Комплект сохранён</strong>Вы можете вернуться к проекту «Алтай, июль» в личном кабинете.</div>
+						<button class="alert__close" type="button" data-alert-close aria-label="Закрыть уведомление"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+					</div>
+
+					<div class="alert alert--warning" data-alert role="status">
+						<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18.5A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.5L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+						<div class="alert__content"><strong class="alert__title">Не хватает обязательного снаряжения</strong>Для горного похода на 7 дней добавьте спальный мешок с температурой комфорта до 0 °C.</div>
+						<button class="alert__close" type="button" data-alert-close aria-label="Закрыть предупреждение"><svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg></button>
+					</div>
+
+					<div class="alert alert--error" role="alert">
+						<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M15 9l-6 6M9 9l6 6"></path></svg>
+						<div class="alert__content"><strong class="alert__title">Промокод не найден</strong>Проверьте написание кода или условия акции на комплекты.</div>
+					</div>
+
+					<div class="alert alert--info" role="status">
+						<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M12 16v-4M12 8h.01"></path></svg>
+						<div class="alert__content"><strong class="alert__title">Вес рассчитан автоматически</strong>В итоговый вес входят только выбранные позиции без отметки «Уже есть».</div>
+					</div>
+
+					<div class="ds-surface ds-stack">
+						<h3 class="ds-subsection__title">Toast-уведомления (нажмите для живого показа)</h3>
+						<div class="ds-row">
+							<button class="btn btn--secondary btn--small" type="button" data-toast-trigger data-toast-variant="success" data-toast-message="Товар добавлен в корзину.">Toast success</button>
+							<button class="btn btn--secondary btn--small" type="button" data-toast-trigger data-toast-variant="warning" data-toast-message="Осталось 2 шт. на складе.">Toast warning</button>
+							<button class="btn btn--secondary btn--small" type="button" data-toast-trigger data-toast-variant="error" data-toast-message="Не удалось сохранить проект. Повторите попытку.">Toast error</button>
+							<button class="btn btn--secondary btn--small" type="button" data-toast-trigger data-toast-variant="info" data-toast-message="Ссылка на комплект скопирована.">Toast info</button>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 12. Пагинация -->
+			<section class="ds-section" id="pagination">
+				<h2 class="ds-section__title">Пагинация</h2>
+				<p class="ds-section__desc"><code>numbered, prev_next, load_more</code>.</p>
+
+				<div class="ds-surface ds-stack">
+					<nav class="pager" aria-label="Постраничная навигация">
+						<a class="pager__btn pager__btn--prev" href="#pagination" aria-disabled="true">Назад</a>
+						<a class="pager__btn" href="#pagination" aria-current="page">1</a>
+						<a class="pager__btn" href="#pagination">2</a>
+						<a class="pager__btn" href="#pagination">3</a>
+						<span class="pager__ellipsis">…</span>
+						<a class="pager__btn" href="#pagination">8</a>
+						<a class="pager__btn pager__btn--next" href="#pagination">Вперёд</a>
+					</nav>
+
+					<nav class="pager" aria-label="Навигация назад и вперёд">
+						<a class="pager__btn" href="#pagination">Предыдущая страница</a>
+						<a class="pager__btn" href="#pagination">Следующая страница</a>
+					</nav>
+
+					<div>
+						<button class="btn btn--secondary" type="button">Показать ещё 12 товаров</button>
+					</div>
+				</div>
+			</section>
+
+			<!-- 13. Хлебные крошки -->
+			<section class="ds-section" id="breadcrumbs">
+				<h2 class="ds-section__title">Хлебные крошки</h2>
+				<p class="ds-section__desc">Навигационная цепочка категорий и карточки товара.</p>
+
+				<div class="ds-surface">
+					<nav aria-label="Хлебные крошки">
+						<ol class="breadcrumbs__list">
+							<li class="breadcrumbs__item"><a class="breadcrumbs__link" href="#breadcrumbs">Главная</a><svg class="icon icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></li>
+							<li class="breadcrumbs__item"><a class="breadcrumbs__link" href="#breadcrumbs">Снаряжение</a><svg class="icon icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></li>
+							<li class="breadcrumbs__item"><a class="breadcrumbs__link" href="#breadcrumbs">Рюкзаки</a><svg class="icon icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M9 6l6 6-6 6"></path></svg></li>
+							<li class="breadcrumbs__item"><span class="breadcrumbs__current" aria-current="page">Рюкзак NORDWAY Traverse 65</span></li>
+						</ol>
+					</nav>
+				</div>
+			</section>
+
+			<!-- 14. Табы -->
+			<section class="ds-section" id="tabs">
+				<h2 class="ds-section__title">Табы</h2>
+				<p class="ds-section__desc"><code>underline, pills</code>, размеры <code>sm, md</code> и вариант с иконками (<code>withIcons</code>). Переключаются кликом и стрелками клавиатуры.</p>
+
+				<div class="ds-surface ds-stack">
+					<div class="tabs tabs--underline" data-tabs>
+						<div class="tabs__list" role="tablist" aria-label="Разделы товара">
+							<button class="tabs__tab" role="tab" id="tab-u-1" aria-selected="true" aria-controls="panel-u-1" type="button">Описание</button>
+							<button class="tabs__tab" role="tab" id="tab-u-2" aria-selected="false" aria-controls="panel-u-2" tabindex="-1" type="button">Характеристики</button>
+							<button class="tabs__tab" role="tab" id="tab-u-3" aria-selected="false" aria-controls="panel-u-3" tabindex="-1" type="button">Отзывы (126)</button>
+						</div>
+						<div class="tabs__panel is-active" role="tabpanel" id="panel-u-1" aria-labelledby="tab-u-1">
+							<p class="text-small">NORDWAY Traverse 65 рассчитан на автономные маршруты 5–14 дней с анатомической подвесной системой.</p>
+						</div>
+						<div class="tabs__panel" role="tabpanel" id="panel-u-2" aria-labelledby="tab-u-2" hidden>
+							<p class="text-small">Объём 65 л, вес 2,3 кг, ткань Nylon Ripstop 420D с пропиткой DWR до 3 000 мм.</p>
+						</div>
+						<div class="tabs__panel" role="tabpanel" id="panel-u-3" aria-labelledby="tab-u-3" hidden>
+							<p class="text-small">Средняя оценка 4,8 из 5 на основе 126 проверенных покупок.</p>
+						</div>
+					</div>
+
+					<hr class="divider">
+
+					<div class="tabs tabs--pills tabs--sm" data-tabs>
+						<div class="tabs__list" role="tablist" aria-label="Выбор сезона">
+							<button class="tabs__tab" role="tab" id="tab-p-1" aria-selected="true" aria-controls="panel-p-1" type="button">
+								<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3"></path></svg>
+								<span>Лето</span>
+							</button>
+							<button class="tabs__tab" role="tab" id="tab-p-2" aria-selected="false" aria-controls="panel-p-2" tabindex="-1" type="button">
+								<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M12 2v20M4.9 7l14.2 10M19.1 7L4.9 17"></path></svg>
+								<span>Зима</span>
+							</button>
+						</div>
+						<div class="tabs__panel is-active" role="tabpanel" id="panel-p-1" aria-labelledby="tab-p-1">
+							<p class="text-small">Облегчённая палатка и спальник на +5 °C снижают вес комплекта до 7,4 кг.</p>
+						</div>
+						<div class="tabs__panel" role="tabpanel" id="panel-p-2" aria-labelledby="tab-p-2" hidden>
+							<p class="text-small">Зимний комплект добавляет утеплённый коврик R-value 4.5+ и спальник до −15 °C.</p>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 15. Аккордеон -->
+			<section class="ds-section" id="accordion">
+				<h2 class="ds-section__title">Аккордеон</h2>
+				<p class="ds-section__desc">Режимы <code>single</code> (открыта одна секция) и <code>multiple</code> (несколько секций одновременно).</p>
+
+				<div class="ds-grid-2">
+					<div class="ds-stack">
+						<h3 class="ds-subsection__title">Режим single</h3>
+						<div class="accordion" data-accordion data-accordion-mode="single">
+							<div class="accordion__item">
+								<button class="accordion__trigger" type="button" data-accordion-trigger aria-expanded="true" aria-controls="acc-s-1">
+									<span>Как работает умный подбор комплекта?</span>
+									<svg class="accordion__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
+								</button>
+								<div class="accordion__panel is-open" id="acc-s-1"><div class="accordion__body">Система подбирает обязательные категории снаряжения под маршрут, сезон и бюджет, а затем позволяет заменить любую позицию.</div></div>
+							</div>
+							<div class="accordion__item">
+								<button class="accordion__trigger" type="button" data-accordion-trigger aria-expanded="false" aria-controls="acc-s-2">
+									<span>Что если часть экипировки у меня уже есть?</span>
+									<svg class="accordion__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
+								</button>
+								<div class="accordion__panel" id="acc-s-2" hidden><div class="accordion__body">Отметьте «Уже есть» рядом с позицией — она останется в чек-листе и общем весе, но исключится из суммы корзины.</div></div>
+							</div>
+						</div>
+					</div>
+
+					<div class="ds-stack">
+						<h3 class="ds-subsection__title">Режим multiple</h3>
+						<div class="accordion" data-accordion data-accordion-mode="multiple">
+							<div class="accordion__item">
+								<button class="accordion__trigger" type="button" data-accordion-trigger aria-expanded="true" aria-controls="acc-m-1">
+									<span>Доставка по России</span>
+									<svg class="accordion__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
+								</button>
+								<div class="accordion__panel is-open" id="acc-m-1"><div class="accordion__body">Бесплатная доставка при заказе от 5 000 ₽. Отправка в течение 1 рабочего дня.</div></div>
+							</div>
+							<div class="accordion__item">
+								<button class="accordion__trigger" type="button" data-accordion-trigger aria-expanded="true" aria-controls="acc-m-2">
+									<span>Возврат и гарантия</span>
+									<svg class="accordion__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M6 9l6 6 6-6"></path></svg>
+								</button>
+								<div class="accordion__panel is-open" id="acc-m-2"><div class="accordion__body">Возврат в течение 30 дней и расширенная гарантия 2 года на швы и фурнитуру.</div></div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 16. Скелетоны -->
+			<section class="ds-section" id="skeletons">
+				<h2 class="ds-section__title">Скелетоны</h2>
+				<p class="ds-section__desc"><code>text, avatar, card, table_row</code> для состояний загрузки.</p>
+
+				<div class="ds-surface ds-grid-2">
+					<div class="ds-stack">
+						<div class="ds-row">
+							<span class="skeleton skeleton--avatar" aria-hidden="true"></span>
+							<div class="ds-stack">
+								<span class="skeleton skeleton--text" aria-hidden="true"></span>
+								<span class="skeleton skeleton--text-short" aria-hidden="true"></span>
+							</div>
+						</div>
+						<span class="skeleton skeleton--table-row" aria-hidden="true"></span>
+						<span class="skeleton skeleton--table-row" aria-hidden="true"></span>
+					</div>
+					<div class="ds-stack">
+						<span class="skeleton skeleton--card" aria-hidden="true"></span>
+						<span class="skeleton skeleton--text-short" aria-hidden="true"></span>
+					</div>
+				</div>
+			</section>
+
+			<!-- 17. Формы авторизации -->
+			<section class="ds-section" id="auth-forms">
+				<h2 class="ds-section__title">Формы авторизации</h2>
+				<p class="ds-section__desc"><code>login, register, forgot_password</code> для личного кабинета покупателя.</p>
+
+				<div class="ds-grid-3">
+					<article class="auth-card">
+						<h3 class="auth-card__title">Вход в кабинет</h3>
+						<p class="auth-card__subtitle">Сохраняйте проекты походов и отслеживайте заказы.</p>
+						<form class="auth-card__form" action="#" method="post" novalidate>
+							<div class="field">
+								<label class="field__label" for="auth-login-email">Email</label>
+								<input class="input" id="auth-login-email" type="email" autocomplete="email" required placeholder="traveler@nordway.ru">
+							</div>
+							<div class="field">
+								<label class="field__label" for="auth-login-pass">Пароль</label>
+								<div class="password-field">
+									<input class="input password-field__input" id="auth-login-pass" type="password" autocomplete="current-password" required>
+									<button class="password-field__toggle" type="button" data-password-toggle="auth-login-pass" aria-controls="auth-login-pass" aria-pressed="false" aria-label="Показать пароль" hidden>
+										<svg class="password-field__icon password-field__icon--show" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+											<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+											<circle cx="12" cy="12" r="3"></circle>
+										</svg>
+										<svg class="password-field__icon password-field__icon--hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+											<path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.4 17.4 0 0 1-2.7 3.6M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"></path>
+											<path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"></path>
+										</svg>
+									</button>
+								</div>
+							</div>
+							<button class="btn btn--primary btn--full" type="submit">Войти</button>
+						</form>
+					</article>
+
+					<article class="auth-card">
+						<h3 class="auth-card__title">Регистрация</h3>
+						<p class="auth-card__subtitle">Создайте аккаунт NORDWAY за минуту.</p>
+						<form class="auth-card__form" action="#" method="post" novalidate>
+							<div class="field">
+								<label class="field__label" for="auth-reg-name">Имя</label>
+								<input class="input" id="auth-reg-name" type="text" autocomplete="name" required placeholder="Елена">
+							</div>
+							<div class="field">
+								<label class="field__label" for="auth-reg-email">Email</label>
+								<input class="input" id="auth-reg-email" type="email" autocomplete="email" required placeholder="elena@example.com">
+							</div>
+							<div class="field">
+								<label class="field__label" for="auth-reg-pass">Пароль</label>
+								<div class="password-field">
+									<input class="input password-field__input" id="auth-reg-pass" type="password" autocomplete="new-password" required>
+									<button class="password-field__toggle" type="button" data-password-toggle="auth-reg-pass" aria-controls="auth-reg-pass" aria-pressed="false" aria-label="Показать пароль" hidden>
+										<svg class="password-field__icon password-field__icon--show" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+											<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"></path>
+											<circle cx="12" cy="12" r="3"></circle>
+										</svg>
+										<svg class="password-field__icon password-field__icon--hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+											<path d="M10.6 5.1A10.6 10.6 0 0 1 12 5c6.4 0 10 7 10 7a17.4 17.4 0 0 1-2.7 3.6M6.6 6.6C3.7 8.4 2 12 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6"></path>
+											<path d="M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"></path>
+										</svg>
+									</button>
+								</div>
+							</div>
+							<button class="btn btn--dark btn--full" type="submit">Создать аккаунт</button>
+						</form>
+					</article>
+
+					<article class="auth-card">
+						<h3 class="auth-card__title">Восстановление пароля</h3>
+						<p class="auth-card__subtitle">Отправим ссылку для сброса пароля на почту.</p>
+						<form class="auth-card__form" action="#" method="post" novalidate>
+							<div class="field">
+								<label class="field__label" for="auth-forgot-email">Email</label>
+								<input class="input" id="auth-forgot-email" type="email" autocomplete="email" required placeholder="traveler@nordway.ru">
+							</div>
+							<button class="btn btn--secondary btn--full" type="submit">Отправить ссылку</button>
+						</form>
+					</article>
+				</div>
+			</section>
+		</main>
+	</div>
+
+	<!-- Живые модальные окна всех размеров -->
+	<div class="modal-backdrop" id="demo-modal-sm" hidden>
+		<div class="modal modal--sm" role="dialog" aria-labelledby="m-sm-title">
+			<div class="modal__header">
+				<h2 class="modal__title" id="m-sm-title">Удалить проект?</h2>
+				<button class="modal__close" type="button" data-modal-close aria-label="Закрыть окно">
+					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+				</button>
+			</div>
+			<div class="modal__body"><p class="text-small">Проект «Алтай, июль» будет удалён без возможности восстановления.</p></div>
+			<div class="modal__footer">
+				<button class="btn btn--secondary btn--small" type="button" data-modal-close>Отмена</button>
+				<button class="btn btn--danger btn--small" type="button" data-modal-close>Удалить</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="modal-backdrop" id="demo-modal-md" hidden>
+		<div class="modal modal--md" role="dialog" aria-labelledby="m-md-title">
+			<div class="modal__header">
+				<h2 class="modal__title" id="m-md-title">Купить в 1 клик</h2>
+				<button class="modal__close" type="button" data-modal-close aria-label="Закрыть окно">
+					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+				</button>
+			</div>
+			<div class="modal__body ds-stack">
+				<p class="text-small">Оставьте телефон — менеджер уточнит адрес доставки и подтвердит заказ на NORDWAY Traverse 65.</p>
+				<div class="field">
+					<label class="field__label" for="m-md-phone">Телефон</label>
+					<input class="input" id="m-md-phone" type="tel" placeholder="+7 (999) 123-45-67">
+				</div>
+			</div>
+			<div class="modal__footer">
+				<button class="btn btn--secondary btn--small" type="button" data-modal-close>Закрыть</button>
+				<button class="btn btn--primary btn--small" type="button" data-modal-close>Оформить заявку</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="modal-backdrop" id="demo-modal-lg" hidden>
+		<div class="modal modal--lg" role="dialog" aria-labelledby="m-lg-title">
+			<div class="modal__header">
+				<h2 class="modal__title" id="m-lg-title">Выбор альтернативы в комплекте</h2>
+				<button class="modal__close" type="button" data-modal-close aria-label="Закрыть окно">
+					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+				</button>
+			</div>
+			<div class="modal__body"><p class="text-small">Сравните 3 модели палаток по весу, ветроустойчивости и бюджету, чтобы заменить позицию в комплекте.</p></div>
+			<div class="modal__footer">
+				<button class="btn btn--secondary btn--small" type="button" data-modal-close>Закрыть</button>
+				<button class="btn btn--primary btn--small" type="button" data-modal-close>Применить замену</button>
+			</div>
+		</div>
+	</div>
+
+	<div class="modal-backdrop" id="demo-modal-full" hidden>
+		<div class="modal modal--full" role="dialog" aria-labelledby="m-full-title">
+			<div class="modal__header">
+				<h2 class="modal__title" id="m-full-title">Предпросмотр чек-листа печати</h2>
+				<button class="modal__close" type="button" data-modal-close aria-label="Закрыть окно">
+					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+				</button>
+			</div>
+			<div class="modal__body"><p class="text-small">Полноэкранный диалог для просмотра фотографий галереи или печатной версии чек-листа комплекта.</p></div>
+			<div class="modal__footer">
+				<button class="btn btn--primary btn--small" type="button" data-modal-close>Готово</button>
+			</div>
+		</div>
+	</div>
+
+	<script type="module" src="../../assets/js/main.js"></script>
+</body>
+</html>

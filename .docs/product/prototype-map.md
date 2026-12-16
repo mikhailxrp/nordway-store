@@ -1,0 +1,259 @@
+# Prototype Map
+
+Прототипы — статические HTML/CSS/JS страницы без бэкенда для интернет-магазина туристического снаряжения **NORDWAY**.
+Расположены в папке `prototypes/`, стили и скрипты подключены из `assets/css/main.css` и `assets/js/main.js`.
+Используются как единый источник разметки, BEM-классов и интерактивного поведения при реализации фаз.
+
+---
+
+## Страницы публичной части
+
+### Главная страница — `prototypes/home.html`
+
+**Назначение:** витрина магазина NORDWAY, знакомство с ассортиментом и точками входа в каталог, карточку товара и умный планировщик экипировки.
+
+**Содержимое:**
+- Верхняя полоса доставки (`.store-header__bar`, закрывается по `[data-bar-close]`, добавляет `.is-bar-hidden` на `<html>`)
+- Липкая шапка сайта (`.store-header.store-header--page`): логотип `.brand-logo`, навигация с выпадающими меню (`.store-header__dropdown`: «Каталог», «Экипировка»), панель быстрого поиска (`.store-header__search-panel`), переключатель темы (`[data-theme-toggle]`), избранное, корзина со счётчиком (`.counter-badge[data-cart-count]`) и плавное мобильное меню (`.mobile-nav`)
+- Полноширинный Hero-слайдер на `100vh` (`.home-hero`, секция `sections/home.css`, `[data-hero-slider]`): 3 слайда с плавным кроссфейдом (`hero-main.webp`, `hero-camp.webp`, `hero-trail.webp`), `<h1>`, лид, 2 CTA-кнопки, индикаторы `.home-hero__dots`
+- Секция категорий «Всё, что нужно в пути» (`.home-categories`): сетка 3×2 карточек `.category-card` (Рюкзаки, Палатки, Обувь, Одежда, Спальные системы, Аксессуары)
+- Секция сценариев «Куда отправимся?» (`.home-activities`): 4 портретные карточки `.activity-card` с круглой кнопкой `.btn--circle-arrow` (Треккинг, Кемпинг, Горные походы, Автопутешествия)
+- Секция бестселлеров «Готовы к испытаниям» (`.products-grid`): 4 карточки `.product-card` с бейджами, рейтингом, избранным (`[data-wishlist-toggle]`) и кнопкой «В корзину» (`[data-add-to-cart]`)
+- Виджет быстрого старта планировщика «Большое путешествие начинается со сборов» (`.planner-widget.planner-widget--photo`): GET-форма с 4 селектами (тип путешествия, сезон, длительность, бюджет)
+- Готовые комплекты «Собрано для приключений» (`.home-kits`): 2 карточки `.expert-kit-card` (Weekend, Expedition) с фото, ценой и весом
+- Туристический журнал «Истории за горизонтом» (`.home-journal`): 2 карточки `.journal-card` с бейджем рубрики, датой и временем чтения
+- Полоса подписки на рассылку (`.newsletter-strip`, `[data-newsletter-form]`)
+- Полноширинный подвал (`.store-footer.store-footer--page`) с брендингом, соцсетями и 4 колонками ссылок
+
+**Переходы:**
+- → `catalog.html` (и с якорями `#backpacks`, `#tents`, `#footwear`, `#clothing`, `#sleeping`, `#accessories`) — пункты меню «Каталог», поиск в шапке (`form action`), кнопка «Выбрать снаряжение», карточки категорий, «Весь каталог», «Все бестселлеры», ссылки в подвале
+- → `planner.html` (и с параметрами `?trip=…`, `?preset=weekend|expedition|altai`) — меню «Экипировка», кнопка «Собрать экипировку», карточки сценариев, форма виджета планировщика, готовые комплекты, статьи журнала
+- → `product.html` (и `#delivery`) — карточки бестселлеров, мобильное меню, ссылки в подвале
+- → `admin/login.html` — ссылка «Панель управления» в подвале
+
+---
+
+### Каталог товаров — `prototypes/catalog.html`
+
+**Назначение:** подбор снаряжения с фильтрацией по outdoor-параметрам (категория, цена, вес, сезонность, назначение, наличие), сортировкой и активными чипами фильтров.
+
+**Содержимое:**
+- Шапка `.store-header--page` с поиском и мобильным меню `.mobile-nav`
+- Хлебные крошки (`.page-breadcrumbs`, `.breadcrumbs__list`)
+- Шапка каталога (`.catalog-hero`): `<h1>Каталог снаряжения</h1>`, подзаголовок, живой счётчик товаров (`[data-catalog-count]`)
+- Сайдбар фильтров (`.catalog-sidebar`, `.catalog-filters`, на `≤ 1024px` — выдвижной drawer с подложкой `.catalog-sidebar__backdrop`): список категорий (`.catalog-sidebar__cat-btn`), ползунки цены и веса (`.range-field`, `.range-slider`), чекбоксы сезонности и назначения (`.control`), тумблер «Только в наличии» (`.toggle`), кнопка сброса
+- Приглашение в планировщик (`.catalog-planner-cta`)
+- Панель управления списком (`.catalog-toolbar`): кнопка «Фильтры» для планшетов/мобильных и селект сортировки (`[data-catalog-sort]`: по популярности, дешевле, дороже, легче, по рейтингу)
+- Строка активных удаляемых чипов (`.catalog-chips`, `.chip.chip--active`)
+- Сетка из 9 карточек товаров (`.catalog-grid`, `.product-card`) с избранным (`[data-wishlist-toggle]`), сравнением (`[data-compare-toggle]`), статусом «Нет в наличии» (`.product-card--out-of-stock`) и кнопкой «В корзину»
+- Пустое состояние (`.catalog-empty`) с кнопкой сброса фильтров
+- Адаптивная пагинация (`.catalog-pager`, `.pager`, `.pager__btn--prev` / `.pager__btn--next`)
+- Подвал `.store-footer--page`
+
+**Переходы:**
+- → `home.html` (и `#journal`, `#expert-kits`) — логотип, хлебные крошки, навигация, подвал
+- → `product.html` — клик по изображению или названию любой карточки товара, мобильное меню
+- → `planner.html` — навигация «Экипировка», карточка «Открыть планировщик», мобильное меню, подвал
+- → `catalog.html?page=…` — пагинация и форма поиска в шапке
+- → `admin/login.html` — ссылка «Панель управления» в подвале
+
+---
+
+### Страница товара — `prototypes/product.html`
+
+**Назначение:** детальное изучение модели снаряжения (`Рюкзак NORDWAY Traverse 65`), выбор объёма и цвета, просмотр характеристик и отзывов, добавление в корзину или быстрый заказ.
+
+**Содержимое:**
+- Шапка `.store-header--page`, поиск, мобильное меню `.mobile-nav`, хлебные крошки (`.page-breadcrumbs`)
+- Двухколоночный главный блок (`.product-hero`, секция `sections/product.css`):
+  - Слева: галерея (`.product-gallery.product-gallery--photo`) с 5 вертикальными миниатюрами (`[data-gallery-thumb]`), основным фото, кнопкой избранного и зума (`[data-modal-open="product-zoom-modal"]`)
+  - Справа: блок покупки (`.product-buy-box.product-buy-box--page`) с `<h1>`, рейтингом, артикулом (`[data-product-sku]`), ценой со скидкой и бейджем `-11%`, кратким описанием, селектором объёма (`.size-badges`: 55/65/75 л — живой пересчёт цены, артикула и веса), селектором цвета (`.swatch-thumbs`: Хвоя, Охра, Сланец), статусом наличия, счётчиком количества (`.counter-input`), кнопками «В корзину» и «Купить в 1 клик» (`[data-modal-open="one-click-modal"]`), действием сравнения, 3 преимуществами и условиями доставки/возврата
+- Полоса 6 плиток ключевых характеристик (`.spec-tiles`): объём, вес, материал, водозащита, вентиляция, рекомендуемая длительность
+- Промо-баннер серии (`.series-banner.series-banner--photo`) с фоновым фото `series-traverse.webp`
+- Табы (`.tabs.tabs--underline[data-tabs]`):
+  - «Описание» (`.product-details-grid`): текст + список преимуществ (`.product-checklist`) слева и сводка рейтинга (`.reviews-summary`, распределение оценок, карточка отзыва `.review-card`) справа
+  - «Характеристики»: двухколоночный список `.product-specs-dl`
+  - «Доставка и возврат»: 3 карточки `.product-delivery-item`
+  - «Отзывы (126)»: список отзывов `.product-reviews-list`
+- Блок кросс-селла «С этим товаром берут» (`.products-grid`): 4 компактные карточки `.product-card.product-card--compact`
+- Полоса подписки (`.newsletter-strip`) и подвал (`.store-footer--page`)
+- Модальные окна (`.modal-backdrop`, `.modal`): просмотр увеличенного фото (`#product-zoom-modal`) и быстрый заказ в 1 клик (`#one-click-modal`)
+
+**Переходы:**
+- → `home.html` (и `#journal`, `#expert-kits`) — логотип, хлебные крошки, навигация, подвал
+- → `catalog.html` (и `#backpacks`) — хлебные крошки, навигация, ссылка «Весь каталог», поиск
+- → `planner.html` — навигация «Экипировка», ссылка «Проверить в комплекте планировщика», кнопка «Собрать комплект на базе Traverse»
+- → `product.html` — карточки кросс-селла «С этим товаром берут»
+- → `#product-tabs` — клик по рейтингу в блоке покупки, ссылки доставки/гарантии в подвале
+- → `admin/login.html` — ссылка «Панель управления» в подвале
+
+---
+
+### Умный планировщик экипировки — `prototypes/planner.html`
+
+**Назначение:** ключевой сценарий NORDWAY («Собери своё приключение») — интерактивный подбор комплекта снаряжения под параметры маршрута с расчётом веса, бюджета, проверкой обязательных категорий и чек-листом готовности.
+
+**Содержимое:**
+- Шапка `.store-header--page`, мобильное меню `.mobile-nav`, хлебные крошки, заголовок `<h1>Собери своё приключение</h1>` (`.planner-header`)
+- Двухколоночная рабочая область (`.planner-workspace`, секция `sections/planner.css`):
+  - Левая колонка (`.planner-sidebar-col`):
+    - Форма параметров путешествия (`.planner-form`, `[data-planner-form]`): фото-обложка `.planner-form__cover--photo`, радио-пилюли типа путешествия и сезона (`.planner-pill`), радио-кнопки опыта (`.control`), ползунок длительности (`2–14 дн.`), пилюли числа участников, ползунок бюджета (`30 000–150 000 ₽`), кнопка «Пересчитать комплект»
+    - Чек-лист готовности (`.kit-checklist`): прогресс-бар (`.kit-checklist__progress-track`), 5 пунктов с весом (`[data-checklist-item]`), кнопки «Печать / PDF» и «Скопировать ссылку»
+  - Правая колонка (`.planner-main-col`):
+    - Персональная комплектация (`.kit-config`): строка чипов текущих параметров (`[data-kit-params-chips]`), предупреждения `.alert--warning` (недостающий обязательный компонент) и `.alert--error` (превышение бюджета), сводка из 3 метрик (`.kit-config__summary`: стоимость к покупке, общий вес, статус бюджета), полоса разбивки веса по 4 категориям (`.kit-config__breakdown`, `.kit-config__legend`)
+    - Группы позиций комплекта (`.kit-config__group`, `.kit-config__item--media`): фото, категория, название, характеристики, цена, чекбокс «Уже есть» (`[data-owned-toggle]` — исключает из суммы покупки, оставляя вес), кнопка «Заменить» (`[data-modal-open="alt-picker-modal"]`)
+    - Пунктирный слот обязательной отсутствующей категории (`.kit-config__item--missing`) с кнопкой «Добавить в комплект» (`[data-kit-add-missing]`)
+    - Футер комплекта (`.kit-config__footer`): «Сохранить проект» и «Добавить комплект в корзину (N)»
+- Модальное окно выбора альтернативного товара (`#alt-picker-modal`, `.alt-picker-list`, `.alt-picker-item`)
+- Компактный подвал `.store-footer--page`
+
+**Переходы:**
+- → `home.html` (и `#journal`) — логотип, хлебные крошки, мобильное меню, подвал
+- → `catalog.html` — навигация «Каталог», мобильное меню, подвал
+- → `product.html` — мобильное меню
+- → `admin/login.html` — ссылка «Админ-панель» в подвале
+
+---
+
+## Страницы админки
+
+### Вход в админ-панель — `prototypes/admin/login.html`
+
+**Назначение:** аутентификация администратора магазина NORDWAY.
+
+**Содержимое:**
+- Двухколоночный экран (`.admin-auth-page`, блок `blocks/admin-shell.css`):
+  - Слева (на десктопе `≥ 900px`): брендовая фото-панель `.admin-auth-visual` с логотипом и описанием системы
+  - Справа (`.admin-auth-main`, `.admin-auth-box`): логотип, переключатель темы (`[data-theme-toggle]`), карточка авторизации `.auth-card` с `<h1>Вход в админ-панель</h1>`, блоком ошибки `.alert--error[data-login-error]`, полями e-mail и пароля (`.password-field` с SVG-переключателем «глазик» `[data-password-toggle="admin-password"]`), чекбоксом «Запомнить на этом устройстве», ссылкой «Забыли пароль?» (toast) и кнопкой «Войти в панель»
+
+**Переходы:**
+- → `dashboard.html` — отправка формы входа (`form action="dashboard.html"`, `[data-admin-login-form]`)
+- → `../home.html` — логотип, ссылка «Вернуться на витрину магазина»
+- → `../ui/ui.html` — ссылка «Дизайн-система»
+
+---
+
+### Дашборд — `prototypes/admin/dashboard.html`
+
+**Назначение:** оперативная сводка по магазину: выручка, заказы, статистика сборок планировщика и товары с низким остатком.
+
+**Содержимое:**
+- Каркас админки (`.admin-shell`): тёмно-хвойный боковой сайдбар `.admin-sidebar` (на `≤ 1024px` — плавный выдвижной drawer с подложкой `.admin-sidebar__backdrop`), липкая верхняя панель `.admin-topbar` с аватаром администратора и переключателем темы
+- Шапка страницы (`.admin-page-head`): `<h1>Сводка магазина</h1>`, кнопки «Все товары» и «Добавить товар»
+- Сетка 4 KPI-карточек (`.admin-kpi-grid`, `.admin-kpi`): Выручка за 30 дней, Заказы в обработке, Собранные комплекты, Малый остаток
+- Двухколоночная рабочая сетка (`.admin-dashboard-grid`):
+  - Слева: панель «Последние заказы» (`.admin-panel#recent-orders`) с адаптивной таблицей `.table.admin-orders-table` (на `> 768px` — таблица 5 колонок, на `320px–768px` — карточки заказов без горизонтальной прокрутки)
+  - Справа: панель «Требуют пополнения» (`.admin-list` с остатками и бейджами) и панель «Популярные запросы планировщика» (`.admin-list` со счётчиками сборок)
+
+**Переходы:**
+- → `products.html` — сайдбар «Товары», кнопка «Все товары», ссылка «К каталогу»
+- → `product-form.html` — сайдбар «Добавить товар», кнопка «Добавить товар», названия товаров в списке «Требуют пополнения»
+- → `#recent-orders` — пункт сайдбара «Заказы»
+- → `../planner.html` — пункт сайдбара «Правила комплектов»
+- → `../home.html` (и `#journal`) — пункты сайдбара «Статьи журнала» и «Открыть витрину»
+- → `login.html` — пункт сайдбара «Выйти из панели»
+
+---
+
+### Список товаров — `prototypes/admin/products.html`
+
+**Назначение:** просмотр, поиск, фильтрация и управление товарами каталога (CRUD).
+
+**Содержимое:**
+- Каркас админки `.admin-shell` (`.admin-sidebar`, `.admin-topbar`)
+- Шапка страницы (`.admin-page-head`): `<h1>Товары каталога</h1>`, живой счётчик показанных строк (`[data-admin-products-count]`), кнопка «Добавить товар»
+- Рабочая панель (`.admin-panel`):
+  - Панель фильтров (`.admin-toolbar`): поиск по названию/артикулу (`[data-admin-search]`), фильтр по категории (`[data-admin-category]`), фильтр по статусу наличия (`[data-admin-status]`), кнопка «Сбросить»
+  - Адаптивная таблица товаров (`.table.admin-products-table`, 7 демонстрационных позиций): массовый выбор (`[data-select-all]` / `[data-row-check]`), превью + название + SKU (`.admin-product-cell`), категория, вес, цена, остаток, бейдж статуса, действия «Изменить» и «Удалить». На `> 1280px` — компактная таблица с однострочными числами и кнопками `32px`; на `320px–1280px` — сетка карточек (2 колонки на `640px–1280px`, 1 колонка на `320px–639px`) без горизонтальной прокрутки
+  - Пагинация (`.catalog-pager`, `.pager`)
+
+**Переходы:**
+- → `dashboard.html` (и `#recent-orders`) — логотип, сайдбар «Дашборд» и «Заказы»
+- → `product-form.html` — сайдбар и кнопка «Добавить товар», названия товаров, кнопки «Изменить»
+- → `products.html?page=…` — пагинация
+- → `../catalog.html` — пункт сайдбара «Открыть каталог на сайте»
+- → `login.html` — пункт сайдбара «Выйти из панели»
+
+---
+
+### Форма редактирования товара — `prototypes/admin/product-form.html`
+
+**Назначение:** создание и редактирование карточки товара, его outdoor-характеристик, модификаций по объёму/цвету, галереи и правил участия в умном планировщике.
+
+**Содержимое:**
+- Каркас админки `.admin-shell` (`.admin-sidebar`, `.admin-topbar`)
+- Форма (`.admin-form[data-admin-product-form]`):
+  - Шапка формы (`.admin-page-head`): `<h1>Рюкзак NORDWAY Traverse 65</h1>`, артикул и дата обновления, кнопки «Отмена», «Предпросмотр», «Сохранить изменения»
+  - Двухколоночная сетка (`.admin-form-layout`):
+    - Левая колонка:
+      - «Основная информация»: название, slug (`.input--mono`), категория, краткое описание
+      - «Outdoor-характеристики» (`.admin-field-grid--three` + `.admin-field-grid`): вес (г), объём (л), водозащита (мм), материал, рекомендуемая длительность
+      - «Модификации и остатки» (`.admin-variant-list`, `.admin-variant-row`): 3 строки вариантов (55/65/75 л) с динамическим добавлением (`<template id="variant-row-template">`, `[data-variant-add]`) и удалением (`[data-variant-remove]`)
+      - «Фотографии товара»: сетка превью (`.admin-gallery-grid`, `.admin-gallery-thumb`) и зона загрузки (`.file-dropzone`)
+    - Правая колонка:
+      - «Публикация и цена»: статус публикации, базовая и старая цена, тумблер «Показывать в блоке «Готовы к испытаниям»»
+      - «Правила умного планировщика»: чекбоксы типов путешествий и сезонов (`.admin-check-grid`), селект роли в комплекте (обязательная / рекомендованная / опциональная)
+
+**Переходы:**
+- → `dashboard.html` — логотип, сайдбар «Дашборд»
+- → `products.html` — сайдбар «Товары», ссылка в топбаре «Товары / Редактирование», кнопка «Отмена»
+- → `../product.html` — кнопка «Предпросмотр», пункт сайдбара «Смотреть карточку на сайте»
+- → `login.html` — пункт сайдбара «Выйти из панели»
+
+---
+
+## Страницы дизайн-системы
+
+- **`prototypes/ui/ui.html`** — витрина визуальных токенов (светлая и тёмная палитра, продуктовые статусы, типографика, отступы, радиусы, тени, переходы).
+- **`prototypes/ui/general.html`** — витрина 17 универсальных UI-элементов (типографика, кнопки, поля ввода, специальные контролы, бейджи/чипы, иконки, разделители, аватары, тултипы, модалки, уведомления/тосты, пагинация, хлебные крошки, табы, аккордеон, скелетоны, формы авторизации).
+- **`prototypes/ui/app-components.html`** — витрина всех 23 доменных компонентов приложения из `.docs/design/system/app-components.json`.
+
+---
+
+## Переиспользуемые компоненты
+
+### Основные блоки дизайн-системы и прототипов (`assets/css/blocks/`)
+
+- **Кнопки** (`blocks/button.css`) — `.btn` с типами `--primary`, `--dark`, `--secondary`, `--ghost`, `--danger`, `--link`, размерами `--sm`/`--md`/`--lg` и модификаторами `--full`, `--icon`, `--circle-arrow`; используется на всех страницах витрины и админки.
+- **Поля ввода и контролы** (`blocks/input.css`) — `.field`, `.input`, `.input--mono`, `.input-icon-wrap`, `.select`, `.control` (чекбокс/радио), `.toggle`, `.range-field`/`.range-slider`, `.counter-input`, `.file-dropzone`, `.color-dots`, `.swatch-thumbs`, `.size-badges`; используется в `home.html`, `catalog.html`, `product.html`, `planner.html`, `admin/*` и `ui/general.html`.
+- **Карточки** (`blocks/card.css`) — `.card`, `.category-card`, `.activity-card`, `.product-card` (`--compact`, `--horizontal`, `--out-of-stock`), `.rating-stars`, `.expert-kit-card`, `.journal-card`, `.saved-trip-card`; используется в `home.html`, `catalog.html`, `product.html` и `ui/app-components.html`.
+- **Бейджи, чипы, счётчики, аватары и иконки** (`blocks/badge.css`) — `.badge` (`--sale`, `--new`, `--hit`, `--out-of-stock`, `--success`, `--warning`, `--error`, `--info`), `.chip`, `.counter-badge`, `.icon` (`--xs`…`--xl`), `.avatar`, `.divider`, `.tooltip`, `.skeleton`; используется на всех страницах.
+- **Навигация, табы, пагинация и шапка/футер витрины** (`blocks/nav.css`) — `.breadcrumbs`, `.tabs` (`--underline`, `--pills`), `.accordion`, `.pager` (`--prev`/`--next` на мобильных), `.auth-card`, `.brand-logo`, `.store-header`, `.store-footer`; используется на всех публичных страницах, в `admin/login.html`, `admin/products.html` и `ui/*`.
+- **Каркас публичных страниц** (`blocks/store-shell.css`) — `.store-header--page` с выпадающими меню и поиском, плавное мобильное меню `.mobile-nav`, секции `.store-section`, полоса подписки `.newsletter-strip`, полноширинный футер `.store-footer--page`, `.page-breadcrumbs`; используется в `home.html`, `catalog.html`, `product.html`, `planner.html`.
+- **Каркас и компоненты админ-панели** (`blocks/admin-shell.css`) — `.admin-shell`, `.admin-sidebar`, `.admin-topbar`, `.admin-main`, `.admin-page-head`, `.admin-kpi-grid`/`.admin-kpi`, `.admin-panel`, `.admin-toolbar`, `.admin-product-cell`, `.admin-orders-table` (карточки `≤ 768px`), `.admin-products-table` (карточки `≤ 1280px`), `.admin-form-layout`, `.admin-variant-row`, `.admin-gallery-grid`, `.admin-auth-page`; используется во всех 4 страницах `prototypes/admin/`.
+- **Доменные компоненты приложения** (`blocks/app-components.css`) — `.product-gallery`, `.product-buy-box`, `.spec-tiles`, `.planner-widget`, `.planner-form`, `.kit-config`, `.kit-checklist`, `.catalog-filters`, `.reviews-summary`, `.review-card`, `.cart-item`, `.order-summary`, `.newsletter-banner`, `.comparison-table`; используется в `home.html`, `catalog.html`, `product.html`, `planner.html` и `ui/app-components.html`.
+- **Таблицы** (`blocks/table.css`) — базовая таблица `.table` и обёртка `.table-scroll`; используется в `admin/dashboard.html`, `admin/products.html` и системных разделах админки.
+- **Модальные окна** (`blocks/modal.css`) — `.modal-backdrop` и `.modal` (`--sm`, `--md`, `--lg`, `--full`) с плавной анимацией и размытием фона; используется в `product.html` (зум фото, быстрый заказ), `planner.html` (подбор альтернативы) и `ui/general.html`.
+- **Уведомления и тосты** (`blocks/alert.css`) — `.alert` (`--success`, `--warning`, `--error`, `--info`) и `.toast-stack`/`.toast`; используется в `planner.html`, `admin/login.html`, во всех интерактивных действиях через `notify.js` и в `ui/general.html`.
+- **Поле пароля с «глазиком»** (`blocks/password-field.css`) — `.password-field`, `.password-field__input`, `.password-field__toggle`, `.password-field__icon`; используется в `admin/login.html` и системной авторизации админки.
+- **Витрина дизайн-системы** (`blocks/ds-layout.css`, `blocks/ds-sidebar.css`, `blocks/ds-showcase.css`) — каркас и сайдбар страниц `prototypes/ui/*`.
+
+### Базовые инфраструктурные блоки шаблона (`assets/css/blocks/`)
+
+Используются в базовых и служебных модулях движка (файловый менеджер, бэкапы, журнал ошибок, SMTP, требования сервера, статические страницы, эталонный блог):
+- `back-link.css` (`.back-link`), `backup-table.css` (`.backup-table`), `check-group.css` (`.check-group`), `copy-field.css` (`.copy-field`), `empty-state.css` (`.empty-state`), `file-card.css` (`.file-card`), `file-filter.css` (`.file-filter`), `file-input.css` (`.file-input`), `file-table.css` (`.file-table`), `file-thumb.css` (`.file-thumb`), `file-toolbar.css` (`.file-toolbar`), `form.css` (`.form`, `.inline-form`), `image-field.css` (`.image-field`), `log-entry.css` (`.log-entry`), `log-filter.css` (`.log-filter`), `log-table.css` (`.log-table`), `meta-list.css` (`.meta-list`), `page-list.css` (`.page-list`), `pagination.css` (`.pagination`), `post.css` (`.post`), `post-list.css` (`.post-list`), `presets.css` (`.presets`), `requirement-table.css` (`.requirement-table`), `site-footer.css` (`.site-footer`), `site-header.css` (`.site-header`), `status.css` (`.status`), `theme-toggle.css` (`.theme-toggle`), `toggle-field.css` (`.toggle-field`), `usage-list.css` (`.usage-list`).
+
+### Секционные стили страниц (`assets/css/sections/`)
+
+- `hero.css` — базовые стили `.hero-banner` и `.series-banner`
+- `home.css` — секции `prototypes/home.html` (`.home-hero` 100vh с кроссфейдом, `.home-categories`, `.home-activities`, `.products-grid`, `.home-kits`, `.home-journal`)
+- `catalog.css` — секции `prototypes/catalog.html` (`.catalog-hero`, `.catalog-layout`, `.catalog-sidebar`, `.catalog-toolbar`, `.catalog-grid`, `.catalog-empty`)
+- `product.css` — секции `prototypes/product.html` (`.product-hero`, `.series-banner--photo`, `.product-details-grid`, `.product-specs-dl`, `.product-delivery-grid`)
+- `planner.css` — секции `prototypes/planner.html` (`.planner-workspace`, `.planner-pill`, `.kit-config__legend`, `.kit-config__item--media`, `.alt-picker-list`)
+
+---
+
+## Интерактивные JS-модули (`assets/js/modules/`)
+
+Все модули подключаются и инициализируются в `assets/js/main.js` внутри `DOMContentLoaded` и привязываются к `data-*`-атрибутам:
+
+- `notify.js` (`initNotify`, `notify`) — всплывающие toast-уведомления с `aria-live="polite"`.
+- `theme-toggle.js` (`initThemeToggle`) — переключение светлой/тёмной темы (`.dark-mode` на `<html>`, `[data-theme-toggle]`).
+- `store-nav.js` (`initStoreNav`) — закрытие полосы доставки (`[data-bar-close]`), дропдауны шапки (`[data-dropdown-toggle]`), поиск (`[data-search-toggle]`), плавное мобильное меню (`[data-mobile-nav-open]`).
+- `hero-slider.js` (`initHeroSlider`) — плавный кроссфейд слайдов Hero (`[data-hero-slider]`) по точкам, стрелкам клавиатуры и с автосменой.
+- `store-actions.js` (`initStoreActions`) — добавление в корзину (`[data-add-to-cart]`), избранное (`[data-wishlist-toggle]`), сравнение (`[data-compare-toggle]`), форма подписки (`[data-newsletter-form]`).
+- `catalog-filters.js` (`initCatalogFilters`) — живая фильтрация, сортировка, удаляемые чипы и мобильный drawer фильтров в `catalog.html` (`[data-catalog]`).
+- `product-page.js` (`initProductPage`) — миниатюры галереи и зум, переключение объёма/цвета с пересчётом цены и артикула, форма «Купить в 1 клик» в `product.html`.
+- `gear-planner.js` (`initGearPlanner`) — пересчёт веса и бюджета, отметка «Уже есть», замена позиции через модалку, добавление обязательной позиции, чек-лист готовности в `planner.html` (`[data-planner]`).
+- `admin-ui.js` (`initAdminUi`) — мобильный сайдбар админки, поиск/фильтрация и массовый выбор товаров в `admin/products.html`, добавление/удаление модификаций в `admin/product-form.html`, демо-валидация форм.
+- `modal.js` (`initModal`), `tabs.js` (`initTabs`), `accordion.js` (`initAccordion`), `ui-controls.js` (`initUiControls`), `password-toggle.js` (`initPasswordToggle`), `ds-sidebar.js` (`initDsSidebar`) — общие интерактивные контролы дизайн-системы.

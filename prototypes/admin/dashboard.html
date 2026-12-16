@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Дашборд админ-панели NORDWAY: заказы, выручка, статистика планировщика экипировки и контроль складских остатков.">
+	<title>Дашборд — Панель управления NORDWAY</title>
+	<link rel="icon" type="image/svg+xml" href="../../assets/favicon/favicon.svg">
+	<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon/favicon-32x32.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="../../assets/favicon/apple-touch-icon.png">
+	<meta name="theme-color" content="#202820">
+	<link rel="stylesheet" href="../../assets/css/main.css">
+</head>
+<body>
+	<div class="admin-shell">
+		<div class="admin-sidebar__backdrop" data-admin-backdrop hidden></div>
+
+		<aside class="admin-sidebar" id="admin-sidebar" data-admin-sidebar aria-label="Навигация админ-панели">
+			<div class="admin-sidebar__head">
+				<a class="brand-logo brand-logo--inverse" href="dashboard.html">
+					<svg class="icon icon--lg" viewBox="0 0 32 24" fill="none" aria-hidden="true" focusable="false">
+						<path d="M2 21L11 5l6 9 4-6 9 13" stroke="#F5F3EE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+						<path d="M8.5 9.5L11 5l3 4.5" stroke="#D87936" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+					</svg>
+					<span>NORDWAY</span>
+				</a>
+				<button class="admin-sidebar__close" type="button" data-admin-nav-close aria-label="Закрыть меню">
+					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+				</button>
+			</div>
+
+			<nav class="admin-sidebar__group" aria-label="Основные разделы">
+				<span class="admin-sidebar__group-label">Магазин</span>
+				<a class="admin-sidebar__link" href="dashboard.html" aria-current="page">
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+						<span>Дашборд</span>
+					</span>
+				</a>
+				<a class="admin-sidebar__link" href="products.html">
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M6 7h12v13H6zM9 7V5a3 3 0 0 1 6 0v2"></path></svg>
+						<span>Товары</span>
+					</span>
+					<span class="admin-sidebar__count">248</span>
+				</a>
+				<a class="admin-sidebar__link" href="product-form.html">
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg>
+						<span>Добавить товар</span>
+					</span>
+				</a>
+				<a class="admin-sidebar__link" href="#recent-orders">
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M6 2h9l5 5v15H6zM15 2v5h5"></path></svg>
+						<span>Заказы</span>
+					</span>
+					<span class="admin-sidebar__count">18</span>
+				</a>
+			</nav>
+
+			<nav class="admin-sidebar__group" aria-label="Планировщик и контент">
+				<span class="admin-sidebar__group-label">Планировщик и журнал</span>
+				<a class="admin-sidebar__link" href="../planner.html">
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M3 20l7-12 4 6 3-4 4 10H3z"></path></svg>
+						<span>Правила комплектов</span>
+					</span>
+					<span class="admin-sidebar__count">12</span>
+				</a>
+				<a class="admin-sidebar__link" href="../home.html#journal">
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path></svg>
+						<span>Статьи журнала</span>
+					</span>
+					<span class="admin-sidebar__count">16</span>
+				</a>
+			</nav>
+
+			<div class="admin-sidebar__footer">
+				<a class="admin-sidebar__link" href="../home.html">
+					<span class="admin-sidebar__link-main">Открыть витрину</span>
+				</a>
+				<a class="admin-sidebar__link" href="login.html">
+					<span class="admin-sidebar__link-main">Выйти из панели</span>
+				</a>
+			</div>
+		</aside>
+
+		<div class="admin-workspace">
+			<header class="admin-topbar">
+				<div class="admin-topbar__left">
+					<button class="store-header__icon-action admin-topbar__burger" type="button" data-admin-nav-open aria-expanded="false" aria-controls="admin-sidebar" aria-label="Открыть боковое меню">
+						<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+					</button>
+					<span class="text-small">Панель управления NORDWAY</span>
+				</div>
+
+				<div class="admin-topbar__actions">
+					<span class="admin-topbar__user">
+						<span class="avatar avatar--sm">АД</span>
+						<span>admin@nordway.local</span>
+					</span>
+					<button class="store-header__icon-action" type="button" data-theme-toggle aria-label="Переключить светлую и тёмную тему">
+						<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+					</button>
+				</div>
+			</header>
+
+			<main class="admin-main">
+				<header class="admin-page-head">
+					<div>
+						<h1 class="admin-page-head__title">Сводка магазина</h1>
+						<p class="admin-page-head__subtitle">Показатели за последние 30 дней и актуальные задачи по складу</p>
+					</div>
+					<div class="admin-page-head__actions">
+						<a class="btn btn--secondary" href="products.html">Все товары</a>
+						<a class="btn btn--primary" href="product-form.html">Добавить товар</a>
+					</div>
+				</header>
+
+				<!-- KPI-карточки -->
+				<section class="admin-kpi-grid" aria-label="Ключевые показатели">
+					<article class="admin-kpi">
+						<span class="admin-kpi__label">Выручка за 30 дней</span>
+						<span class="admin-kpi__value">2 486 400 ₽</span>
+						<span class="admin-kpi__meta">+14,2% к прошлому месяцу</span>
+					</article>
+					<article class="admin-kpi">
+						<span class="admin-kpi__label">Заказы в обработке</span>
+						<span class="admin-kpi__value">18</span>
+						<span class="admin-kpi__meta">6 из них — полные комплекты</span>
+					</article>
+					<article class="admin-kpi">
+						<span class="admin-kpi__label">Собранные комплекты</span>
+						<span class="admin-kpi__value">342</span>
+						<span class="admin-kpi__meta">Средний чек комплекта 64 200 ₽</span>
+					</article>
+					<article class="admin-kpi">
+						<span class="admin-kpi__label">Малый остаток</span>
+						<span class="admin-kpi__value">7 поз.</span>
+						<span class="admin-kpi__meta">Требуется пополнение склада</span>
+					</article>
+				</section>
+
+				<div class="admin-dashboard-grid">
+					<!-- Последние заказы -->
+					<section class="admin-panel" id="recent-orders" aria-labelledby="orders-heading">
+						<div class="admin-panel__head">
+							<h2 class="admin-panel__title" id="orders-heading">Последние заказы</h2>
+							<span class="badge badge--md">Сегодня: 6 заказов</span>
+						</div>
+
+						<div class="table-scroll">
+							<table class="table admin-orders-table">
+								<caption class="sr-only">Список последних заказов покупателей</caption>
+								<thead>
+									<tr>
+										<th scope="col">Заказ</th>
+										<th scope="col">Покупатель</th>
+										<th scope="col">Состав</th>
+										<th scope="col">Сумма</th>
+										<th scope="col">Статус</th>
+									</tr>
+								</thead>
+								<tbody>
+									<tr>
+										<td class="data admin-cell-nowrap admin-orders-table__id">#NW-1048</td>
+										<td class="admin-orders-table__customer">Дмитрий Соколов</td>
+										<td class="admin-orders-table__items">Комплект «Алтай 7 дн.» (5 поз.)</td>
+										<td class="tabular-nums admin-cell-nowrap admin-orders-table__total"><strong>73 950 ₽</strong></td>
+										<td class="admin-orders-table__status"><span class="badge badge--info">Собирается</span></td>
+									</tr>
+									<tr>
+										<td class="data admin-cell-nowrap admin-orders-table__id">#NW-1047</td>
+										<td class="admin-orders-table__customer">Мария Волкова</td>
+										<td class="admin-orders-table__items">Рюкзак Traverse 65, коврик Air Mat</td>
+										<td class="tabular-nums admin-cell-nowrap admin-orders-table__total"><strong>31 980 ₽</strong></td>
+										<td class="admin-orders-table__status"><span class="badge badge--success">Отправлен</span></td>
+									</tr>
+									<tr>
+										<td class="data admin-cell-nowrap admin-orders-table__id">#NW-1046</td>
+										<td class="admin-orders-table__customer">Игорь Петров</td>
+										<td class="admin-orders-table__items">Палатка Peak 3, горелка Micro</td>
+										<td class="tabular-nums admin-cell-nowrap admin-orders-table__total"><strong>29 480 ₽</strong></td>
+										<td class="admin-orders-table__status"><span class="badge badge--warning">Ждёт оплаты</span></td>
+									</tr>
+									<tr>
+										<td class="data admin-cell-nowrap admin-orders-table__id">#NW-1045</td>
+										<td class="admin-orders-table__customer">Елена Кузнецова</td>
+										<td class="admin-orders-table__items">Ботинки Ridge GTX (р. 39)</td>
+										<td class="tabular-nums admin-cell-nowrap admin-orders-table__total"><strong>18 990 ₽</strong></td>
+										<td class="admin-orders-table__status"><span class="badge badge--success">Доставлен</span></td>
+									</tr>
+									<tr>
+										<td class="data admin-cell-nowrap admin-orders-table__id">#NW-1044</td>
+										<td class="admin-orders-table__customer">Артём Громов</td>
+										<td class="admin-orders-table__items">Куртка Glacier Pro, спальник Alpine 0°C</td>
+										<td class="tabular-nums admin-cell-nowrap admin-orders-table__total"><strong>44 980 ₽</strong></td>
+										<td class="admin-orders-table__status"><span class="badge badge--success">Отправлен</span></td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</section>
+
+					<!-- Правая колонка: малые остатки и популярные маршруты -->
+					<div class="admin-form-col">
+						<section class="admin-panel" aria-labelledby="stock-heading">
+							<div class="admin-panel__head">
+								<h2 class="admin-panel__title" id="stock-heading">Требуют пополнения</h2>
+								<a class="text-link text-small" href="products.html">К каталогу</a>
+							</div>
+							<ul class="admin-list">
+								<li class="admin-list__item">
+									<div>
+										<a class="admin-list__title" href="product-form.html">Спальник Polar -15°C</a>
+										<span class="admin-list__meta">SKU: NW-SLP15-BK</span>
+									</div>
+									<span class="badge badge--error">0 шт.</span>
+								</li>
+								<li class="admin-list__item">
+									<div>
+										<a class="admin-list__title" href="product-form.html">Палатка Ultralight 2</a>
+										<span class="admin-list__meta">SKU: NW-TNT02-GR</span>
+									</div>
+									<span class="badge badge--warning">2 шт.</span>
+								</li>
+								<li class="admin-list__item">
+									<div>
+										<a class="admin-list__title" href="product-form.html">Рюкзак Traverse 65 (75 л)</a>
+										<span class="admin-list__meta">SKU: NW-TRV75-GR</span>
+									</div>
+									<span class="badge badge--warning">3 шт.</span>
+								</li>
+							</ul>
+						</section>
+
+						<section class="admin-panel" aria-labelledby="planner-stats-heading">
+							<div class="admin-panel__head">
+								<h2 class="admin-panel__title" id="planner-stats-heading">Популярные запросы планировщика</h2>
+							</div>
+							<ul class="admin-list">
+								<li class="admin-list__item">
+									<div>
+										<span class="admin-list__title">Треккинг, лето, 5–7 дней</span>
+										<span class="admin-list__meta">Конверсия в корзину: 31%</span>
+									</div>
+									<span class="badge badge--md tabular-nums">148 сборок</span>
+								</li>
+								<li class="admin-list__item">
+									<div>
+										<span class="admin-list__title">Кемпинг, лето, выходные</span>
+										<span class="admin-list__meta">Конверсия в корзину: 26%</span>
+									</div>
+									<span class="badge badge--md tabular-nums">112 сборок</span>
+								</li>
+								<li class="admin-list__item">
+									<div>
+										<span class="admin-list__title">Горный поход, осень, 10 дн.</span>
+										<span class="admin-list__meta">Конверсия в корзину: 22%</span>
+									</div>
+									<span class="badge badge--md tabular-nums">82 сборки</span>
+								</li>
+							</ul>
+						</section>
+					</div>
+				</div>
+			</main>
+		</div>
+	</div>
+
+	<script type="module" src="../../assets/js/main.js"></script>
+</body>
+</html>

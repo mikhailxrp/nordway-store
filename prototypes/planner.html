@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Умный планировщик экипировки NORDWAY: подбор туристического комплекта под маршрут, сезон и бюджет с расчётом веса и проверкой готовности.">
+	<title>Умный планировщик экипировки — NORDWAY</title>
+	<link rel="icon" type="image/svg+xml" href="../assets/favicon/favicon.svg">
+	<link rel="icon" type="image/png" sizes="32x32" href="../assets/favicon/favicon-32x32.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="../assets/favicon/apple-touch-icon.png">
+	<meta name="theme-color" content="#202820">
+	<link rel="stylesheet" href="../assets/css/main.css">
+</head>
+<body>
+	<header class="store-header store-header--page">
+		<div class="store-header__bar" data-announcement-bar>
+			<div class="container store-header__bar-inner">
+				<span class="store-header__bar-text">
+					<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M1 3h15v13H1zM16 8h4l3 3v5h-7V8z"></path><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
+					<span>Скидка 7% при заказе полного комплекта от 4 позиций из планировщика</span>
+				</span>
+				<button class="store-header__icon-action" type="button" data-bar-close aria-label="Скрыть полосу">
+					<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+				</button>
+			</div>
+		</div>
+
+		<div class="store-header__main">
+			<div class="container store-header__inner">
+				<a class="brand-logo" href="home.html">
+					<svg class="icon icon--lg" viewBox="0 0 32 24" fill="none" aria-hidden="true" focusable="false">
+						<path d="M2 21L11 5l6 9 4-6 9 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+						<path d="M8.5 9.5L11 5l3 4.5" stroke="#D87936" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+					</svg>
+					<span>NORDWAY</span>
+				</a>
+
+				<nav aria-label="Основная навигация">
+					<ul class="store-header__nav-list">
+						<li class="store-header__nav-item">
+							<a class="store-header__nav-link" href="catalog.html">Каталог</a>
+						</li>
+						<li class="store-header__nav-item">
+							<a class="store-header__nav-link" href="planner.html" aria-current="page">Экипировка</a>
+						</li>
+						<li class="store-header__nav-item">
+							<a class="store-header__nav-link" href="home.html#journal">Журнал</a>
+						</li>
+					</ul>
+				</nav>
+
+				<div class="store-header__actions">
+					<button class="store-header__icon-action store-header__action-desktop" type="button" data-theme-toggle aria-label="Переключить светлую и тёмную тему">
+						<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+					</button>
+					<button class="store-header__icon-action" type="button" data-toast-trigger data-toast-variant="info" data-toast-message="В корзине сейчас 2 товара." aria-label="Корзина">
+						<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="9" cy="20" r="1.5"></circle><circle cx="17" cy="20" r="1.5"></circle><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.6a1 1 0 0 0 1-.8L21 8H7"></path></svg>
+						<span class="counter-badge store-header__badge" data-cart-count>2</span>
+					</button>
+					<button class="store-header__icon-action store-header__burger" type="button" data-mobile-nav-open aria-expanded="false" aria-controls="mobile-nav-drawer" aria-label="Открыть меню навигации">
+						<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+					</button>
+				</div>
+			</div>
+		</div>
+	</header>
+
+	<div class="mobile-nav" id="mobile-nav-drawer" data-mobile-nav hidden>
+		<div class="mobile-nav__panel" role="dialog" aria-modal="true" aria-label="Мобильное меню">
+			<div class="mobile-nav__head">
+				<span class="brand-logo">NORDWAY</span>
+				<button class="store-header__icon-action" type="button" data-mobile-nav-close aria-label="Закрыть меню">
+					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+				</button>
+			</div>
+			<nav aria-label="Разделы сайта">
+				<ul class="mobile-nav__list">
+					<li><a class="mobile-nav__link" href="home.html">Главная</a></li>
+					<li><a class="mobile-nav__link" href="catalog.html">Каталог снаряжения</a></li>
+					<li><a class="mobile-nav__link" href="planner.html" aria-current="page">Умный планировщик</a></li>
+					<li><a class="mobile-nav__link" href="product.html">Рюкзак Traverse 65</a></li>
+				</ul>
+			</nav>
+			<div class="mobile-nav__footer">
+				<button class="btn btn--secondary btn--full" type="button" data-theme-toggle>Переключить тему</button>
+			</div>
+		</div>
+	</div>
+
+	<main class="page" data-planner>
+		<div class="container">
+			<nav class="page-breadcrumbs" aria-label="Хлебные крошки">
+				<ol class="breadcrumbs__list">
+					<li class="breadcrumbs__item">
+						<a class="breadcrumbs__link" href="home.html">Главная</a>
+						<svg class="icon icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M9 18l6-6-6-6"></path></svg>
+					</li>
+					<li class="breadcrumbs__item">
+						<span class="breadcrumbs__current" aria-current="page">Умный планировщик экипировки</span>
+					</li>
+				</ol>
+			</nav>
+
+			<header class="planner-header">
+				<h1 class="planner-header__title">Собери своё приключение</h1>
+				<p class="planner-header__lead">Укажите условия маршрута — планировщик соберёт совместимый комплект, посчитает вес рюкзака и бюджет, отметит недостающие обязательные позиции и позволит исключить то, что у вас уже есть.</p>
+			</header>
+
+			<div class="planner-workspace">
+				<!-- Левая колонка: форма параметров + чек-лист -->
+				<div class="planner-sidebar-col">
+					<section class="planner-form" aria-labelledby="planner-form-heading">
+						<div class="planner-form__cover planner-form__cover--photo">
+							<img class="planner-form__cover-img" src="../assets/img/home/planner-banner.webp" alt="Горная долина маршрута — обложка формы параметров" width="560" height="220" loading="eager">
+							<div class="planner-form__cover-overlay" aria-hidden="true"></div>
+							<div class="planner-form__cover-copy">
+								<h2 class="planner-form__cover-title" id="planner-form-heading">Параметры путешествия</h2>
+								<p class="planner-form__cover-subtitle">Комплект обновляется сразу при изменении условий</p>
+							</div>
+						</div>
+
+						<form class="planner-form__body" data-planner-form novalidate>
+							<fieldset class="planner-form__fieldset">
+								<legend class="planner-form__legend">Тип путешествия</legend>
+								<div class="planner-pill-group">
+									<span class="planner-pill">
+										<input class="planner-pill__input" id="trip-trekking" type="radio" name="trip_type" value="trekking" data-label="Треккинг" checked>
+										<label class="planner-pill__label" for="trip-trekking">Треккинг</label>
+									</span>
+									<span class="planner-pill">
+										<input class="planner-pill__input" id="trip-camping" type="radio" name="trip_type" value="camping" data-label="Кемпинг">
+										<label class="planner-pill__label" for="trip-camping">Кемпинг</label>
+									</span>
+									<span class="planner-pill">
+										<input class="planner-pill__input" id="trip-mountain" type="radio" name="trip_type" value="mountain" data-label="Горный поход">
+										<label class="planner-pill__label" for="trip-mountain">Горный поход</label>
+									</span>
+									<span class="planner-pill">
+										<input class="planner-pill__input" id="trip-overland" type="radio" name="trip_type" value="overland" data-label="Автопутешествие">
+										<label class="planner-pill__label" for="trip-overland">Авто</label>
+									</span>
+								</div>
+							</fieldset>
+
+							<fieldset class="planner-form__fieldset">
+								<legend class="planner-form__legend">Сезон</legend>
+								<div class="planner-pill-group">
+									<span class="planner-pill">
+										<input class="planner-pill__input" id="season-spring" type="radio" name="season" value="spring" data-label="Весна">
+										<label class="planner-pill__label" for="season-spring">Весна</label>
+									</span>
+									<span class="planner-pill">
+										<input class="planner-pill__input" id="season-summer" type="radio" name="season" value="summer" data-label="Лето" checked>
+										<label class="planner-pill__label" for="season-summer">Лето</label>
+									</span>
+									<span class="planner-pill">
+										<input class="planner-pill__input" id="season-autumn" type="radio" name="season" value="autumn" data-label="Осень">
+										<label class="planner-pill__label" for="season-autumn">Осень</label>
+									</span>
+									<span class="planner-pill">
+										<input class="planner-pill__input" id="season-winter" type="radio" name="season" value="winter" data-label="Зима">
+										<label class="planner-pill__label" for="season-winter">Зима</label>
+									</span>
+								</div>
+							</fieldset>
+
+							<fieldset class="planner-form__fieldset">
+								<legend class="planner-form__legend">Уровень опыта</legend>
+								<div class="planner-form__options">
+									<label class="control">
+										<input class="control__input" type="radio" name="experience" value="beginner" data-label="Новичок">
+										<span>Новичок</span>
+									</label>
+									<label class="control">
+										<input class="control__input" type="radio" name="experience" value="amateur" data-label="Любитель" checked>
+										<span>Любитель</span>
+									</label>
+									<label class="control">
+										<input class="control__input" type="radio" name="experience" value="pro" data-label="Опытный">
+										<span>Опытный</span>
+									</label>
+								</div>
+							</fieldset>
+
+							<div class="range-field">
+								<div class="range-field__head">
+									<label class="field__label" for="planner-duration">Длительность маршрута</label>
+									<span class="range-field__value" id="planner-duration-output">7 дн.</span>
+								</div>
+								<input class="range-slider" id="planner-duration" type="range" min="2" max="14" step="1" value="7" data-planner-duration data-range-output="planner-duration-output" data-range-unit="дн.">
+							</div>
+
+							<fieldset class="planner-form__fieldset">
+								<legend class="planner-form__legend">Количество участников</legend>
+								<div class="planner-pill-group">
+									<span class="planner-pill">
+										<input class="planner-pill__input" id="people-1" type="radio" name="people" value="1" data-label="1 чел.">
+										<label class="planner-pill__label" for="people-1">1</label>
+									</span>
+									<span class="planner-pill">
+										<input class="planner-pill__input" id="people-2" type="radio" name="people" value="2" data-label="2 чел." checked>
+										<label class="planner-pill__label" for="people-2">2</label>
+									</span>
+									<span class="planner-pill">
+										<input class="planner-pill__input" id="people-4" type="radio" name="people" value="3-4" data-label="3–4 чел.">
+										<label class="planner-pill__label" for="people-4">3–4</label>
+									</span>
+									<span class="planner-pill">
+										<input class="planner-pill__input" id="people-5" type="radio" name="people" value="5+" data-label="5+ чел.">
+										<label class="planner-pill__label" for="people-5">5+</label>
+									</span>
+								</div>
+							</fieldset>
+
+							<div class="range-field">
+								<div class="range-field__head">
+									<label class="field__label" for="planner-budget">Бюджет комплекта</label>
+									<span class="range-field__value" id="planner-budget-output">80 000 ₽</span>
+								</div>
+								<input class="range-slider" id="planner-budget" type="range" min="30000" max="150000" step="5000" value="80000" data-planner-budget data-range-output="planner-budget-output" data-range-unit="₽">
+							</div>
+
+							<button class="btn btn--primary btn--full" type="submit">Пересчитать комплект</button>
+						</form>
+					</section>
+
+					<!-- Чек-лист готовности -->
+					<section class="kit-checklist" aria-labelledby="checklist-heading">
+						<div class="kit-checklist__head">
+							<h2 class="kit-checklist__title" id="checklist-heading">Чек-лист готовности</h2>
+							<span class="kit-checklist__count" data-checklist-count>3 из 5 собрано</span>
+						</div>
+
+						<div class="kit-checklist__progress-track" aria-hidden="true">
+							<div class="kit-checklist__progress-fill kit-checklist__progress-fill--60" data-checklist-fill></div>
+						</div>
+
+						<ul class="kit-checklist__list">
+							<li class="kit-checklist__row">
+								<label class="control">
+									<input class="control__input" type="checkbox" data-checklist-item checked>
+									<span>Бивуак: палатка и колышки</span>
+								</label>
+								<span class="badge badge--sm tabular-nums">1,65 кг</span>
+							</li>
+							<li class="kit-checklist__row">
+								<label class="control">
+									<input class="control__input" type="checkbox" data-checklist-item checked>
+									<span>Спальная система: спальник + коврик</span>
+								</label>
+								<span class="badge badge--sm tabular-nums">1,66 кг</span>
+							</li>
+							<li class="kit-checklist__row">
+								<label class="control">
+									<input class="control__input" type="checkbox" data-checklist-item checked>
+									<span>Переноска: рюкзак 65 л</span>
+								</label>
+								<span class="badge badge--sm tabular-nums">2,30 кг</span>
+							</li>
+							<li class="kit-checklist__row">
+								<label class="control">
+									<input class="control__input" type="checkbox" data-checklist-item>
+									<span>Кухня: котелок и газовая горелка</span>
+								</label>
+								<span class="badge badge--sm tabular-nums">0,56 кг</span>
+							</li>
+							<li class="kit-checklist__row">
+								<label class="control">
+									<input class="control__input" type="checkbox" data-checklist-item>
+									<span>Защита от дождя и аптечка</span>
+								</label>
+								<span class="badge badge--sm tabular-nums">0,54 кг</span>
+							</li>
+						</ul>
+
+						<div class="kit-checklist__actions">
+							<button class="btn btn--secondary btn--sm" type="button" data-checklist-print>Печать / PDF</button>
+							<button class="btn btn--ghost btn--sm" type="button" data-checklist-share>Скопировать ссылку</button>
+						</div>
+					</section>
+				</div>
+
+				<!-- Правая колонка: персональная комплектация -->
+				<section class="planner-main-col" aria-labelledby="kit-config-heading">
+					<div class="kit-config">
+						<div class="kit-config__params-bar">
+							<h2 class="admin-panel__title" id="kit-config-heading">Ваш комплект: Алтай, лето, 7 дней</h2>
+							<div class="kit-config__params-chips" data-kit-params-chips></div>
+						</div>
+
+						<!-- Предупреждения о полноте комплектации и бюджете -->
+						<div class="alert alert--warning" role="alert" data-kit-missing-alert>
+							<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18.5A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.5L13.7 3.9a2 2 0 0 0-3.4 0z"></path></svg>
+							<div class="alert__content">
+								<span class="alert__title">Не хватает обязательного компонента</span>
+								<span>Для многодневного треккинга рекомендуется мембранная куртка от дождя и ветра. Добавьте её ниже, чтобы закрыть чек-лист.</span>
+							</div>
+						</div>
+
+						<div class="alert alert--error" role="alert" data-kit-budget-alert hidden>
+							<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v5M12 16h.01"></path></svg>
+							<div class="alert__content">
+								<span class="alert__title">Комплект превышает заданный бюджет</span>
+								<span>Отметьте уже имеющееся снаряжение или замените одну из позиций на более доступную альтернативу.</span>
+							</div>
+						</div>
+
+						<!-- Итоговая сводка стоимости и веса -->
+						<div class="kit-config__summary" aria-live="polite">
+							<div>
+								<span class="kit-config__metric-label">Стоимость к покупке</span>
+								<span class="kit-config__metric-value" data-kit-total-price>73 950 ₽</span>
+							</div>
+							<div>
+								<span class="kit-config__metric-label">Общий вес снаряжения</span>
+								<span class="kit-config__metric-value" data-kit-total-weight>6,2 кг</span>
+							</div>
+							<div>
+								<span class="kit-config__metric-label">Статус бюджета</span>
+								<span class="text-small" data-kit-budget-note>В рамках бюджета</span>
+							</div>
+						</div>
+
+						<!-- Визуальная разбивка веса по категориям -->
+						<div>
+							<div class="kit-config__breakdown" aria-label="Распределение веса по категориям снаряжения">
+								<span class="kit-config__seg--shelter"></span>
+								<span class="kit-config__seg--sleep"></span>
+								<span class="kit-config__seg--pack"></span>
+								<span class="kit-config__seg--cook"></span>
+							</div>
+							<div class="kit-config__legend">
+								<span class="kit-config__legend-item"><span class="kit-config__legend-dot kit-config__legend-dot--shelter" aria-hidden="true"></span>Бивуак 34%</span>
+								<span class="kit-config__legend-item"><span class="kit-config__legend-dot kit-config__legend-dot--sleep" aria-hidden="true"></span>Сон 26%</span>
+								<span class="kit-config__legend-item"><span class="kit-config__legend-dot kit-config__legend-dot--pack" aria-hidden="true"></span>Переноска 22%</span>
+								<span class="kit-config__legend-item"><span class="kit-config__legend-dot kit-config__legend-dot--cook" aria-hidden="true"></span>Кухня и свет 18%</span>
+							</div>
+						</div>
+
+						<!-- Список позиций комплекта -->
+						<div class="kit-config__group" data-kit-items>
+							<div class="kit-config__group-head">
+								<h3 class="kit-config__group-title">Бивуак и сон</h3>
+								<span class="badge badge--success badge--sm">Обязательный блок</span>
+							</div>
+
+							<article class="kit-config__item kit-config__item--media" data-kit-item data-price="28990" data-weight="1650">
+								<img class="kit-config__item-thumb" src="../assets/img/products/tent-ultralight-2.webp" alt="Палатка NORDWAY Ultralight 2" width="64" height="64" loading="lazy" data-kit-item-img>
+								<div>
+									<span class="kit-config__item-cat">Палатка</span>
+									<h4 class="kit-config__item-title" data-kit-item-title>Палатка NORDWAY Ultralight 2</h4>
+									<span class="kit-config__item-meta" data-kit-item-meta>1,65 кг / 2 места / 3 сезона</span>
+								</div>
+								<span class="kit-config__item-price" data-kit-item-price>28 990 ₽</span>
+								<div class="kit-config__item-actions">
+									<label class="control">
+										<input class="control__input" type="checkbox" data-owned-toggle>
+										<span>Уже есть</span>
+									</label>
+									<button class="btn btn--secondary btn--sm" type="button" data-replace-trigger data-modal-open="alt-picker-modal">Заменить</button>
+								</div>
+							</article>
+
+							<article class="kit-config__item kit-config__item--media" data-kit-item data-price="14990" data-weight="1120">
+								<img class="kit-config__item-thumb" src="../assets/img/products/sleep-alpine-0.webp" alt="Спальник NORDWAY Alpine 0°C" width="64" height="64" loading="lazy" data-kit-item-img>
+								<div>
+									<span class="kit-config__item-cat">Спальный мешок</span>
+									<h4 class="kit-config__item-title" data-kit-item-title>Спальник NORDWAY Alpine 0°C</h4>
+									<span class="kit-config__item-meta" data-kit-item-meta>1,12 кг / комфорт 0 °C / пух 800FP</span>
+								</div>
+								<span class="kit-config__item-price" data-kit-item-price>14 990 ₽</span>
+								<div class="kit-config__item-actions">
+									<label class="control">
+										<input class="control__input" type="checkbox" data-owned-toggle>
+										<span>Уже есть</span>
+									</label>
+									<button class="btn btn--secondary btn--sm" type="button" data-replace-trigger data-modal-open="alt-picker-modal">Заменить</button>
+								</div>
+							</article>
+
+							<article class="kit-config__item kit-config__item--media" data-kit-item data-price="6990" data-weight="540">
+								<img class="kit-config__item-thumb" src="../assets/img/products/sleep-air-mat.webp" alt="Коврик NORDWAY Air Mat" width="64" height="64" loading="lazy" data-kit-item-img>
+								<div>
+									<span class="kit-config__item-cat">Коврик</span>
+									<h4 class="kit-config__item-title" data-kit-item-title>Коврик NORDWAY Air Mat R-3.8</h4>
+									<span class="kit-config__item-meta" data-kit-item-meta>0,54 кг / R-value 3.8 / компактный</span>
+								</div>
+								<span class="kit-config__item-price" data-kit-item-price>6 990 ₽</span>
+								<div class="kit-config__item-actions">
+									<label class="control">
+										<input class="control__input" type="checkbox" data-owned-toggle>
+										<span>Уже есть</span>
+									</label>
+									<button class="btn btn--secondary btn--sm" type="button" data-replace-trigger data-modal-open="alt-picker-modal">Заменить</button>
+								</div>
+							</article>
+
+							<div class="kit-config__group-head">
+								<h3 class="kit-config__group-title">Переноска и кухня</h3>
+							</div>
+
+							<article class="kit-config__item kit-config__item--media" data-kit-item data-price="24990" data-weight="2300">
+								<img class="kit-config__item-thumb" src="../assets/img/products/backpack-traverse-65.webp" alt="Рюкзак NORDWAY Traverse 65" width="64" height="64" loading="lazy" data-kit-item-img>
+								<div>
+									<span class="kit-config__item-cat">Рюкзак</span>
+									<h4 class="kit-config__item-title" data-kit-item-title>Рюкзак NORDWAY Traverse 65</h4>
+									<span class="kit-config__item-meta" data-kit-item-meta>2,30 кг / 65 л / DWR 3 000 мм</span>
+								</div>
+								<span class="kit-config__item-price" data-kit-item-price>24 990 ₽</span>
+								<div class="kit-config__item-actions">
+									<label class="control">
+										<input class="control__input" type="checkbox" data-owned-toggle>
+										<span>Уже есть</span>
+									</label>
+									<button class="btn btn--secondary btn--sm" type="button" data-replace-trigger data-modal-open="alt-picker-modal">Заменить</button>
+								</div>
+							</article>
+
+							<article class="kit-config__item kit-config__item--media kit-config__item--owned" data-kit-item data-price="4990" data-weight="420">
+								<img class="kit-config__item-thumb" src="../assets/img/products/acc-camp-cookset.webp" alt="Набор посуды NORDWAY Camp Set" width="64" height="64" loading="lazy" data-kit-item-img>
+								<div>
+									<span class="kit-config__item-cat">Походная кухня</span>
+									<h4 class="kit-config__item-title" data-kit-item-title>Набор посуды NORDWAY Camp Set</h4>
+									<span class="kit-config__item-meta" data-kit-item-meta>0,42 кг / котелок 1,2 л + кружка (уже есть у вас)</span>
+								</div>
+								<span class="kit-config__item-price" data-kit-item-price>4 990 ₽</span>
+								<div class="kit-config__item-actions">
+									<label class="control">
+										<input class="control__input" type="checkbox" data-owned-toggle checked>
+										<span>Уже есть</span>
+									</label>
+									<button class="btn btn--secondary btn--sm" type="button" data-replace-trigger data-modal-open="alt-picker-modal">Заменить</button>
+								</div>
+							</article>
+
+							<!-- Скрытая позиция куртки, появляется при клике на недостающий слот -->
+							<article class="kit-config__item kit-config__item--media" data-kit-item data-kit-item-id="rain-shell" data-price="29990" data-weight="540" hidden>
+								<img class="kit-config__item-thumb" src="../assets/img/products/clothes-glacier-jacket.webp" alt="Куртка NORDWAY Glacier Pro" width="64" height="64" loading="lazy" data-kit-item-img>
+								<div>
+									<span class="kit-config__item-cat">Защита от дождя</span>
+									<h4 class="kit-config__item-title" data-kit-item-title>Куртка NORDWAY Glacier Pro</h4>
+									<span class="kit-config__item-meta" data-kit-item-meta>0,54 кг / 20 000 мм / мембрана 3L</span>
+								</div>
+								<span class="kit-config__item-price" data-kit-item-price>29 990 ₽</span>
+								<div class="kit-config__item-actions">
+									<label class="control">
+										<input class="control__input" type="checkbox" data-owned-toggle>
+										<span>Уже есть</span>
+									</label>
+									<button class="btn btn--secondary btn--sm" type="button" data-replace-trigger data-modal-open="alt-picker-modal">Заменить</button>
+								</div>
+							</article>
+
+							<!-- Недостающая обязательная категория -->
+							<div class="kit-config__item kit-config__item--missing" data-kit-missing-slot>
+								<div>
+									<span class="kit-config__item-cat">Обязательная категория отсутствует</span>
+									<h4 class="kit-config__item-title">Мембранная куртка от дождя и ветра</h4>
+									<span class="kit-config__item-meta">Рекомендуем NORDWAY Glacier Pro (0,54 кг / 29 990 ₽)</span>
+								</div>
+								<span class="badge badge--warning">Не хватает</span>
+								<button class="btn btn--primary btn--sm" type="button" data-kit-add-missing>Добавить в комплект</button>
+							</div>
+						</div>
+
+						<div class="kit-config__footer">
+							<button class="btn btn--secondary" type="button" data-kit-save-trip>Сохранить проект</button>
+							<div class="kit-config__footer-actions">
+								<button class="btn btn--primary btn--lg" type="button" data-kit-add-cart>Добавить комплект в корзину (4)</button>
+							</div>
+						</div>
+					</div>
+				</section>
+			</div>
+		</div>
+	</main>
+
+	<footer class="store-footer store-footer--page">
+		<div class="container">
+			<div class="store-footer__bottom">
+				<span>© 2026 NORDWAY — Умный планировщик туристической экипировки.</span>
+				<div class="store-footer__legal">
+					<a class="store-footer__link" href="home.html">На главную</a>
+					<a class="store-footer__link" href="catalog.html">В каталог</a>
+					<a class="store-footer__link" href="admin/login.html">Админ-панель</a>
+				</div>
+			</div>
+		</div>
+	</footer>
+
+	<!-- Модалка выбора альтернативного товара -->
+	<div class="modal-backdrop" id="alt-picker-modal" hidden>
+		<div class="modal modal--md" role="dialog" aria-labelledby="alt-picker-title">
+			<div class="modal__header">
+				<h2 class="modal__title" id="alt-picker-title">Заменить позицию на альтернативу</h2>
+				<button class="modal__close" type="button" data-modal-close aria-label="Закрыть окно выбора альтернативы">
+					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+				</button>
+			</div>
+			<div class="modal__body">
+				<div class="alt-picker-list">
+					<div class="alt-picker-item">
+						<img class="alt-picker-item__thumb" src="../assets/img/products/tent-peak-3.webp" alt="Палатка NORDWAY Peak 3" width="64" height="64">
+						<div>
+							<h3 class="alt-picker-item__title">Палатка NORDWAY Peak 3</h3>
+							<p class="alt-picker-item__meta">2,90 кг / 3 места / 24 990 ₽ — экономия 4 000 ₽</p>
+						</div>
+						<button class="btn btn--primary btn--sm" type="button" data-alt-pick data-title="Палатка NORDWAY Peak 3" data-meta="2,90 кг / 3 места / 4 000 мм" data-price="24990" data-weight="2900" data-img="../assets/img/products/tent-peak-3.webp">Выбрать</button>
+					</div>
+
+					<div class="alt-picker-item">
+						<img class="alt-picker-item__thumb" src="../assets/img/products/backpack-weekend-45.webp" alt="Рюкзак NORDWAY Weekend 45" width="64" height="64">
+						<div>
+							<h3 class="alt-picker-item__title">Рюкзак NORDWAY Weekend 45</h3>
+							<p class="alt-picker-item__meta">1,48 кг / 45 л / 16 490 ₽ — легче на 0,82 кг</p>
+						</div>
+						<button class="btn btn--primary btn--sm" type="button" data-alt-pick data-title="Рюкзак NORDWAY Weekend 45" data-meta="1,48 кг / 45 л / лето — осень" data-price="16490" data-weight="1480" data-img="../assets/img/products/backpack-weekend-45.webp">Выбрать</button>
+					</div>
+
+					<div class="alt-picker-item">
+						<img class="alt-picker-item__thumb" src="../assets/img/products/sleep-summer-8.webp" alt="Спальник NORDWAY Summer +8°C" width="64" height="64">
+						<div>
+							<h3 class="alt-picker-item__title">Спальник NORDWAY Summer +8°C</h3>
+							<p class="alt-picker-item__meta">0,78 кг / комфорт +8 °C / 8 990 ₽ — летний ультралёгкий</p>
+						</div>
+						<button class="btn btn--primary btn--sm" type="button" data-alt-pick data-title="Спальник NORDWAY Summer +8°C" data-meta="0,78 кг / комфорт +8 °C / лето" data-price="8990" data-weight="780" data-img="../assets/img/products/sleep-summer-8.webp">Выбрать</button>
+					</div>
+				</div>
+			</div>
+			<div class="modal__footer">
+				<button class="btn btn--secondary" type="button" data-modal-close>Закрыть</button>
+			</div>
+		</div>
+	</div>
+
+	<script type="module" src="../assets/js/main.js"></script>
+</body>
+</html>

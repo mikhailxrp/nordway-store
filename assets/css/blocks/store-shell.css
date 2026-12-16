@@ -1,0 +1,508 @@
+/*
+Каркас публичных страниц NORDWAY: полноширинная шапка с выпадающим меню,
+поиском и мобильным меню, секции витрины, полоса подписки и футер.
+Не затрагивает превью-блоки внутри prototypes/ui/.
+*/
+
+:root {
+	--store-header-bg: rgba(245, 243, 238, 0.94);
+	--store-header-border: var(--color-border);
+	--store-dropdown-bg: var(--color-surface);
+	--store-dropdown-border: var(--color-border);
+	--store-dropdown-shadow: var(--shadow-lg);
+	--store-drawer-backdrop: rgba(14, 18, 14, 0.62);
+	--store-drawer-bg: var(--color-surface);
+	--store-newsletter-bg: #1e271e;
+	--store-newsletter-overlay: rgba(20, 28, 20, 0.82);
+}
+
+.dark-mode {
+	--store-header-bg: rgba(20, 25, 20, 0.94);
+	--store-header-border: var(--color-border);
+	--store-drawer-backdrop: rgba(6, 9, 6, 0.78);
+	--store-newsletter-bg: #101510;
+	--store-newsletter-overlay: rgba(12, 16, 12, 0.86);
+}
+
+/* ── Полноширинная шапка витрины ─────────────────────────── */
+
+.store-header--page {
+	position: sticky;
+	top: 0;
+	z-index: 60;
+	border: 0;
+	border-bottom: 1px solid var(--store-header-border);
+	border-radius: 0;
+	overflow: visible;
+	background-color: var(--store-header-bg);
+	backdrop-filter: blur(10px);
+	-webkit-backdrop-filter: blur(10px);
+}
+
+.store-header--page .store-header__bar {
+	padding: var(--space-2) 0;
+}
+
+.store-header--page .store-header__bar[hidden] {
+	display: none;
+}
+
+.store-header__bar-inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+}
+
+.store-header--page .store-header__main {
+	padding: var(--space-3) 0;
+	background-color: transparent;
+}
+
+.store-header__inner {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-4);
+
+	@media (max-width: 420px) {
+		gap: var(--space-2);
+	}
+}
+
+.store-header--page .store-header__actions {
+	@media (max-width: 420px) {
+		gap: 2px;
+	}
+}
+
+.store-header--page .brand-logo {
+	@media (max-width: 420px) {
+		font-size: var(--text-base);
+		gap: var(--space-1);
+	}
+}
+
+.store-header__nav-list {
+	display: flex;
+	align-items: center;
+	gap: var(--space-5);
+	list-style: none;
+	padding: 0;
+	margin: 0;
+
+	@media (max-width: 899px) {
+		display: none;
+	}
+}
+
+.store-header__nav-item {
+	position: relative;
+}
+
+.store-header__nav-trigger {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-1);
+	min-height: 44px;
+	padding: var(--space-2) var(--space-1);
+	border: 0;
+	background: transparent;
+	font-family: var(--font-body);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold);
+	color: var(--color-text);
+	cursor: pointer;
+	transition: color var(--transition-fast);
+}
+
+.store-header__nav-trigger:hover,
+.store-header__nav-trigger[aria-expanded="true"],
+.store-header__nav-link[aria-current="page"] {
+	color: var(--color-accent-text);
+}
+
+.store-header__nav-chevron {
+	width: 15px;
+	height: 15px;
+	transition: transform var(--transition-fast);
+}
+
+.store-header__nav-trigger[aria-expanded="true"] .store-header__nav-chevron {
+	transform: rotate(180deg);
+}
+
+.store-header__dropdown {
+	position: absolute;
+	top: calc(100% + 6px);
+	left: 0;
+	min-width: 240px;
+	padding: var(--space-2);
+	border-radius: var(--radius-lg);
+	background-color: var(--store-dropdown-bg);
+	border: 1px solid var(--store-dropdown-border);
+	box-shadow: var(--store-dropdown-shadow);
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	z-index: 70;
+}
+
+.store-header__dropdown[hidden] {
+	display: none;
+}
+
+.store-header__dropdown-link {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	min-height: 40px;
+	padding: var(--space-2) var(--space-3);
+	border-radius: var(--radius-md);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-medium);
+	color: var(--color-text);
+	transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+.store-header__dropdown-link:hover {
+	background-color: var(--color-surface-muted);
+	color: var(--color-accent-text);
+}
+
+.store-header__dropdown-meta {
+	font-size: var(--text-xs);
+	color: var(--color-text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.store-header__icon-action {
+	min-width: 44px;
+	min-height: 44px;
+	width: 44px;
+	height: 44px;
+}
+
+.store-header__burger {
+	display: none;
+
+	@media (max-width: 899px) {
+		display: inline-grid;
+	}
+}
+
+.store-header__action-desktop {
+	@media (max-width: 479px) {
+		display: none;
+	}
+}
+
+/* Панель быстрого поиска под шапкой */
+.store-header__search-panel {
+	border-top: 1px solid var(--color-border-muted);
+	background-color: var(--color-surface);
+	padding: var(--space-4) 0;
+}
+
+.store-header__search-panel[hidden] {
+	display: none;
+}
+
+.store-header__search-form {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+}
+
+.store-header__search-field {
+	flex: 1;
+	min-width: 0;
+}
+
+/* Мобильное выдвижное меню */
+.mobile-nav {
+	position: fixed;
+	inset: 0;
+	z-index: 95;
+	display: flex;
+	justify-content: flex-end;
+	background-color: var(--store-drawer-backdrop);
+	opacity: 0;
+	backdrop-filter: blur(0px);
+	-webkit-backdrop-filter: blur(0px);
+	transition: opacity 320ms cubic-bezier(0.22, 1, 0.36, 1),
+		backdrop-filter 320ms cubic-bezier(0.22, 1, 0.36, 1),
+		-webkit-backdrop-filter 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-nav.is-open {
+	opacity: 1;
+	backdrop-filter: blur(4px);
+	-webkit-backdrop-filter: blur(4px);
+}
+
+.mobile-nav[hidden] {
+	display: none;
+}
+
+.mobile-nav__panel {
+	width: min(340px, 100%);
+	height: 100%;
+	background-color: var(--store-drawer-bg);
+	border-left: 1px solid var(--color-border);
+	box-shadow: var(--shadow-xl);
+	padding: var(--space-5);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+	overflow-y: auto;
+	transform: translateX(100%);
+	transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.mobile-nav.is-open .mobile-nav__panel {
+	transform: translateX(0);
+}
+
+.mobile-nav__head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	padding-bottom: var(--space-3);
+	border-bottom: 1px solid var(--color-border-muted);
+}
+
+.mobile-nav__list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+}
+
+.mobile-nav__link {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	min-height: 44px;
+	padding: var(--space-2) var(--space-3);
+	border-radius: var(--radius-md);
+	font-weight: var(--weight-semibold);
+	color: var(--color-text);
+}
+
+.mobile-nav__link:hover,
+.mobile-nav__link[aria-current="page"] {
+	background-color: var(--color-surface-muted);
+	color: var(--color-accent-text);
+}
+
+.mobile-nav__footer {
+	margin-top: auto;
+	padding-top: var(--space-4);
+	border-top: 1px solid var(--color-border-muted);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+/* ── Секции витрины ──────────────────────────────────────── */
+
+.store-section {
+	padding: var(--space-12) 0;
+	scroll-margin-top: 140px;
+
+	@media (max-width: 768px) {
+		padding: var(--space-8) 0;
+	}
+}
+
+.store-section--compact-top {
+	padding-top: var(--space-6);
+}
+
+.store-section__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-3) var(--space-6);
+	margin-bottom: var(--space-6);
+}
+
+.store-section__title {
+	margin: 0;
+}
+
+.store-section__link {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: 44px;
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold);
+	color: var(--color-accent-text);
+	transition: color var(--transition-fast);
+}
+
+.store-section__link:hover {
+	color: var(--color-accent-active);
+}
+
+.store-section__link-icon {
+	width: 16px;
+	height: 16px;
+	transition: transform var(--transition-fast);
+}
+
+.store-section__link:hover .store-section__link-icon {
+	transform: translateX(3px);
+}
+
+/* ── Реальные изображения в карточках витрины ────────────── */
+
+.category-card__img,
+.activity-card__img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	transition: transform var(--transition-slow);
+}
+
+.category-card:hover .category-card__img,
+.activity-card:hover .activity-card__img {
+	transform: scale(1.04);
+}
+
+.product-card__img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	display: block;
+	transition: transform var(--transition-base);
+}
+
+.product-card:hover .product-card__img {
+	transform: scale(1.03);
+}
+
+.product-card__title-link {
+	color: inherit;
+	text-decoration: none;
+}
+
+.product-card__title-link:hover {
+	color: var(--color-accent-text);
+}
+
+.product-card__icon-btn {
+	min-width: 44px;
+	min-height: 44px;
+	width: 44px;
+	height: 44px;
+}
+
+.journal-card__img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.journal-card__media .badge {
+	position: relative;
+	z-index: 1;
+}
+
+/* ── Полноширинная полоса подписки над футером ───────────── */
+
+.newsletter-strip {
+	position: relative;
+	overflow: hidden;
+	background-color: var(--store-newsletter-bg);
+	color: var(--newsletter-color);
+	padding: var(--space-8) 0;
+	border-bottom: 1px solid rgba(245, 243, 238, 0.12);
+}
+
+.newsletter-strip__bg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	opacity: 0.24;
+	pointer-events: none;
+}
+
+.newsletter-strip__inner {
+	position: relative;
+	z-index: 1;
+	display: grid;
+	grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+	align-items: center;
+	gap: var(--space-6);
+
+	@media (max-width: 899px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.newsletter-strip__form {
+	display: flex;
+	gap: var(--space-2);
+
+	@media (max-width: 479px) {
+		flex-direction: column;
+	}
+}
+
+.newsletter-strip__input {
+	flex: 1;
+	min-width: 0;
+	background-color: #ffffff;
+	color: #202820;
+	border-color: transparent;
+}
+
+.newsletter-strip__input::placeholder {
+	color: #5d665b;
+}
+
+/* ── Полноширинный футер витрины ─────────────────────────── */
+
+.store-footer--page {
+	border-radius: 0;
+	padding: var(--space-12) 0 var(--space-6);
+}
+
+.store-footer--page .store-footer__grid {
+	padding-bottom: var(--space-8);
+}
+
+.store-footer__brand {
+	padding-right: var(--space-6);
+	border-right: 1px solid rgba(245, 243, 238, 0.14);
+
+	@media (max-width: 899px) {
+		padding-right: 0;
+		border-right: 0;
+	}
+}
+
+.store-footer__social {
+	width: 44px;
+	height: 44px;
+}
+
+/* ── Хлебные крошки на внутренних страницах ──────────────── */
+
+.page-breadcrumbs {
+	padding: var(--space-5) 0 var(--space-3);
+}

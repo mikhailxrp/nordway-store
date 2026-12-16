@@ -1,0 +1,300 @@
+/*
+Секции главной страницы NORDWAY (prototypes/home.html):
+полноширинный hero-слайдер, сетка категорий 3×2, сценарии путешествий,
+бестселлеры, виджет умного планировщика, экспертные комплекты и журнал.
+*/
+
+:root {
+	--home-header-offset: 129px;
+	--home-hero-overlay: linear-gradient(
+		95deg,
+		rgba(18, 25, 19, 0.88) 0%,
+		rgba(22, 30, 22, 0.62) 48%,
+		rgba(22, 30, 22, 0.16) 100%
+	);
+	--home-planner-overlay: linear-gradient(
+		95deg,
+		rgba(18, 26, 19, 0.86) 0%,
+		rgba(24, 34, 25, 0.52) 55%,
+		rgba(24, 34, 25, 0.34) 100%
+	);
+}
+
+.is-bar-hidden {
+	--home-header-offset: 69px;
+}
+
+/* ── Полноширинный Hero-слайдер ──────────────────────────── */
+
+.home-hero {
+	--btn-secondary-bg: rgba(20, 28, 20, 0.36);
+	--btn-secondary-color: #ffffff;
+	--btn-secondary-border: rgba(255, 255, 255, 0.65);
+	--btn-secondary-hover-bg: rgba(255, 255, 255, 0.16);
+	--btn-secondary-hover-color: #ffffff;
+	--btn-secondary-hover-border: #ffffff;
+
+	position: relative;
+	background-color: var(--hero-bg);
+	color: var(--hero-text);
+	overflow: hidden;
+}
+
+.home-hero__slides {
+	position: relative;
+	display: grid;
+	min-height: max(540px, calc(100vh - var(--home-header-offset)));
+	min-height: max(540px, calc(100svh - var(--home-header-offset)));
+
+	@media (max-width: 639px) {
+		min-height: max(480px, calc(100vh - var(--home-header-offset)));
+		min-height: max(480px, calc(100svh - var(--home-header-offset)));
+	}
+}
+
+.home-hero__slide {
+	grid-area: 1 / 1;
+	position: relative;
+	z-index: 0;
+	min-height: max(540px, calc(100vh - var(--home-header-offset)));
+	min-height: max(540px, calc(100svh - var(--home-header-offset)));
+	display: flex;
+	align-items: center;
+	padding: var(--space-12) 0 var(--space-16);
+	opacity: 0;
+	visibility: hidden;
+	pointer-events: none;
+	transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+		visibility 0s linear 700ms;
+
+	@media (max-width: 639px) {
+		min-height: max(480px, calc(100vh - var(--home-header-offset)));
+		min-height: max(480px, calc(100svh - var(--home-header-offset)));
+		padding: var(--space-8) 0 var(--space-12);
+	}
+}
+
+.home-hero__slide.is-active {
+	z-index: 1;
+	opacity: 1;
+	visibility: visible;
+	pointer-events: auto;
+	transition: opacity 700ms cubic-bezier(0.22, 1, 0.36, 1),
+		visibility 0s linear 0s;
+}
+
+.home-hero__img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	object-position: center 35%;
+	transform: scale(1.04);
+	transition: transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-hero__slide.is-active .home-hero__img {
+	transform: scale(1);
+}
+
+.home-hero__overlay {
+	position: absolute;
+	inset: 0;
+	background: var(--home-hero-overlay);
+}
+
+.home-hero__content {
+	position: relative;
+	z-index: 1;
+	max-width: 560px;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	opacity: 0;
+	transform: translateY(10px);
+	transition: opacity 550ms cubic-bezier(0.22, 1, 0.36, 1),
+		transform 550ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-hero__slide.is-active .home-hero__content {
+	opacity: 1;
+	transform: translateY(0);
+	transition-delay: 100ms;
+}
+
+.home-hero__title {
+	color: #ffffff;
+	margin: 0;
+	font-size: clamp(2rem, 1.5rem + 2.4vw, 3.25rem);
+	line-height: 1.08;
+}
+
+.home-hero__subtitle {
+	color: rgba(245, 243, 238, 0.9);
+	font-size: var(--text-lg);
+	line-height: var(--leading-normal);
+	margin: 0;
+	max-width: 44ch;
+
+	@media (max-width: 639px) {
+		font-size: var(--text-base);
+	}
+}
+
+.home-hero__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-3);
+	margin-top: var(--space-2);
+}
+
+.home-hero__dots {
+	position: absolute;
+	left: 50%;
+	bottom: var(--space-5);
+	transform: translateX(-50%);
+	z-index: 2;
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+.home-hero__dot {
+	width: 44px;
+	height: 44px;
+	padding: 0;
+	border: 0;
+	background: transparent;
+	display: grid;
+	place-items: center;
+	cursor: pointer;
+}
+
+.home-hero__dot-pill {
+	width: 10px;
+	height: 10px;
+	border-radius: var(--radius-full);
+	background-color: rgba(255, 255, 255, 0.48);
+	transition: width var(--transition-fast), background-color var(--transition-fast);
+}
+
+.home-hero__dot[aria-selected="true"] .home-hero__dot-pill {
+	width: 26px;
+	background-color: var(--color-accent);
+}
+
+/* ── Сетки главной страницы ──────────────────────────────── */
+
+.home-categories {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--space-5);
+
+	@media (max-width: 960px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	@media (max-width: 539px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.home-activities {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--space-5);
+
+	@media (max-width: 1024px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	@media (max-width: 539px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.products-grid {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--space-5);
+
+	@media (max-width: 1100px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	@media (max-width: 539px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.home-kits {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-5);
+
+	@media (max-width: 960px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.home-journal {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-5);
+
+	@media (max-width: 768px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+/* ── Фото-подложка виджета планировщика на главной ───────── */
+
+.planner-widget--photo {
+	padding: var(--space-10);
+	min-height: 360px;
+
+	@media (max-width: 899px) {
+		padding: var(--space-6);
+	}
+}
+
+.planner-widget__bg {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.planner-widget__overlay {
+	position: absolute;
+	inset: 0;
+	background: var(--home-planner-overlay);
+}
+
+.planner-widget__copy,
+.planner-widget--photo .planner-widget__form {
+	position: relative;
+	z-index: 1;
+}
+
+.planner-widget__field-label {
+	font-size: var(--text-xs);
+	font-weight: var(--weight-semibold);
+	color: var(--color-text-secondary);
+}
+
+.home-journal__title-link {
+	color: inherit;
+	text-decoration: none;
+}
+
+.home-journal__title-link:hover {
+	color: var(--color-accent-text);
+}
+
+.expert-kit-card__visual--photo {
+	padding: 0;
+	overflow: hidden;
+}

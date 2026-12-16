@@ -1,0 +1,88 @@
+# Дизайн-система NORDWAY
+
+> Документ ведётся **по фактическому CSS** в `assets/css/`.
+> Источник токенов: `.docs/design/system/variables.json`, направление: `.docs/design/direction.md`.
+> Интерактивная витрина: `prototypes/ui/ui.html`, `prototypes/ui/general.html`, `prototypes/ui/app-components.html`.
+
+## Overview
+
+Природный outdoor-editorial e-commerce: тёплый песочный фон страницы `#F5F3EE`, белые карточки `#FFFFFF`, глубокий хвойно-графитовый `#202820` для каркаса и кнопок карточек, природный оливковый `#59674C` для тегов/новинок и тёплая терракота `#D87936` для ключевых CTA-действий, рейтинга и скидок. Все цвета компонентов вынесены в CSS-переменные `:root` с парным переопределением в `.dark-mode`.
+
+## Colors
+
+Определены в `assets/css/base/vars.css`:
+
+| Токен | Light (`:root`) | Dark (`.dark-mode`) | Назначение |
+|---|---|---|---|
+| `--color-bg` | `#F5F3EE` | `#141914` | Фон страницы |
+| `--color-surface` | `#FFFFFF` | `#1D241D` | Карточки, формы, модальные окна |
+| `--color-surface-muted` | `#EAE6DD` | `#262F26` | Подложка фото, плитки характеристик |
+| `--color-primary` | `#202820` | `#F3F1EC` | Основной бренд-цвет, кнопки карточек |
+| `--color-secondary` | `#59674C` | `#758765` | Природный акцент, бейджи новинок/рубрик |
+| `--color-accent` | `#D87936` | `#E08645` | Главные CTA, рейтинг, скидки, счётчик корзины |
+| `--color-accent-text` | `#9E4E18` | `#EB9557` | Текстовые акцентные ссылки (контраст ≥ 4.5:1) |
+| `--color-text` | `#202820` | `#F3F1EC` | Основной текст |
+| `--color-text-secondary` | `#4A5449` | `#C5CBC2` | Описания, подзаголовки |
+| `--color-text-muted` | `#5D665B` | `#9BA498` | Мета-данные, хлебные крошки, плейсхолдеры (контраст ≥ 4.5:1) |
+| `--color-border` | `#DDD8CE` | `#2E382E` | Базовые границы |
+| `--color-success` | `#3F6E4A` | `#6FB07C` | В наличии, проверенная покупка |
+| `--color-warning` | `#8A5A00` | `#E0A444` | Предупреждения (недостающие позиции, малый остаток) |
+| `--color-danger` | `#B84238` | `#E4756B` | Ошибки валидации, удаление |
+| `--color-info` | `#3D5D6E` | `#7EA8BE` | Информационные сообщения |
+
+Продуктовые статусы: `--color-product-sale` (`#D87936`), `--color-product-new` (`#59674C`), `--color-product-hit` (`#202820`), `--color-product-out-of-stock` (`#6D736B`).
+
+## Typography
+
+Подключены локально в `assets/css/base/fonts.css` (без CDN):
+- **Заголовки (`--font-heading`):** `Manrope` (variable `400–800`, latin + cyrillic)
+- **Основной текст (`--font-body`):** `Inter` (variable `400–700`, latin + cyrillic), базовый размер `16px` (`--text-base: 1rem`)
+- **Технические данные (`--font-mono`):** `JetBrains Mono` (артикулы, коды, технические метаданные)
+- Для цен, веса, счётчиков и таблиц используется `font-variant-numeric: tabular-nums`.
+- Абзацы `p` ограничены мерой `--measure: 68ch`.
+
+## Layout
+
+- Основной контейнер: `--container-width: 1280px`, узкий контейнер `--container-narrow: 784px`.
+- Каркас страниц дизайн-системы (`assets/css/blocks/ds-layout.css`, `ds-sidebar.css`):
+  - `>= 900px`: двухколоночный grid — слева sticky-сайдбар `264px` с собственной прокруткой (`height: 100vh; overflow-y: auto`), справа контент до `1040px`.
+  - `< 900px`: верхняя закреплённая строка с кнопкой «Разделы», раскрывающей вертикальный список.
+- Полная адаптивность от `320px` без горизонтальной прокрутки страницы; таблицы обёрнуты в `.table-scroll`.
+
+## Elevation & Depth
+
+Глубина строится в первую очередь контрастом поверхностей (`--color-bg` → `--color-surface` → `--color-surface-muted`) и тонкими границами `1px`.
+Шкала теней в `vars.css`: `--shadow-xs`, `--shadow-sm`, `--shadow-md`, `--shadow-lg`, `--shadow-xl`, `--shadow-card` (с усилением непрозрачности в `.dark-mode`).
+Оверлей модальных окон затемнён (`rgba(14, 18, 14, 0.72)` / `rgba(6, 9, 6, 0.8)` в `.dark-mode`) с размытием `backdrop-filter: blur(6px)` и плавным переходом `280ms cubic-bezier(0.22, 1, 0.36, 1)`; аккордеон раскрывается и сворачивается плавно через `grid-template-rows` (`300ms`), табы переключаются с плавной анимацией индикатора и появлением панели (`260ms`). Toast-уведомления строятся без рамки, различаясь семантической заливкой фона (`success`, `warning`, `error`, `info`) с контрастным светлым текстом и SVG-иконкой.
+
+## Shapes
+
+- Кнопки и поля ввода: `--radius-button`, `--radius-input` (`0.5rem` / `8px`)
+- Карточки и изображения: `--radius-card`, `--radius-image` (`0.75rem` / `12px`)
+- Бейджи: `--radius-badge` (`0.375rem` / `6px`)
+- Модальные окна и крупные панели: `--radius-xl` (`1rem`), Hero и виджет планировщика: `--radius-2xl` (`1.25rem`)
+- Чипы, аватары, круглые кнопки-стрелки: `--radius-full` (`9999px`)
+
+## Components
+
+Файлы стилей в `assets/css/`:
+- `base/`: `fonts.css`, `vars.css`, `reset.css`, `base.css`
+- `blocks/`: `button.css`, `input.css`, `card.css`, `badge.css`, `table.css`, `modal.css`, `alert.css`, `nav.css`, `ds-layout.css`, `ds-sidebar.css`, `ds-showcase.css`, `app-components.css`, `store-shell.css`, `admin-shell.css` (+ базовые модули админки)
+- `sections/`: `hero.css`, `home.css`, `catalog.css`, `product.css`, `planner.css` (+ секции админки)
+- `utils/`: `utils.css`
+
+Интерактивные ES-модули в `assets/js/modules/` (подключены в `assets/js/main.js` на `DOMContentLoaded`):
+- `modal.js`, `tabs.js`, `accordion.js`, `ds-sidebar.js`, `ui-controls.js`, `theme-toggle.js`, `notify.js`, `store-nav.js`, `hero-slider.js`, `store-actions.js`, `catalog-filters.js`, `product-page.js`, `gear-planner.js`, `admin-ui.js` (+ модули админки).
+
+## Do's and Don'ts
+
+**Делаем:**
+- Все цвета объявляем в `:root` с парой в `.dark-mode`; компоненты только читают переменные.
+- Для иконок используем контурные и залитые SVG с `currentColor`, `aria-hidden="true"`, `focusable="false"`.
+- Сохраняем зону нажатия не ниже `44px` на интерактивных элементах и видимый `:focus-visible`.
+- При изменении `assets/css/` обновляем этот файл в том же таске.
+
+**Не делаем:**
+- Никаких CSS-фреймворков, SCSS, CDN, inline-стилей и inline-JS.
+- Никаких эмодзи/юникод-иконок, градиентного текста, ALL-CAPS рубрик над заголовками и полос `border-left > 1px`.
+- Никаких горизонтальных меню на страницах `prototypes/ui/` — только вертикальный сайдбар слева.

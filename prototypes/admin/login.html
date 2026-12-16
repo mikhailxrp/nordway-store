@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Вход в панель управления интернет-магазином туристического снаряжения NORDWAY.">
+	<title>Вход в панель управления — NORDWAY</title>
+	<link rel="icon" type="image/svg+xml" href="../../assets/favicon/favicon.svg">
+	<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon/favicon-32x32.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="../../assets/favicon/apple-touch-icon.png">
+	<meta name="theme-color" content="#202820">
+	<link rel="stylesheet" href="../../assets/css/main.css">
+</head>
+<body>
+	<main class="admin-auth-page">
+		<section class="admin-auth-visual" aria-label="О системе управления NORDWAY">
+			<img class="admin-auth-visual__img" src="../../assets/img/home/hero-camp.webp" alt="Вечерний палаточный лагерь в горах" width="960" height="1080" loading="eager">
+			<div class="admin-auth-visual__content">
+				<a class="brand-logo brand-logo--inverse" href="../home.html">
+					<svg class="icon icon--lg" viewBox="0 0 32 24" fill="none" aria-hidden="true" focusable="false">
+						<path d="M2 21L11 5l6 9 4-6 9 13" stroke="#F5F3EE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+						<path d="M8.5 9.5L11 5l3 4.5" stroke="#D87936" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+					</svg>
+					<span>NORDWAY</span>
+				</a>
+			</div>
+
+			<div class="admin-auth-visual__content">
+				<p class="admin-auth-visual__title">Управление каталогом, заказами и правилами планировщика</p>
+				<p class="admin-auth-visual__desc">Единая рабочая панель для контроля остатков, outdoor-характеристик снаряжения и комплектации маршрутов.</p>
+			</div>
+		</section>
+
+		<section class="admin-auth-main" aria-labelledby="admin-login-heading">
+			<div class="admin-auth-box">
+				<div class="admin-auth-box__top">
+					<a class="brand-logo" href="../home.html">
+						<svg class="icon icon--lg" viewBox="0 0 32 24" fill="none" aria-hidden="true" focusable="false">
+							<path d="M2 21L11 5l6 9 4-6 9 13" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+							<path d="M8.5 9.5L11 5l3 4.5" stroke="#D87936" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+						</svg>
+						<span>NORDWAY</span>
+					</a>
+					<button class="store-header__icon-action" type="button" data-theme-toggle aria-label="Переключить светлую и тёмную тему">
+						<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+					</button>
+				</div>
+
+				<div class="auth-card">
+					<div>
+						<h1 class="auth-card__title" id="admin-login-heading">Вход в админ-панель</h1>
+						<p class="auth-card__subtitle">Используйте учётные данные администратора магазина</p>
+					</div>
+
+					<form class="auth-card__form" action="dashboard.html" method="post" data-admin-login-form novalidate>
+						<div class="alert alert--error" role="alert" data-login-error hidden></div>
+
+						<div class="field">
+							<label class="field__label" for="admin-email">Электронная почта</label>
+							<input class="input" id="admin-email" type="email" name="email" autocomplete="username" value="admin@nordway.local" required>
+						</div>
+
+						<div class="field">
+							<label class="field__label" for="admin-password">Пароль</label>
+							<div class="password-field">
+								<input class="input password-field__input" id="admin-password" type="password" name="password" autocomplete="current-password" value="nordway2026" required>
+								<button class="password-field__toggle" type="button" data-password-toggle="admin-password" aria-pressed="false" aria-label="Показать пароль" hidden>
+									<svg class="password-field__icon password-field__icon--show" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+										<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"></path>
+										<circle cx="12" cy="12" r="3"></circle>
+									</svg>
+									<svg class="password-field__icon password-field__icon--hide" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+										<path d="M17.9 17.9A10.7 10.7 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.1-5.9M9.9 5.2A10.5 10.5 0 0 1 12 5c6.4 0 10 7 10 7a18.6 18.6 0 0 1-2.6 3.7M14.1 14.1a3 3 0 0 1-4.2-4.2M3 3l18 18"></path>
+									</svg>
+								</button>
+							</div>
+						</div>
+
+						<div class="auth-card__row">
+							<label class="control">
+								<input class="control__input" type="checkbox" name="remember" checked>
+								<span>Запомнить на этом устройстве</span>
+							</label>
+							<a class="text-link text-small" href="login.html" data-toast-trigger data-toast-variant="info" data-toast-message="Ссылка для восстановления пароля отправляется на почту администратора.">Забыли пароль?</a>
+						</div>
+
+						<button class="btn btn--primary btn--lg btn--full" type="submit">Войти в панель</button>
+					</form>
+				</div>
+
+				<div class="auth-card__row">
+					<a class="text-muted" href="../home.html">Вернуться на витрину магазина</a>
+					<a class="text-muted" href="../ui/ui.html">Дизайн-система</a>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<script type="module" src="../../assets/js/main.js"></script>
+</body>
+</html>

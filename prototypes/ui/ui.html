@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Визуальные токены дизайн-системы NORDWAY: цвета светлой и тёмной темы, типографика, отступы, радиусы, тени и переходы.">
+	<title>Токены — Дизайн-система NORDWAY</title>
+	<link rel="icon" type="image/svg+xml" href="../../assets/favicon/favicon.svg">
+	<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon/favicon-32x32.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="../../assets/favicon/apple-touch-icon.png">
+	<meta name="theme-color" content="#202820">
+	<link rel="stylesheet" href="../../assets/css/main.css">
+</head>
+<body>
+	<div class="ds-layout">
+		<aside class="ds-layout__sidebar ds-sidebar" id="ds-sidebar">
+			<div class="ds-sidebar__head">
+				<a class="ds-sidebar__title" href="ui.html">NORDWAY — дизайн-система</a>
+				<div class="ds-sidebar__controls">
+					<button class="ds-sidebar__theme-btn" type="button" data-theme-toggle aria-label="Переключить светлую и тёмную тему">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+							<circle cx="12" cy="12" r="4"></circle>
+							<path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+						</svg>
+						<span>Тема</span>
+					</button>
+					<button class="ds-sidebar__toggle" type="button" data-ds-sidebar-toggle aria-expanded="false" aria-controls="ds-sidebar-panel">Разделы</button>
+				</div>
+			</div>
+
+			<div class="ds-sidebar__panel" id="ds-sidebar-panel">
+				<nav class="ds-sidebar__group" aria-label="Страницы дизайн-системы">
+					<span class="ds-sidebar__group-label">Страницы</span>
+					<a class="ds-sidebar__link ds-sidebar__link--active" href="ui.html" aria-current="page">Токены</a>
+					<a class="ds-sidebar__link" href="general.html">Общие элементы</a>
+					<a class="ds-sidebar__link" href="app-components.html">Компоненты приложения</a>
+				</nav>
+
+				<nav class="ds-sidebar__group" aria-label="Разделы страницы">
+					<span class="ds-sidebar__group-label">На этой странице</span>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#colors">Цвета</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#typography">Типографика</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#spacing">Отступы</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#radius">Радиусы</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#shadows">Тени</a>
+					<a class="ds-sidebar__link ds-sidebar__link--sub" href="#transitions">Переходы</a>
+				</nav>
+			</div>
+		</aside>
+
+		<main class="ds-layout__main">
+			<header class="ds-header">
+				<h1 class="ds-header__title">Визуальные токены NORDWAY</h1>
+				<p class="ds-header__lead">Справочник базовых значений из <code>.docs/design/system/variables.json</code> и CSS-переменных <code>assets/css/base/vars.css</code>.</p>
+			</header>
+
+			<!-- 1. Цвета -->
+			<section class="ds-section" id="colors">
+				<h2 class="ds-section__title">Цвета</h2>
+				<p class="ds-section__desc">Тёплая природная палитра светлой темы, отдельная тёмная палитра для <code>.dark-mode</code> и продуктовые статусы каталога.</p>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Светлая тема — background и border</h3>
+					<div class="ds-swatch-grid">
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-bg-page"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.background.page</span>
+								<span class="ds-swatch__meta">#F5F3EE · --color-bg</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-bg-surface"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.background.surface</span>
+								<span class="ds-swatch__meta">#FFFFFF · --color-surface</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-bg-muted"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.background.muted</span>
+								<span class="ds-swatch__meta">#EAE6DD · --color-surface-muted</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-border-base"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.border.base</span>
+								<span class="ds-swatch__meta">#DDD8CE · --color-border</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-border-strong"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.border.strong</span>
+								<span class="ds-swatch__meta">#B8B2A6 · --color-border-strong</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-border-muted"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.border.muted</span>
+								<span class="ds-swatch__meta">#EBE7DF · --color-border-muted</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Светлая тема — text</h3>
+					<div class="ds-swatch-grid">
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-text-primary"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.text.primary</span>
+								<span class="ds-swatch__meta">#202820 · --color-text</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-text-secondary"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.text.secondary</span>
+								<span class="ds-swatch__meta">#4A5449 · --color-text-secondary</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-text-muted"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.text.muted</span>
+								<span class="ds-swatch__meta">#5D665B · --color-text-muted</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-text-inverse"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.text.inverse</span>
+								<span class="ds-swatch__meta">#F5F3EE · --color-text-inverse</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Светлая тема — accent и secondary_accent</h3>
+					<div class="ds-swatch-grid">
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-accent-base"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.accent.base</span>
+								<span class="ds-swatch__meta">#D87936 · --color-accent</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-accent-hover"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.accent.hover</span>
+								<span class="ds-swatch__meta">#C26728 · --color-accent-hover</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-accent-active"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.accent.active</span>
+								<span class="ds-swatch__meta">#AA571F · --color-accent-active</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-accent-soft"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.accent.soft</span>
+								<span class="ds-swatch__meta">#F9EDE3 · --color-accent-soft</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-sec-base"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.secondary_accent.base</span>
+								<span class="ds-swatch__meta">#59674C · --color-secondary</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-sec-hover"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.secondary_accent.hover</span>
+								<span class="ds-swatch__meta">#48543D · --color-secondary-hover</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-sec-soft"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.secondary_accent.soft</span>
+								<span class="ds-swatch__meta">#E7ECE2 · --color-secondary-soft</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Светлая тема — semantic</h3>
+					<div class="ds-swatch-grid">
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-sem-success"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.semantic.success</span>
+								<span class="ds-swatch__meta">#3F6E4A · --color-success</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-sem-warning"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.semantic.warning</span>
+								<span class="ds-swatch__meta">#C98A2B · --color-warning-accent</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-sem-error"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.semantic.error</span>
+								<span class="ds-swatch__meta">#B84238 · --color-danger</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-light-sem-info"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">light.semantic.info</span>
+								<span class="ds-swatch__meta">#4A6B7C · --color-info</span>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Тёмная тема (<code>colors.dark</code> / <code>.dark-mode</code>)</h3>
+					<div class="ds-dark-preview ds-stack">
+						<div class="ds-swatch-grid">
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-bg-page"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.background.page</span>
+									<span class="ds-swatch__meta">#141914</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-bg-surface"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.background.surface</span>
+									<span class="ds-swatch__meta">#1D241D</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-bg-muted"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.background.muted</span>
+									<span class="ds-swatch__meta">#262F26</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-text-primary"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.text.primary</span>
+									<span class="ds-swatch__meta">#F3F1EC</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-text-secondary"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.text.secondary</span>
+									<span class="ds-swatch__meta">#C5CBC2</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-text-muted"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.text.muted</span>
+									<span class="ds-swatch__meta">#8E978B</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-text-inverse"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.text.inverse</span>
+									<span class="ds-swatch__meta">#141914</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-accent-base"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.accent.base</span>
+									<span class="ds-swatch__meta">#E08645</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-accent-hover"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.accent.hover</span>
+									<span class="ds-swatch__meta">#EB9557</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-accent-active"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.accent.active</span>
+									<span class="ds-swatch__meta">#C97335</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-accent-soft"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.accent.soft</span>
+									<span class="ds-swatch__meta">#34261B</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-sec-base"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.secondary_accent.base</span>
+									<span class="ds-swatch__meta">#758765</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-sec-hover"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.secondary_accent.hover</span>
+									<span class="ds-swatch__meta">#879A76</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-sec-soft"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.secondary_accent.soft</span>
+									<span class="ds-swatch__meta">#252E21</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-sem-success"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.semantic.success</span>
+									<span class="ds-swatch__meta">#5B9668</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-sem-warning"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.semantic.warning</span>
+									<span class="ds-swatch__meta">#E0A444</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-sem-error"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.semantic.error</span>
+									<span class="ds-swatch__meta">#D96257</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-sem-info"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.semantic.info</span>
+									<span class="ds-swatch__meta">#6A93A8</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-border-base"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.border.base</span>
+									<span class="ds-swatch__meta">#2E382E</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-border-strong"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.border.strong</span>
+									<span class="ds-swatch__meta">#455245</span>
+								</div>
+							</div>
+							<div class="ds-swatch">
+								<div class="ds-swatch__color sw-dark-border-muted"></div>
+								<div class="ds-swatch__body">
+									<span class="ds-swatch__name">dark.border.muted</span>
+									<span class="ds-swatch__meta">#232B23</span>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Продуктовые статусы (<code>colors.product</code>)</h3>
+					<div class="ds-swatch-grid">
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-prod-sale"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">product.sale</span>
+								<span class="ds-swatch__meta">#D87936 · --color-product-sale</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-prod-new"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">product.new</span>
+								<span class="ds-swatch__meta">#59674C · --color-product-new</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-prod-hit"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">product.hit</span>
+								<span class="ds-swatch__meta">#202820 · --color-product-hit</span>
+							</div>
+						</div>
+						<div class="ds-swatch">
+							<div class="ds-swatch__color sw-prod-out"></div>
+							<div class="ds-swatch__body">
+								<span class="ds-swatch__name">product.outOfStock</span>
+								<span class="ds-swatch__meta">#8C918A · --color-product-out-of-stock</span>
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+
+			<!-- 2. Типографика -->
+			<section class="ds-section" id="typography">
+				<h2 class="ds-section__title">Типографика</h2>
+				<p class="ds-section__desc">Все гарнитуры подключены локально из <code>assets/fonts/</code> с полной поддержкой кириллицы.</p>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Шрифты (<code>typography.fonts</code>)</h3>
+					<div class="ds-surface">
+						<div class="ds-type-row">
+							<span class="ds-type-meta">fonts.primary<br>--font-body</span>
+							<span class="ds-font-primary ds-size-xl">Inter — Основной текст интерфейса, описания товаров и фильтры. 0123456789</span>
+						</div>
+						<div class="ds-type-row">
+							<span class="ds-type-meta">fonts.accent<br>--font-heading</span>
+							<span class="ds-font-accent ds-size-2xl ds-weight-700">Manrope — Туда, где заканчиваются дороги</span>
+						</div>
+						<div class="ds-type-row">
+							<span class="ds-type-meta">fonts.secondary<br>--font-mono</span>
+							<span class="ds-font-secondary ds-size-base">JetBrains Mono — NW-TRV65-GR · 2,3 кг · 24 990 ₽</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="ds-subsection">
+					<h3 class="ds-subsection__title">Шкала размеров (<code>typography.sizes</code>)</h3>
+					<div class="ds-surface">
+						<div class="ds-type-row">
+							<span class="ds-type-meta">sizes.xs · 0.75rem</span>
+							<span class="ds-size-xs">Подпись параметра, артикул NW-TRV65-GR</span>
+						</div>
+						<div class="ds-type-row">
+							<span class="ds-type-meta">sizes.sm · 0.875rem</span>
+							<span class="ds-size-sm">Текст кнопок, фильтры каталога и мета-строки</span>
+						</div>
+						<div class="ds-type-row">
+							<span class="ds-type-meta">sizes.base · 1rem</span>
+							<span class="ds-size-base">Базовый текст описания снаряжения и статей журнала (16px)</span>
+						</div>
+						<div class="ds-type-row">
+							<span class="ds-type-meta">sizes.lg · 1.125rem</span>
+							<span class="ds-size-lg">Вводный абзац секции и стоимость товара в карточке</span>
+						</div>
+						<div class="ds-type-row">
+							<span class="ds-type-meta">sizes.xl · 1.25rem</span>
+							<span class="ds-size-xl ds-font-accent ds-weight-700">Заголовок карточки комплекта или статьи</span>
+						</div>
+						<div class="ds-type-row">
+							<span class="ds-type-meta">sizes.2xl · 1.5rem</span>
+							<span class="ds-size-2xl ds-font-accent ds-weight-700">Подзаголовок раздела и название комплекта</span>
+						</div>
+						<div class="ds-type-row">
+							<span class="ds-type-meta">sizes.3xl · 2rem</span>
+							<span class="ds-size-3xl ds-font-accent ds-weight-700">Всё, что нужно в пути</span>
+						</div>
+						<div class="ds-type-row">
+							<span class="ds-type-meta">sizes.4xl · 3rem</span>
+							<span class="ds-size-4xl ds-font-accent ds-weight-700">Туда, где заканчиваются дороги</span>
+						</div>
+					</div>
+				</div>
+
+				<div class="ds-subsection ds-grid-3">
+					<div class="ds-surface ds-stack">
+						<h3 class="ds-subsection__title">Насыщенность (<code>weights</code>)</h3>
+						<span class="ds-weight-400">regular (400) — Основной текст</span>
+						<span class="ds-weight-500">medium (500) — Подписи и метки</span>
+						<span class="ds-weight-600">semibold (600) — Кнопки и табы</span>
+						<span class="ds-weight-700">bold (700) — Заголовки и цены</span>
+					</div>
+
+					<div class="ds-surface ds-stack">
+						<h3 class="ds-subsection__title">Межстрочный интервал (<code>lineHeights</code>)</h3>
+						<p class="ds-lh-tight text-small"><strong>tight (1.15):</strong> Плотный интервал для крупных заголовков и баннеров на главном экране.</p>
+						<p class="ds-lh-normal text-small"><strong>normal (1.5):</strong> Стандартный ритм для интерфейсных текстов, карточек и описаний.</p>
+						<p class="ds-lh-relaxed text-small"><strong>relaxed (1.65):</strong> Воздушное чтение длинных статей туристического журнала.</p>
+					</div>
+
+					<div class="ds-surface ds-stack">
+						<h3 class="ds-subsection__title">Межбуквенный интервал (<code>letterSpacing</code>)</h3>
+						<span class="ds-font-accent ds-size-lg ds-weight-700 ds-ls-tight">tight (-0.02em) — Заголовки</span>
+						<span class="ds-size-base ds-ls-normal">normal (0) — Основной набор</span>
+						<span class="ds-size-sm ds-weight-600 ds-ls-wide">wide (0.06em) — Логотип NORDWAY</span>
+					</div>
+				</div>
+			</section>
+
+			<!-- 3. Отступы -->
+			<section class="ds-section" id="spacing">
+				<h2 class="ds-section__title">Отступы</h2>
+				<p class="ds-section__desc">Модульная шкала <code>spacing</code> с шагом 4px (<code>0.25rem</code>).</p>
+
+				<div class="ds-surface">
+					<div class="ds-space-row"><span class="ds-type-meta">0 · 0</span><div class="ds-space-bar sp-0"></div></div>
+					<div class="ds-space-row"><span class="ds-type-meta">1 · 0.25rem (4px)</span><div class="ds-space-bar sp-1"></div></div>
+					<div class="ds-space-row"><span class="ds-type-meta">2 · 0.5rem (8px)</span><div class="ds-space-bar sp-2"></div></div>
+					<div class="ds-space-row"><span class="ds-type-meta">3 · 0.75rem (12px)</span><div class="ds-space-bar sp-3"></div></div>
+					<div class="ds-space-row"><span class="ds-type-meta">4 · 1rem (16px)</span><div class="ds-space-bar sp-4"></div></div>
+					<div class="ds-space-row"><span class="ds-type-meta">5 · 1.25rem (20px)</span><div class="ds-space-bar sp-5"></div></div>
+					<div class="ds-space-row"><span class="ds-type-meta">6 · 1.5rem (24px)</span><div class="ds-space-bar sp-6"></div></div>
+					<div class="ds-space-row"><span class="ds-type-meta">8 · 2rem (32px)</span><div class="ds-space-bar sp-8"></div></div>
+					<div class="ds-space-row"><span class="ds-type-meta">10 · 2.5rem (40px)</span><div class="ds-space-bar sp-10"></div></div>
+					<div class="ds-space-row"><span class="ds-type-meta">12 · 3rem (48px)</span><div class="ds-space-bar sp-12"></div></div>
+					<div class="ds-space-row"><span class="ds-type-meta">16 · 4rem (64px)</span><div class="ds-space-bar sp-16"></div></div>
+					<div class="ds-space-row"><span class="ds-type-meta">20 · 5rem (80px)</span><div class="ds-space-bar sp-20"></div></div>
+					<div class="ds-space-row"><span class="ds-type-meta">24 · 6rem (96px)</span><div class="ds-space-bar sp-24"></div></div>
+				</div>
+			</section>
+
+			<!-- 4. Радиусы -->
+			<section class="ds-section" id="radius">
+				<h2 class="ds-section__title">Радиусы</h2>
+				<p class="ds-section__desc">Базовая шкала и семантические радиусы <code>borderRadius</code> из <code>variables.json</code>.</p>
+
+				<div class="ds-grid-4">
+					<div class="ds-radius-card"><div class="ds-radius-box rad-none"></div><span class="ds-swatch__name">none</span><span class="ds-swatch__meta">0</span></div>
+					<div class="ds-radius-card"><div class="ds-radius-box rad-sm"></div><span class="ds-swatch__name">sm</span><span class="ds-swatch__meta">0.375rem</span></div>
+					<div class="ds-radius-card"><div class="ds-radius-box rad-md"></div><span class="ds-swatch__name">md</span><span class="ds-swatch__meta">0.5rem</span></div>
+					<div class="ds-radius-card"><div class="ds-radius-box rad-lg"></div><span class="ds-swatch__name">lg</span><span class="ds-swatch__meta">0.75rem</span></div>
+					<div class="ds-radius-card"><div class="ds-radius-box rad-xl"></div><span class="ds-swatch__name">xl</span><span class="ds-swatch__meta">1rem</span></div>
+					<div class="ds-radius-card"><div class="ds-radius-box rad-2xl"></div><span class="ds-swatch__name">2xl</span><span class="ds-swatch__meta">1.25rem</span></div>
+					<div class="ds-radius-card"><div class="ds-radius-box rad-full"></div><span class="ds-swatch__name">full</span><span class="ds-swatch__meta">9999px</span></div>
+					<div class="ds-radius-card"><div class="ds-radius-box rad-button"></div><span class="ds-swatch__name">button</span><span class="ds-swatch__meta">0.5rem</span></div>
+					<div class="ds-radius-card"><div class="ds-radius-box rad-card"></div><span class="ds-swatch__name">card</span><span class="ds-swatch__meta">0.75rem</span></div>
+					<div class="ds-radius-card"><div class="ds-radius-box rad-badge"></div><span class="ds-swatch__name">badge</span><span class="ds-swatch__meta">0.375rem</span></div>
+					<div class="ds-radius-card"><div class="ds-radius-box rad-input"></div><span class="ds-swatch__name">input</span><span class="ds-swatch__meta">0.5rem</span></div>
+					<div class="ds-radius-card"><div class="ds-radius-box rad-image"></div><span class="ds-swatch__name">image</span><span class="ds-swatch__meta">0.75rem</span></div>
+				</div>
+			</section>
+
+			<!-- 5. Тени -->
+			<section class="ds-section" id="shadows">
+				<h2 class="ds-section__title">Тени</h2>
+				<p class="ds-section__desc">Сдержанная система глубин <code>shadows</code> на основе тёплого хвойного оттенка <code>rgba(32, 40, 32, ...)</code>.</p>
+
+				<div class="ds-grid-3">
+					<div class="ds-shadow-box sh-xs"><strong class="ds-swatch__name">shadows.xs</strong><div class="ds-swatch__meta">--shadow-xs</div></div>
+					<div class="ds-shadow-box sh-sm"><strong class="ds-swatch__name">shadows.sm</strong><div class="ds-swatch__meta">--shadow-sm</div></div>
+					<div class="ds-shadow-box sh-md"><strong class="ds-swatch__name">shadows.md</strong><div class="ds-swatch__meta">--shadow-md</div></div>
+					<div class="ds-shadow-box sh-lg"><strong class="ds-swatch__name">shadows.lg</strong><div class="ds-swatch__meta">--shadow-lg</div></div>
+					<div class="ds-shadow-box sh-xl"><strong class="ds-swatch__name">shadows.xl</strong><div class="ds-swatch__meta">--shadow-xl</div></div>
+					<div class="ds-shadow-box sh-card"><strong class="ds-swatch__name">shadows.card</strong><div class="ds-swatch__meta">--shadow-card</div></div>
+				</div>
+			</section>
+
+			<!-- 6. Переходы -->
+			<section class="ds-section" id="transitions">
+				<h2 class="ds-section__title">Переходы</h2>
+				<p class="ds-section__desc">Наведите курсор или сфокусируйтесь клавишей Tab, чтобы сравнить скорость <code>transitions</code>.</p>
+
+				<div class="ds-grid-3">
+					<div class="ds-transition-demo tr-fast" tabindex="0">
+						<span class="ds-swatch__name">transitions.fast</span>
+						<span class="ds-swatch__meta">150ms ease · --transition-fast</span>
+						<div class="ds-transition-demo__track"><div class="ds-transition-demo__bar"></div></div>
+					</div>
+					<div class="ds-transition-demo tr-normal" tabindex="0">
+						<span class="ds-swatch__name">transitions.normal</span>
+						<span class="ds-swatch__meta">250ms ease · --transition-normal</span>
+						<div class="ds-transition-demo__track"><div class="ds-transition-demo__bar"></div></div>
+					</div>
+					<div class="ds-transition-demo tr-slow" tabindex="0">
+						<span class="ds-swatch__name">transitions.slow</span>
+						<span class="ds-swatch__meta">400ms ease · --transition-slow</span>
+						<div class="ds-transition-demo__track"><div class="ds-transition-demo__bar"></div></div>
+					</div>
+				</div>
+			</section>
+		</main>
+	</div>
+
+	<script type="module" src="../../assets/js/main.js"></script>
+</body>
+</html>

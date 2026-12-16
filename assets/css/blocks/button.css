@@ -1,0 +1,328 @@
+/*
+Кнопки дизайн-системы NORDWAY.
+Все цвета и состояния — переменными в :root с парой в .dark-mode.
+Типы: primary (терракотовый CTA), dark (хвойная кнопка карточек),
+secondary (контурная), ghost (мягкая), danger, link.
+*/
+
+:root {
+	--btn-radius: var(--radius-button);
+	--btn-font-weight: var(--weight-semibold);
+
+	/* Primary — главный терракотовый CTA (#D87936 из palitra.png) */
+	--btn-primary-bg: var(--color-accent);
+	--btn-primary-color: #ffffff;
+	--btn-primary-border: var(--color-accent);
+	--btn-primary-hover-bg: var(--color-accent-hover);
+	--btn-primary-hover-color: #ffffff;
+	--btn-primary-hover-border: var(--color-accent-hover);
+	--btn-primary-active-bg: var(--color-accent-active);
+
+	/* Dark — основная тёмно-хвойная кнопка (#202820, например «В корзину» в карточке) */
+	--btn-dark-bg: var(--color-primary);
+	--btn-dark-color: var(--color-text-inverse);
+	--btn-dark-border: var(--color-primary);
+	--btn-dark-hover-bg: var(--color-primary-hover);
+	--btn-dark-hover-color: var(--color-text-inverse);
+	--btn-dark-active-bg: #151b15;
+
+	/* Secondary — светлая контурная («Купить в 1 клик», вторичные действия) */
+	--btn-secondary-bg: var(--color-surface);
+	--btn-secondary-color: var(--color-text);
+	--btn-secondary-border: var(--color-border-strong);
+	--btn-secondary-hover-bg: var(--color-surface-muted);
+	--btn-secondary-hover-color: var(--color-text);
+	--btn-secondary-hover-border: var(--color-text);
+	--btn-secondary-active-bg: var(--color-border);
+
+	/* Ghost — мягкая кнопка без рамки */
+	--btn-ghost-bg: transparent;
+	--btn-ghost-color: var(--color-text);
+	--btn-ghost-border: transparent;
+	--btn-ghost-hover-bg: var(--color-surface-muted);
+	--btn-ghost-hover-color: var(--color-text);
+	--btn-ghost-active-bg: var(--color-border);
+
+	/* Danger — удаление и необратимые действия */
+	--btn-danger-bg: transparent;
+	--btn-danger-color: var(--color-danger);
+	--btn-danger-border: var(--color-danger);
+	--btn-danger-hover-bg: var(--color-danger);
+	--btn-danger-hover-color: #ffffff;
+	--btn-danger-active-bg: #9a352c;
+
+	/* Link — текстовая кнопка */
+	--btn-link-color: var(--color-accent-text);
+	--btn-link-hover-color: var(--color-accent-active);
+
+	/* Circle arrow — круглая кнопка-переход на карточках маршрутов и комплектов */
+	--btn-circle-bg: var(--color-surface);
+	--btn-circle-color: var(--color-text);
+	--btn-circle-hover-bg: var(--color-accent);
+	--btn-circle-hover-color: #ffffff;
+}
+
+.dark-mode {
+	--btn-primary-color: #141914;
+	--btn-primary-hover-color: #141914;
+
+	--btn-dark-bg: #f3f1ec;
+	--btn-dark-color: #141914;
+	--btn-dark-border: #f3f1ec;
+	--btn-dark-hover-bg: #ffffff;
+	--btn-dark-hover-color: #141914;
+	--btn-dark-active-bg: #dcd8ce;
+
+	--btn-danger-hover-color: #141914;
+	--btn-circle-hover-color: #141914;
+}
+
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	min-height: 44px;
+	padding: 0.6875rem var(--space-5);
+	border: 1px solid transparent;
+	border-radius: var(--btn-radius);
+	font-family: var(--font-body);
+	font-size: var(--text-sm);
+	font-weight: var(--btn-font-weight);
+	line-height: 1.25;
+	white-space: normal;
+	text-align: center;
+	max-width: 100%;
+	text-decoration: none;
+	cursor: pointer;
+	transition: background-color var(--transition-fast),
+		border-color var(--transition-fast),
+		color var(--transition-fast),
+		transform var(--transition-fast);
+}
+
+.btn:hover {
+	text-decoration: none;
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"],
+.btn.is-disabled {
+	opacity: 0.48;
+	cursor: not-allowed;
+	pointer-events: none;
+}
+
+/* ── Типы кнопок ─────────────────────────────────────────── */
+
+.btn--primary {
+	background-color: var(--btn-primary-bg);
+	border-color: var(--btn-primary-border);
+	color: var(--btn-primary-color);
+}
+
+.btn--primary:hover,
+.btn--primary.is-hover {
+	background-color: var(--btn-primary-hover-bg);
+	border-color: var(--btn-primary-hover-border);
+	color: var(--btn-primary-hover-color);
+}
+
+.btn--primary:active,
+.btn--primary.is-active {
+	background-color: var(--btn-primary-active-bg);
+	border-color: var(--btn-primary-active-bg);
+}
+
+.btn--dark {
+	background-color: var(--btn-dark-bg);
+	border-color: var(--btn-dark-border);
+	color: var(--btn-dark-color);
+}
+
+.btn--dark:hover,
+.btn--dark.is-hover {
+	background-color: var(--btn-dark-hover-bg);
+	border-color: var(--btn-dark-hover-bg);
+	color: var(--btn-dark-hover-color);
+}
+
+.btn--dark:active,
+.btn--dark.is-active {
+	background-color: var(--btn-dark-active-bg);
+}
+
+.btn--secondary {
+	background-color: var(--btn-secondary-bg);
+	border-color: var(--btn-secondary-border);
+	color: var(--btn-secondary-color);
+}
+
+.btn--secondary:hover,
+.btn--secondary.is-hover {
+	background-color: var(--btn-secondary-hover-bg);
+	border-color: var(--btn-secondary-hover-border);
+	color: var(--btn-secondary-hover-color);
+}
+
+.btn--secondary:active,
+.btn--secondary.is-active {
+	background-color: var(--btn-secondary-active-bg);
+}
+
+.btn--ghost {
+	background-color: var(--btn-ghost-bg);
+	border-color: var(--btn-ghost-border);
+	color: var(--btn-ghost-color);
+}
+
+.btn--ghost:hover,
+.btn--ghost.is-hover {
+	background-color: var(--btn-ghost-hover-bg);
+	color: var(--btn-ghost-hover-color);
+}
+
+.btn--ghost:active,
+.btn--ghost.is-active {
+	background-color: var(--btn-ghost-active-bg);
+}
+
+.btn--danger {
+	background-color: var(--btn-danger-bg);
+	border-color: var(--btn-danger-border);
+	color: var(--btn-danger-color);
+}
+
+.btn--danger:hover,
+.btn--danger.is-hover {
+	background-color: var(--btn-danger-hover-bg);
+	border-color: var(--btn-danger-hover-bg);
+	color: var(--btn-danger-hover-color);
+}
+
+.btn--danger:active,
+.btn--danger.is-active {
+	background-color: var(--btn-danger-active-bg);
+}
+
+.btn--link {
+	min-height: 36px;
+	padding: var(--space-1) var(--space-2);
+	background-color: transparent;
+	border-color: transparent;
+	color: var(--btn-link-color);
+}
+
+.btn--link:hover,
+.btn--link.is-hover {
+	color: var(--btn-link-hover-color);
+	text-decoration: underline;
+	text-underline-offset: 0.24em;
+}
+
+/* ── Размеры ─────────────────────────────────────────────── */
+
+.btn--small,
+.btn--sm {
+	min-height: 36px;
+	padding: var(--space-2) var(--space-3);
+	font-size: var(--text-xs);
+
+	@media (pointer: coarse) {
+		min-height: 44px;
+		padding: 0.625rem var(--space-4);
+	}
+}
+
+.btn--medium,
+.btn--md {
+	min-height: 44px;
+	padding: 0.6875rem var(--space-5);
+	font-size: var(--text-sm);
+}
+
+.btn--large,
+.btn--lg {
+	min-height: 52px;
+	padding: 0.875rem var(--space-6);
+	font-size: var(--text-base);
+}
+
+/* ── Модификаторы ────────────────────────────────────────── */
+
+.btn--full {
+	width: 100%;
+}
+
+.btn--icon {
+	width: 44px;
+	height: 44px;
+	min-height: 44px;
+	padding: 0;
+	flex: none;
+}
+
+.btn--icon.btn--small {
+	width: 36px;
+	height: 36px;
+	min-height: 36px;
+
+	@media (pointer: coarse) {
+		width: 44px;
+		height: 44px;
+		min-height: 44px;
+	}
+}
+
+.btn--circle-arrow {
+	width: 44px;
+	height: 44px;
+	min-height: 44px;
+	padding: 0;
+	border-radius: var(--radius-full);
+	background-color: var(--btn-circle-bg);
+	color: var(--btn-circle-color);
+	border-color: transparent;
+	flex: none;
+}
+
+.btn--circle-arrow:hover {
+	background-color: var(--btn-circle-hover-bg);
+	color: var(--btn-circle-hover-color);
+}
+
+.btn__icon {
+	width: 18px;
+	height: 18px;
+	flex: none;
+}
+
+/* ── Состояния фокуса и загрузки ─────────────────────────── */
+
+.btn.is-focus {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+.btn.is-loading,
+.btn[aria-busy="true"] {
+	position: relative;
+	pointer-events: none;
+	opacity: 0.85;
+}
+
+.btn__spinner {
+	width: 16px;
+	height: 16px;
+	border: 2px solid currentColor;
+	border-right-color: transparent;
+	border-radius: var(--radius-full);
+	animation: btn-spin 0.7s linear infinite;
+	flex: none;
+}
+
+@keyframes btn-spin {
+	to {
+		transform: rotate(360deg);
+	}
+}

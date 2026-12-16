@@ -1,0 +1,46 @@
+/*
+Каркас страниц дизайн-системы:
+на широком экране (>=900px) — закреплённый сайдбар слева (264px) и контент справа;
+на узком (<900px) — верхняя строка сайдбара и вертикальный поток контента.
+*/
+
+:root {
+	--ds-sidebar-width: 264px;
+	--ds-main-max-width: 1040px;
+	--ds-section-gap: var(--space-12);
+}
+
+.ds-layout {
+	display: flex;
+	flex-direction: column;
+	min-height: 100vh;
+	background-color: var(--color-bg);
+
+	@media (min-width: 900px) {
+		display: grid;
+		grid-template-columns: var(--ds-sidebar-width) minmax(0, 1fr);
+		align-items: start;
+	}
+}
+
+.ds-layout__sidebar {
+	width: 100%;
+
+	@media (min-width: 900px) {
+		position: sticky;
+		top: 0;
+		height: 100vh;
+		overflow-y: auto;
+	}
+}
+
+.ds-layout__main {
+	min-width: 0;
+	width: 100%;
+	max-width: var(--ds-main-max-width);
+	padding: var(--space-6) var(--space-4) var(--space-16);
+
+	@media (min-width: 900px) {
+		padding: var(--space-10) var(--space-8) var(--space-20);
+	}
+}

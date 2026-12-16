@@ -1,0 +1,190 @@
+/*
+Уведомления (alerts) и всплывающие тосты (toast / notify) NORDWAY.
+Цвет никогда не является единственным носителем смысла — всегда есть иконка и текст.
+*/
+
+:root {
+	--alert-bg: var(--color-surface);
+	--alert-color: var(--color-text);
+	--alert-border: var(--color-border);
+
+	--toast-bg: var(--color-primary);
+	--toast-color: #ffffff;
+	--toast-shadow: var(--shadow-lg);
+
+	--toast-success-bg: #355e3f;
+	--toast-success-color: #ffffff;
+	--toast-warning-bg: #94600a;
+	--toast-warning-color: #ffffff;
+	--toast-error-bg: #a83a31;
+	--toast-error-color: #ffffff;
+	--toast-info-bg: #355465;
+	--toast-info-color: #ffffff;
+}
+
+.dark-mode {
+	--toast-success-bg: #294c32;
+	--toast-success-color: #f3f1ec;
+	--toast-warning-bg: #6e480a;
+	--toast-warning-color: #f3f1ec;
+	--toast-error-bg: #7f2b24;
+	--toast-error-color: #f3f1ec;
+	--toast-info-bg: #274352;
+	--toast-info-color: #f3f1ec;
+}
+
+.alert {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-3);
+	padding: var(--space-4) var(--space-5);
+	margin-bottom: var(--space-4);
+	background-color: var(--alert-bg);
+	color: var(--alert-color);
+	border: 1px solid var(--alert-border);
+	border-radius: var(--radius-lg);
+	font-size: var(--text-sm);
+	line-height: 1.5;
+}
+
+.alert[hidden] {
+	display: none;
+}
+
+.alert__icon {
+	width: 20px;
+	height: 20px;
+	flex: none;
+	margin-top: 1px;
+}
+
+.alert__content {
+	flex: 1;
+	min-width: 0;
+}
+
+.alert__title {
+	display: block;
+	font-weight: var(--weight-semibold);
+	margin-bottom: 2px;
+}
+
+.alert__close {
+	width: 32px;
+	height: 32px;
+	margin: -4px -6px -4px 0;
+	display: grid;
+	place-content: center;
+	border: 0;
+	border-radius: var(--radius-sm);
+	background: transparent;
+	color: currentColor;
+	opacity: 0.75;
+	cursor: pointer;
+	flex: none;
+}
+
+.alert__close:hover {
+	opacity: 1;
+	background-color: rgba(32, 40, 32, 0.08);
+}
+
+.alert--success {
+	--alert-bg: var(--color-success-soft);
+	--alert-color: var(--color-success);
+	--alert-border: var(--color-success);
+}
+
+.alert--warning {
+	--alert-bg: var(--color-warning-soft);
+	--alert-color: var(--color-warning);
+	--alert-border: var(--color-warning-accent);
+}
+
+.alert--error,
+.alert--danger {
+	--alert-bg: var(--color-danger-soft);
+	--alert-color: var(--color-danger);
+	--alert-border: var(--color-danger);
+}
+
+.alert--info {
+	--alert-bg: var(--color-info-soft);
+	--alert-color: var(--color-info);
+	--alert-border: var(--color-info);
+}
+
+/* ── Toast-уведомления ───────────────────────────────────── */
+
+.toast-stack {
+	position: fixed;
+	right: var(--space-5);
+	bottom: var(--space-5);
+	z-index: 120;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	max-width: 380px;
+	width: calc(100vw - 2rem);
+}
+
+.toast {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-3);
+	padding: var(--space-4) var(--space-5);
+	background-color: var(--toast-bg);
+	color: var(--toast-color);
+	border: 0;
+	border-radius: var(--radius-lg);
+	box-shadow: var(--toast-shadow);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-medium);
+	line-height: 1.45;
+	opacity: 0;
+	transform: translateY(10px);
+	transition: opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+		transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toast.is-visible {
+	opacity: 1;
+	transform: translateY(0);
+}
+
+.toast__icon {
+	width: 20px;
+	height: 20px;
+	flex: none;
+	margin-top: 1px;
+	color: currentColor;
+}
+
+.toast__body {
+	flex: 1;
+}
+
+.toast__title {
+	display: block;
+	font-weight: var(--weight-semibold);
+}
+
+.toast--success {
+	--toast-bg: var(--toast-success-bg);
+	--toast-color: var(--toast-success-color);
+}
+
+.toast--warning {
+	--toast-bg: var(--toast-warning-bg);
+	--toast-color: var(--toast-warning-color);
+}
+
+.toast--error {
+	--toast-bg: var(--toast-error-bg);
+	--toast-color: var(--toast-error-color);
+}
+
+.toast--info {
+	--toast-bg: var(--toast-info-bg);
+	--toast-color: var(--toast-info-color);
+}

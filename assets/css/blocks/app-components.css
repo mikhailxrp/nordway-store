@@ -1,0 +1,851 @@
+/*
+Компоненты приложения NORDWAY (по .docs/design/system/app-components.json):
+галерея товара, блок покупки, плитки характеристик, виджет и полная форма
+планировщика экипировки, конфигуратор комплекта, чек-лист готовности,
+фильтры каталога, сравнение товаров, отзывы, корзина, итог заказа, рассылка.
+*/
+
+:root {
+	--planner-panel-bg: rgba(245, 243, 238, 0.9);
+	--planner-panel-border: rgba(255, 255, 255, 0.45);
+	--spec-tile-bg: var(--color-surface-muted);
+	--newsletter-bg: #202820;
+	--newsletter-color: #f5f3ee;
+	--newsletter-muted: #c2cbc0;
+}
+
+.dark-mode {
+	--planner-panel-bg: rgba(29, 36, 29, 0.92);
+	--planner-panel-border: rgba(243, 241, 236, 0.16);
+	--newsletter-bg: #0f130f;
+}
+
+/* ── Галерея товара (.product-gallery) ───────────────────── */
+
+.product-gallery {
+	display: grid;
+	grid-template-columns: 76px minmax(0, 1fr);
+	gap: var(--space-3);
+
+	@media (max-width: 599px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.product-gallery > * {
+	min-width: 0;
+}
+
+.product-gallery__thumbs {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	max-width: 100%;
+
+	@media (max-width: 599px) {
+		flex-direction: row;
+		flex-wrap: wrap;
+		order: 2;
+	}
+}
+
+.product-gallery__thumb {
+	position: relative;
+	width: 64px;
+	height: 64px;
+	flex: none;
+	padding: 4px;
+	border: 2px solid var(--color-border);
+	border-radius: var(--radius-md);
+	background-color: var(--color-surface-muted);
+	color: var(--color-text-secondary);
+	display: grid;
+	place-content: center;
+	font-size: var(--text-xs);
+	font-weight: var(--weight-semibold);
+	overflow: hidden;
+	cursor: pointer;
+}
+
+.product-gallery__thumb img {
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+	border-radius: 4px;
+}
+
+.product-gallery__thumb.is-active,
+.product-gallery__thumb[aria-pressed="true"] {
+	border-color: var(--color-accent);
+}
+
+.product-gallery__video-mark {
+	position: absolute;
+	right: 4px;
+	bottom: 4px;
+	width: 22px;
+	height: 22px;
+	border-radius: var(--radius-full);
+	background-color: var(--color-primary);
+	color: var(--color-text-inverse);
+	display: grid;
+	place-content: center;
+}
+
+.product-gallery__stage {
+	position: relative;
+	min-height: 360px;
+	border-radius: var(--radius-xl);
+	background: linear-gradient(150deg, #3b4938 0%, #202820 100%);
+	color: #f5f3ee;
+	display: grid;
+	place-items: center;
+	padding: var(--space-6);
+	text-align: center;
+	overflow: hidden;
+}
+
+.product-gallery__stage-caption {
+	font-size: var(--text-sm);
+	color: rgba(245, 243, 238, 0.84);
+	margin: var(--space-2) 0 0;
+}
+
+.product-gallery__stage-action {
+	position: absolute;
+	width: 44px;
+	height: 44px;
+	border-radius: var(--radius-full);
+	border: 0;
+	background-color: var(--color-surface);
+	color: var(--color-text);
+	display: grid;
+	place-content: center;
+	cursor: pointer;
+	box-shadow: var(--shadow-sm);
+}
+
+.product-gallery__stage-action--wish {
+	top: var(--space-4);
+	right: var(--space-4);
+}
+
+.product-gallery__stage-action--zoom {
+	right: var(--space-4);
+	bottom: var(--space-4);
+}
+
+/* ── Блок покупки товара (.product-buy-box) ──────────────── */
+
+.product-buy-box {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	padding: var(--space-6);
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-xl);
+}
+
+.product-buy-box__meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	font-size: var(--text-sm);
+	color: var(--color-text-muted);
+}
+
+.product-buy-box__price-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-3);
+	font-variant-numeric: tabular-nums;
+}
+
+.product-buy-box__price {
+	font-family: var(--font-heading);
+	font-size: var(--text-3xl);
+	font-weight: var(--weight-extrabold);
+	color: var(--color-text);
+}
+
+.product-buy-box__old-price {
+	font-size: var(--text-lg);
+	color: var(--color-text-muted);
+	text-decoration: line-through;
+}
+
+.product-buy-box__highlights {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	padding: var(--space-4) 0;
+	border-top: 1px solid var(--color-border-muted);
+	border-bottom: 1px solid var(--color-border-muted);
+}
+
+.product-buy-box__highlight {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-3);
+	font-size: var(--text-sm);
+}
+
+.product-buy-box__highlight-title {
+	display: block;
+	font-weight: var(--weight-semibold);
+	color: var(--color-text);
+}
+
+.product-buy-box__highlight-desc {
+	color: var(--color-text-secondary);
+	font-size: var(--text-xs);
+}
+
+.product-buy-box__actions {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--space-3);
+	align-items: center;
+
+	@media (max-width: 479px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.product-buy-box__delivery {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	font-size: var(--text-xs);
+	color: var(--color-text-secondary);
+}
+
+.product-buy-box__delivery-row {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+/* ── Плитки ключевых характеристик (.spec-tiles) ─────────── */
+
+.spec-tiles {
+	display: grid;
+	grid-template-columns: repeat(6, minmax(0, 1fr));
+	gap: var(--space-3);
+
+	@media (max-width: 1023px) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	@media (max-width: 539px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.spec-tiles--compact {
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+
+	@media (max-width: 539px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.spec-tiles__item {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	padding: var(--space-4);
+	border-radius: var(--radius-lg);
+	background-color: var(--spec-tile-bg);
+}
+
+.spec-tiles__icon {
+	width: 22px;
+	height: 22px;
+	color: var(--color-text);
+}
+
+.spec-tiles__label {
+	font-size: var(--text-xs);
+	color: var(--color-text-muted);
+}
+
+.spec-tiles__value {
+	font-family: var(--font-heading);
+	font-size: var(--text-base);
+	font-weight: var(--weight-bold);
+	color: var(--color-text);
+	font-variant-numeric: tabular-nums;
+}
+
+/* ── Компактный виджет планировщика на главной (.planner-widget) ── */
+
+.planner-widget {
+	position: relative;
+	display: grid;
+	grid-template-columns: 1fr 1.2fr;
+	align-items: center;
+	gap: var(--space-6);
+	padding: var(--space-8);
+	border-radius: var(--radius-2xl);
+	background: linear-gradient(125deg, #1b271c 0%, #314331 55%, #4b5d47 100%);
+	color: #f5f3ee;
+	overflow: hidden;
+
+	@media (max-width: 899px) {
+		grid-template-columns: 1fr;
+		padding: var(--space-6);
+	}
+}
+
+.planner-widget__title {
+	color: #ffffff;
+	margin: 0 0 var(--space-3);
+}
+
+.planner-widget__subtitle {
+	color: rgba(245, 243, 238, 0.86);
+	margin: 0;
+	font-size: var(--text-base);
+}
+
+.planner-widget__form {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--space-4);
+	padding: var(--space-5);
+	border-radius: var(--radius-xl);
+	background-color: var(--planner-panel-bg);
+	border: 1px solid var(--planner-panel-border);
+	color: var(--color-text);
+
+	@media (max-width: 539px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.planner-widget__submit {
+	grid-column: 1 / -1;
+}
+
+/* ── Полная форма планировщика (.planner-form) ───────────── */
+
+.planner-form {
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-xl);
+	overflow: hidden;
+}
+
+.planner-form__cover {
+	min-height: 180px;
+	padding: var(--space-6);
+	display: flex;
+	flex-direction: column;
+	justify-content: flex-end;
+	background: linear-gradient(135deg, #273828 0%, #59442b 65%, #1d241d 100%);
+	color: #ffffff;
+}
+
+.planner-form__cover-title {
+	color: #ffffff;
+	margin: 0 0 var(--space-1);
+}
+
+.planner-form__cover-subtitle {
+	margin: 0;
+	color: rgba(255, 255, 255, 0.86);
+	font-size: var(--text-sm);
+}
+
+.planner-form__body {
+	padding: var(--space-6);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+}
+
+.planner-form__fieldset {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.planner-form__legend {
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold);
+	color: var(--color-text);
+	margin-bottom: var(--space-2);
+}
+
+.planner-form__options {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-3);
+}
+
+/* ── Персональная комплектация (.kit-config) ─────────────── */
+
+.kit-config {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+	padding: var(--space-6);
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-xl);
+}
+
+.kit-config__summary {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--space-4);
+	padding: var(--space-4);
+	border-radius: var(--radius-lg);
+	background-color: var(--color-bg);
+	font-variant-numeric: tabular-nums;
+
+	@media (max-width: 639px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.kit-config__metric-label {
+	display: block;
+	font-size: var(--text-xs);
+	color: var(--color-text-muted);
+}
+
+.kit-config__metric-value {
+	font-family: var(--font-heading);
+	font-size: var(--text-xl);
+	font-weight: var(--weight-extrabold);
+}
+
+.kit-config__breakdown {
+	display: flex;
+	height: 10px;
+	border-radius: var(--radius-full);
+	overflow: hidden;
+	background-color: var(--color-surface-muted);
+}
+
+.kit-config__seg--shelter { width: 34%; background-color: var(--color-primary); }
+.kit-config__seg--sleep { width: 26%; background-color: var(--color-secondary); }
+.kit-config__seg--pack { width: 22%; background-color: var(--color-accent); }
+.kit-config__seg--cook { width: 18%; background-color: var(--color-border-strong); }
+
+.kit-config__item {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto auto;
+	align-items: center;
+	gap: var(--space-4);
+	padding: var(--space-4);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+
+	@media (max-width: 719px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.kit-config__item--owned {
+	background-color: var(--color-bg);
+	opacity: 0.78;
+}
+
+.kit-config__item--missing {
+	border-style: dashed;
+	border-color: var(--color-warning-accent);
+	background-color: var(--color-warning-soft);
+}
+
+.kit-config__item-cat {
+	font-size: var(--text-xs);
+	font-weight: var(--weight-semibold);
+	color: var(--color-text-muted);
+}
+
+.kit-config__item-title {
+	font-family: var(--font-heading);
+	font-size: var(--text-base);
+	font-weight: var(--weight-bold);
+	margin: 2px 0;
+}
+
+.kit-config__item-meta {
+	font-size: var(--text-xs);
+	color: var(--color-text-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+.kit-config__footer {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	padding-top: var(--space-4);
+	border-top: 1px solid var(--color-border);
+}
+
+/* ── Чек-лист готовности (.kit-checklist) ────────────────── */
+
+.kit-checklist {
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-xl);
+	padding: var(--space-5);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.kit-checklist__progress-track {
+	height: 8px;
+	border-radius: var(--radius-full);
+	background-color: var(--color-surface-muted);
+	overflow: hidden;
+}
+
+.kit-checklist__progress-fill {
+	width: 67%;
+	height: 100%;
+	background-color: var(--color-success);
+}
+
+.kit-checklist__list {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.kit-checklist__row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	padding: var(--space-2) var(--space-3);
+	border-radius: var(--radius-md);
+	background-color: var(--color-bg);
+}
+
+/* ── Панель фильтров каталога (.catalog-filters) ─────────── */
+
+.catalog-filters {
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-xl);
+	padding: var(--space-5);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+}
+
+.catalog-filters__group {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.catalog-filters__heading {
+	font-family: var(--font-heading);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-bold);
+	margin: 0;
+}
+
+/* ── Сводка отзывов (.reviews-summary) ───────────────────── */
+
+.reviews-summary {
+	background-color: var(--color-surface-muted);
+	border-radius: var(--radius-xl);
+	padding: var(--space-6);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+}
+
+.reviews-summary__top {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--space-6);
+	align-items: center;
+
+	@media (max-width: 599px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.reviews-summary__score {
+	font-family: var(--font-heading);
+	font-size: var(--text-3xl);
+	font-weight: var(--weight-extrabold);
+	line-height: 1.1;
+	font-variant-numeric: tabular-nums;
+}
+
+.reviews-summary__bars {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.reviews-summary__bar-row {
+	display: grid;
+	grid-template-columns: 36px minmax(0, 1fr) 40px;
+	align-items: center;
+	gap: var(--space-2);
+	font-size: var(--text-xs);
+	font-variant-numeric: tabular-nums;
+}
+
+.reviews-summary__bar-track {
+	height: 6px;
+	border-radius: var(--radius-full);
+	background-color: var(--color-border);
+	overflow: hidden;
+}
+
+.reviews-summary__bar-fill {
+	height: 100%;
+	background-color: var(--color-accent);
+	border-radius: var(--radius-full);
+}
+
+.reviews-summary__bar-fill--89 { width: 89%; }
+.reviews-summary__bar-fill--8 { width: 8%; }
+.reviews-summary__bar-fill--2 { width: 2%; }
+.reviews-summary__bar-fill--1 { width: 1%; }
+
+.review-card {
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border-muted);
+	border-radius: var(--radius-lg);
+	padding: var(--space-4);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.review-card__head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2);
+}
+
+.review-card__author {
+	display: flex;
+	align-items: center;
+	gap: var(--space-2);
+	font-weight: var(--weight-semibold);
+	font-size: var(--text-sm);
+}
+
+/* ── Строка корзины (.cart-item) и итог (.order-summary) ─── */
+
+.cart-item {
+	display: grid;
+	grid-template-columns: 76px minmax(0, 1fr) auto auto auto;
+	align-items: center;
+	gap: var(--space-4);
+	padding: var(--space-4);
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+
+	@media (max-width: 719px) {
+		grid-template-columns: 64px minmax(0, 1fr);
+	}
+}
+
+.cart-item__thumb {
+	width: 76px;
+	height: 76px;
+	border-radius: var(--radius-md);
+	background-color: var(--color-surface-muted);
+	display: grid;
+	place-content: center;
+	color: var(--color-text-secondary);
+}
+
+.cart-item__info {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+	min-width: 0;
+}
+
+.cart-item__badges {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+.cart-item__title {
+	font-family: var(--font-heading);
+	font-weight: var(--weight-bold);
+	font-size: var(--text-base);
+	line-height: 1.3;
+	margin: 0;
+}
+
+.cart-item__meta {
+	font-size: var(--text-xs);
+	color: var(--color-text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.cart-item__total {
+	font-family: var(--font-heading);
+	font-size: var(--text-lg);
+	font-weight: var(--weight-extrabold);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+}
+
+.order-summary {
+	background-color: var(--color-surface);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-xl);
+	padding: var(--space-6);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.order-summary__row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-3);
+	font-size: var(--text-sm);
+	font-variant-numeric: tabular-nums;
+}
+
+.order-summary__total {
+	padding-top: var(--space-3);
+	border-top: 1px solid var(--color-border);
+	font-family: var(--font-heading);
+	font-size: var(--text-xl);
+	font-weight: var(--weight-extrabold);
+}
+
+.order-summary__promo {
+	display: flex;
+	gap: var(--space-2);
+}
+
+/* ── Баннер подписки (.newsletter-banner) ────────────────── */
+
+.newsletter-banner {
+	display: grid;
+	grid-template-columns: 1.2fr 1fr;
+	align-items: center;
+	gap: var(--space-6);
+	padding: var(--space-6) var(--space-8);
+	border-radius: var(--radius-xl);
+	background-color: var(--newsletter-bg);
+	color: var(--newsletter-color);
+
+	@media (max-width: 799px) {
+		grid-template-columns: 1fr;
+		padding: var(--space-6);
+	}
+}
+
+.newsletter-banner__info {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--space-4);
+}
+
+.newsletter-banner__icon {
+	width: 36px;
+	height: 36px;
+	color: var(--color-accent);
+	flex: none;
+}
+
+.newsletter-banner__title {
+	font-family: var(--font-heading);
+	font-size: var(--text-xl);
+	font-weight: var(--weight-bold);
+	color: var(--newsletter-color);
+	margin: 0 0 var(--space-1);
+}
+
+.newsletter-banner__desc {
+	font-size: var(--text-sm);
+	color: var(--newsletter-muted);
+	margin: 0;
+}
+
+.newsletter-banner__form {
+	display: flex;
+	gap: 0;
+}
+
+.newsletter-banner__input {
+	flex: 1;
+	min-width: 0;
+	border-top-right-radius: 0;
+	border-bottom-right-radius: 0;
+	border-color: transparent;
+}
+
+.newsletter-banner__submit {
+	border-top-left-radius: 0;
+	border-bottom-left-radius: 0;
+	padding-inline: var(--space-5);
+}
+
+/* ── Таблица сравнения (.comparison-table) ───────────────── */
+
+.comparison-table {
+	width: 100%;
+	border-collapse: collapse;
+}
+
+.comparison-table caption {
+	text-align: left;
+	font-family: var(--font-heading);
+	font-size: var(--text-base);
+	font-weight: var(--weight-bold);
+	color: var(--color-text);
+	padding-bottom: var(--space-3);
+}
+
+.comparison-table th,
+.comparison-table td {
+	padding: var(--space-4);
+}
+
+.comparison-table th:last-child,
+.comparison-table td:last-child {
+	padding-right: var(--space-4);
+}
+
+.comparison-table tbody th {
+	color: var(--color-text-secondary);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-medium);
+}
+
+.comparison-table__diff {
+	background-color: var(--color-accent-soft);
+	font-weight: var(--weight-semibold);
+}

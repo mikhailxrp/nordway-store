@@ -1,0 +1,123 @@
+/*
+Секция Hero-баннера и брендовый промо-баннер серии NORDWAY.
+*/
+
+:root {
+	--hero-bg: #1e281f;
+	--hero-text: #ffffff;
+	--hero-subtitle: rgba(245, 243, 238, 0.88);
+	--hero-ghost-border: rgba(255, 255, 255, 0.55);
+	--hero-ghost-hover-bg: rgba(255, 255, 255, 0.14);
+}
+
+.hero-banner {
+	position: relative;
+	min-height: 440px;
+	padding: var(--space-12) var(--space-8);
+	border-radius: var(--radius-2xl);
+	background: linear-gradient(
+		110deg,
+		rgba(22, 30, 22, 0.92) 0%,
+		rgba(36, 49, 36, 0.72) 55%,
+		rgba(72, 92, 74, 0.55) 100%
+	);
+	background-color: var(--hero-bg);
+	color: var(--hero-text);
+	display: flex;
+	flex-direction: column;
+	justify-content: center;
+	gap: var(--space-5);
+	overflow: hidden;
+
+	@media (max-width: 639px) {
+		min-height: 360px;
+		padding: var(--space-8) var(--space-5);
+	}
+}
+
+/* Контекстное переопределение вторичной кнопки внутри тёмного баннера */
+.hero-banner {
+	--btn-secondary-bg: transparent;
+	--btn-secondary-color: #ffffff;
+	--btn-secondary-border: var(--hero-ghost-border);
+	--btn-secondary-hover-bg: var(--hero-ghost-hover-bg);
+	--btn-secondary-hover-color: #ffffff;
+	--btn-secondary-hover-border: #ffffff;
+}
+
+.hero-banner__content {
+	max-width: 560px;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.hero-banner__title {
+	color: var(--hero-text);
+	margin: 0;
+}
+
+.hero-banner__subtitle {
+	color: var(--hero-subtitle);
+	font-size: var(--text-lg);
+	line-height: var(--leading-normal);
+	margin: 0;
+}
+
+.hero-banner__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-3);
+	margin-top: var(--space-2);
+}
+
+.hero-banner__dots {
+	position: absolute;
+	left: 50%;
+	bottom: var(--space-5);
+	transform: translateX(-50%);
+	display: flex;
+	gap: var(--space-2);
+}
+
+.hero-banner__dot {
+	width: 10px;
+	height: 10px;
+	padding: 0;
+	border: 0;
+	border-radius: var(--radius-full);
+	background-color: rgba(255, 255, 255, 0.45);
+	cursor: pointer;
+}
+
+.hero-banner__dot.is-active {
+	width: 24px;
+	background-color: var(--color-accent);
+}
+
+/* Промо-баннер серии на странице товара */
+.series-banner {
+	padding: var(--space-10) var(--space-8);
+	border-radius: var(--radius-2xl);
+	background: linear-gradient(115deg, #1b241c 0%, #314234 55%, #516655 100%);
+	color: #ffffff;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	align-items: flex-start;
+
+	@media (max-width: 639px) {
+		padding: var(--space-6) var(--space-5);
+	}
+}
+
+.series-banner__title {
+	color: #ffffff;
+	margin: 0;
+}
+
+.series-banner__desc {
+	color: rgba(245, 243, 238, 0.86);
+	max-width: 52ch;
+	margin: 0 0 var(--space-2);
+}

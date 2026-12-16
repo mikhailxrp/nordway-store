@@ -1,0 +1,374 @@
+/*
+Страница умного планировщика экипировки NORDWAY (prototypes/planner.html):
+шапка маршрута, двухколоночная рабочая область (форма параметров + живой
+конфигуратор комплекта с разбивкой веса и бюджета), чек-лист готовности
+и модальное окно выбора альтернативного товара.
+*/
+
+:root {
+	--planner-cover-overlay: linear-gradient(
+		180deg,
+		rgba(20, 28, 20, 0.22) 0%,
+		rgba(20, 28, 20, 0.86) 100%
+	);
+}
+
+.planner-header {
+	padding-bottom: var(--space-6);
+}
+
+.planner-header__title {
+	margin: 0 0 var(--space-2);
+}
+
+.planner-header__lead {
+	margin: 0;
+	color: var(--color-text-secondary);
+	max-width: 62ch;
+}
+
+/* ── Двухколоночная рабочая область планировщика ─────────── */
+
+.planner-workspace {
+	display: grid;
+	grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.32fr);
+	gap: var(--space-6);
+	align-items: start;
+	padding-bottom: var(--space-12);
+
+	@media (max-width: 1080px) {
+		grid-template-columns: 1fr;
+	}
+}
+
+.planner-sidebar-col {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+	min-width: 0;
+}
+
+.planner-main-col {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+	min-width: 0;
+}
+
+.planner-form__cover--photo {
+	position: relative;
+	overflow: hidden;
+	min-height: 196px;
+}
+
+.planner-form__cover-img {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+
+.planner-form__cover-overlay {
+	position: absolute;
+	inset: 0;
+	background: var(--planner-cover-overlay);
+}
+
+.planner-form__cover-copy {
+	position: relative;
+	z-index: 1;
+}
+
+.planner-pill-group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+.planner-pill {
+	position: relative;
+	display: inline-flex;
+	align-items: center;
+}
+
+.planner-pill__input {
+	position: absolute;
+	opacity: 0;
+	width: 1px;
+	height: 1px;
+}
+
+.planner-pill__label {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 44px;
+	padding: var(--space-2) var(--space-4);
+	border-radius: var(--radius-full);
+	border: 1px solid var(--color-border);
+	background-color: var(--color-surface);
+	color: var(--color-text);
+	font-size: var(--text-sm);
+	font-weight: var(--weight-medium);
+	cursor: pointer;
+	transition: background-color var(--transition-fast),
+		border-color var(--transition-fast),
+		color var(--transition-fast);
+}
+
+.planner-pill__input:checked + .planner-pill__label {
+	background-color: var(--color-primary);
+	border-color: var(--color-primary);
+	color: var(--color-text-inverse);
+	font-weight: var(--weight-semibold);
+}
+
+.planner-pill__input:focus-visible + .planner-pill__label {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+/* ── Конфигуратор комплекта ──────────────────────────────── */
+
+.kit-config__params-bar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-3);
+	padding-bottom: var(--space-4);
+	border-bottom: 1px solid var(--color-border-muted);
+}
+
+.kit-config__params-chips {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+.kit-config__legend {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-3) var(--space-5);
+	font-size: var(--text-xs);
+	color: var(--color-text-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+.kit-config__legend-item {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+}
+
+.kit-config__legend-dot {
+	width: 10px;
+	height: 10px;
+	border-radius: var(--radius-full);
+	flex: none;
+}
+
+.kit-config__legend-dot--shelter {
+	background-color: var(--color-primary);
+}
+
+.kit-config__legend-dot--sleep {
+	background-color: var(--color-secondary);
+}
+
+.kit-config__legend-dot--pack {
+	background-color: var(--color-accent);
+}
+
+.kit-config__legend-dot--cook {
+	background-color: var(--color-border-strong);
+}
+
+.planner-main-col .kit-config {
+	@media (max-width: 539px) {
+		padding: var(--space-4);
+		gap: var(--space-4);
+	}
+}
+
+.kit-config__group {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+.kit-config__group-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--space-2) var(--space-3);
+}
+
+.kit-config__group-title {
+	margin: 0;
+	font-size: var(--text-base);
+}
+
+.kit-config__item[hidden] {
+	display: none;
+}
+
+.kit-config__item--media {
+	grid-template-columns: 64px minmax(0, 1fr) auto auto;
+
+	@media (max-width: 719px) {
+		grid-template-columns: 56px minmax(0, 1fr);
+		align-items: start;
+		gap: var(--space-3);
+		padding: var(--space-3);
+	}
+}
+
+.kit-config__item-thumb {
+	width: 64px;
+	height: 64px;
+	border-radius: var(--radius-md);
+	object-fit: cover;
+	background-color: var(--color-surface-muted);
+	display: block;
+
+	@media (max-width: 719px) {
+		width: 56px;
+		height: 56px;
+	}
+}
+
+.kit-config__item-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2);
+
+	@media (max-width: 719px) {
+		grid-column: 1 / -1;
+		justify-content: space-between;
+		width: 100%;
+		padding-top: var(--space-2);
+		border-top: 1px solid var(--color-border-muted);
+	}
+}
+
+.kit-config__item-price {
+	font-family: var(--font-heading);
+	font-weight: var(--weight-extrabold);
+	font-size: var(--text-base);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+
+	@media (max-width: 719px) {
+		grid-column: 2;
+		font-size: var(--text-lg);
+		margin-top: calc(var(--space-1) * -1);
+	}
+}
+
+.kit-config__footer {
+	@media (max-width: 539px) {
+		flex-direction: column;
+		align-items: stretch;
+	}
+}
+
+.kit-config__footer-actions .btn,
+.kit-config__footer > .btn {
+	@media (max-width: 539px) {
+		width: 100%;
+	}
+}
+
+.kit-config__item--owned .kit-config__item-price {
+	text-decoration: line-through;
+	color: var(--color-text-muted);
+}
+
+.kit-config__footer-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-3);
+}
+
+/* ── Чек-лист готовности к походу ────────────────────────── */
+
+.kit-checklist__head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-3);
+}
+
+.kit-checklist__title {
+	margin: 0;
+	font-size: var(--text-lg);
+}
+
+.kit-checklist__count {
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold);
+	color: var(--color-text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.kit-checklist__progress-fill {
+	transition: width var(--transition-base);
+}
+
+.kit-checklist__progress-fill--50 { width: 50%; }
+.kit-checklist__progress-fill--60 { width: 60%; }
+.kit-checklist__progress-fill--80 { width: 80%; }
+.kit-checklist__progress-fill--100 { width: 100%; }
+
+.kit-checklist__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+/* ── Модалка замены позиции ──────────────────────────────── */
+
+.alt-picker-list {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+.alt-picker-item {
+	display: grid;
+	grid-template-columns: 64px minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--space-4);
+	padding: var(--space-3);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	background-color: var(--color-bg);
+
+	@media (max-width: 539px) {
+		grid-template-columns: 52px minmax(0, 1fr);
+	}
+}
+
+.alt-picker-item__thumb {
+	width: 64px;
+	height: 64px;
+	border-radius: var(--radius-md);
+	object-fit: cover;
+	background-color: var(--color-surface-muted);
+}
+
+.alt-picker-item__title {
+	margin: 0 0 2px;
+	font-size: var(--text-base);
+}
+
+.alt-picker-item__meta {
+	margin: 0;
+	font-size: var(--text-xs);
+	color: var(--color-text-muted);
+	font-variant-numeric: tabular-nums;
+}

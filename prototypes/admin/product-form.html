@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta name="description" content="Редактирование карточки товара NORDWAY: основные данные, outdoor-характеристики, модификации, галерея и привязка к умному планировщику.">
+	<title>Редактирование товара — Панель управления NORDWAY</title>
+	<link rel="icon" type="image/svg+xml" href="../../assets/favicon/favicon.svg">
+	<link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon/favicon-32x32.png">
+	<link rel="apple-touch-icon" sizes="180x180" href="../../assets/favicon/apple-touch-icon.png">
+	<meta name="theme-color" content="#202820">
+	<link rel="stylesheet" href="../../assets/css/main.css">
+</head>
+<body>
+	<div class="admin-shell">
+		<div class="admin-sidebar__backdrop" data-admin-backdrop hidden></div>
+
+		<aside class="admin-sidebar" id="admin-sidebar" data-admin-sidebar aria-label="Навигация админ-панели">
+			<div class="admin-sidebar__head">
+				<a class="brand-logo brand-logo--inverse" href="dashboard.html">
+					<svg class="icon icon--lg" viewBox="0 0 32 24" fill="none" aria-hidden="true" focusable="false">
+						<path d="M2 21L11 5l6 9 4-6 9 13" stroke="#F5F3EE" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+						<path d="M8.5 9.5L11 5l3 4.5" stroke="#D87936" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path>
+					</svg>
+					<span>NORDWAY</span>
+				</a>
+				<button class="admin-sidebar__close" type="button" data-admin-nav-close aria-label="Закрыть меню">
+					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="M18 6L6 18M6 6l12 12"></path></svg>
+				</button>
+			</div>
+
+			<nav class="admin-sidebar__group" aria-label="Основные разделы">
+				<span class="admin-sidebar__group-label">Магазин</span>
+				<a class="admin-sidebar__link" href="dashboard.html">
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><rect x="3" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="3" width="7" height="7" rx="1"></rect><rect x="14" y="14" width="7" height="7" rx="1"></rect><rect x="3" y="14" width="7" height="7" rx="1"></rect></svg>
+						<span>Дашборд</span>
+					</span>
+				</a>
+				<a class="admin-sidebar__link" href="products.html">
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M6 7h12v13H6zM9 7V5a3 3 0 0 1 6 0v2"></path></svg>
+						<span>Товары</span>
+					</span>
+					<span class="admin-sidebar__count">248</span>
+				</a>
+				<a class="admin-sidebar__link" href="product-form.html" aria-current="page">
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg>
+						<span>Форма товара</span>
+					</span>
+				</a>
+			</nav>
+
+			<div class="admin-sidebar__footer">
+				<a class="admin-sidebar__link" href="../product.html">Смотреть карточку на сайте</a>
+				<a class="admin-sidebar__link" href="login.html">Выйти из панели</a>
+			</div>
+		</aside>
+
+		<div class="admin-workspace">
+			<header class="admin-topbar">
+				<div class="admin-topbar__left">
+					<button class="store-header__icon-action admin-topbar__burger" type="button" data-admin-nav-open aria-expanded="false" aria-controls="admin-sidebar" aria-label="Открыть боковое меню">
+						<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"></path></svg>
+					</button>
+					<a class="text-small" href="products.html">Товары / Редактирование</a>
+				</div>
+
+				<div class="admin-topbar__actions">
+					<button class="store-header__icon-action" type="button" data-theme-toggle aria-label="Переключить светлую и тёмную тему">
+						<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path></svg>
+					</button>
+				</div>
+			</header>
+
+			<main class="admin-main">
+				<form class="admin-form" data-admin-product-form novalidate>
+					<header class="admin-page-head">
+						<div>
+							<h1 class="admin-page-head__title">Рюкзак NORDWAY Traverse 65</h1>
+							<p class="admin-page-head__subtitle">Артикул: <span class="data">NW-TRV65-GR</span>, обновлён 14 мая 2026</p>
+						</div>
+						<div class="admin-page-head__actions">
+							<a class="btn btn--secondary" href="products.html">Отмена</a>
+							<a class="btn btn--ghost" href="../product.html">Предпросмотр</a>
+							<button class="btn btn--primary" type="submit">Сохранить изменения</button>
+						</div>
+					</header>
+
+					<div class="admin-form-layout">
+						<!-- Левая колонка: основное, характеристики, модификации, фото -->
+						<div class="admin-form-col">
+							<section class="admin-panel" aria-labelledby="form-general-heading">
+								<h2 class="admin-panel__title" id="form-general-heading">Основная информация</h2>
+
+								<div class="field">
+									<label class="field__label" for="product-title">Название товара</label>
+									<input class="input" id="product-title" type="text" name="title" value="Рюкзак NORDWAY Traverse 65" required>
+								</div>
+
+								<div class="admin-field-grid">
+									<div class="field">
+										<label class="field__label" for="product-slug">URL-адрес (slug)</label>
+										<input class="input input--mono" id="product-slug" type="text" name="slug" value="backpack-nordway-traverse-65" required>
+									</div>
+									<div class="field">
+										<label class="field__label" for="product-category">Категория</label>
+										<span class="select">
+											<select class="input" id="product-category" name="category_id">
+												<option value="backpacks" selected>Рюкзаки</option>
+												<option value="tents">Палатки</option>
+												<option value="footwear">Обувь</option>
+												<option value="clothing">Одежда</option>
+												<option value="sleeping">Спальные системы</option>
+												<option value="accessories">Аксессуары</option>
+											</select>
+										</span>
+									</div>
+								</div>
+
+								<div class="field">
+									<label class="field__label" for="product-short">Краткое описание для карточки</label>
+									<textarea class="input" id="product-short" name="short_description">Надёжный походный рюкзак для длительных маршрутов и автономных путешествий. Объём 65 литров, регулируемая подвесная система и влагозащита DWR 3 000 мм.</textarea>
+								</div>
+							</section>
+
+							<section class="admin-panel" aria-labelledby="form-specs-heading">
+								<h2 class="admin-panel__title" id="form-specs-heading">Outdoor-характеристики</h2>
+
+								<div class="admin-field-grid admin-field-grid--three">
+									<div class="field">
+										<label class="field__label" for="spec-weight">Вес, г</label>
+										<input class="input tabular-nums" id="spec-weight" type="number" name="weight_grams" value="2300" min="10">
+									</div>
+									<div class="field">
+										<label class="field__label" for="spec-volume">Объём, л</label>
+										<input class="input tabular-nums" id="spec-volume" type="number" name="volume_liters" value="65" min="1">
+									</div>
+									<div class="field">
+										<label class="field__label" for="spec-waterproof">Водозащита, мм</label>
+										<input class="input tabular-nums" id="spec-waterproof" type="number" name="waterproof_mm" value="3000" min="0">
+									</div>
+								</div>
+
+								<div class="admin-field-grid">
+									<div class="field">
+										<label class="field__label" for="spec-material">Основной материал</label>
+										<input class="input" id="spec-material" type="text" name="material" value="Nylon Ripstop 420D">
+									</div>
+									<div class="field">
+										<label class="field__label" for="spec-duration">Рекомендуемая длительность</label>
+										<input class="input" id="spec-duration" type="text" name="duration_hint" value="5–14 дней">
+									</div>
+								</div>
+							</section>
+
+							<section class="admin-panel" aria-labelledby="form-variants-heading">
+								<div class="admin-panel__head">
+									<h2 class="admin-panel__title" id="form-variants-heading">Модификации и остатки</h2>
+									<button class="btn btn--secondary btn--sm" type="button" data-variant-add>Добавить вариант</button>
+								</div>
+
+								<div class="admin-variant-list" data-variants-list>
+									<div class="admin-variant-row" data-variant-row>
+										<div class="field">
+											<label class="field__label" for="var-size-1">Объём / Размер</label>
+											<input class="input" id="var-size-1" type="text" name="variant_size[]" value="55 л">
+										</div>
+										<div class="field">
+											<label class="field__label" for="var-color-1">Цвет</label>
+											<input class="input" id="var-color-1" type="text" name="variant_color[]" value="Тёмно-зелёный">
+										</div>
+										<div class="field">
+											<label class="field__label" for="var-price-1">Цена, ₽</label>
+											<input class="input tabular-nums" id="var-price-1" type="number" name="variant_price[]" value="22490">
+										</div>
+										<div class="field">
+											<label class="field__label" for="var-stock-1">Остаток</label>
+											<input class="input tabular-nums" id="var-stock-1" type="number" name="variant_stock[]" value="6">
+										</div>
+										<button class="btn btn--danger btn--sm" type="button" data-variant-remove aria-label="Удалить вариант 55 л">Удалить</button>
+									</div>
+
+									<div class="admin-variant-row" data-variant-row>
+										<div class="field">
+											<label class="field__label" for="var-size-2">Объём / Размер</label>
+											<input class="input" id="var-size-2" type="text" name="variant_size[]" value="65 л">
+										</div>
+										<div class="field">
+											<label class="field__label" for="var-color-2">Цвет</label>
+											<input class="input" id="var-color-2" type="text" name="variant_color[]" value="Тёмно-зелёный">
+										</div>
+										<div class="field">
+											<label class="field__label" for="var-price-2">Цена, ₽</label>
+											<input class="input tabular-nums" id="var-price-2" type="number" name="variant_price[]" value="24990">
+										</div>
+										<div class="field">
+											<label class="field__label" for="var-stock-2">Остаток</label>
+											<input class="input tabular-nums" id="var-stock-2" type="number" name="variant_stock[]" value="5">
+										</div>
+										<button class="btn btn--danger btn--sm" type="button" data-variant-remove aria-label="Удалить вариант 65 л">Удалить</button>
+									</div>
+
+									<div class="admin-variant-row" data-variant-row>
+										<div class="field">
+											<label class="field__label" for="var-size-3">Объём / Размер</label>
+											<input class="input" id="var-size-3" type="text" name="variant_size[]" value="75 л">
+										</div>
+										<div class="field">
+											<label class="field__label" for="var-color-3">Цвет</label>
+											<input class="input" id="var-color-3" type="text" name="variant_color[]" value="Терракота">
+										</div>
+										<div class="field">
+											<label class="field__label" for="var-price-3">Цена, ₽</label>
+											<input class="input tabular-nums" id="var-price-3" type="number" name="variant_price[]" value="27490">
+										</div>
+										<div class="field">
+											<label class="field__label" for="var-stock-3">Остаток</label>
+											<input class="input tabular-nums" id="var-stock-3" type="number" name="variant_stock[]" value="3">
+										</div>
+										<button class="btn btn--danger btn--sm" type="button" data-variant-remove aria-label="Удалить вариант 75 л">Удалить</button>
+									</div>
+								</div>
+
+								<template id="variant-row-template">
+									<div class="admin-variant-row" data-variant-row>
+										<div class="field">
+											<label class="field__label">Объём / Размер</label>
+											<input class="input" type="text" name="variant_size[]" placeholder="Например: 65 л">
+										</div>
+										<div class="field">
+											<label class="field__label">Цвет</label>
+											<input class="input" type="text" name="variant_color[]" placeholder="Например: Сланец">
+										</div>
+										<div class="field">
+											<label class="field__label">Цена, ₽</label>
+											<input class="input tabular-nums" type="number" name="variant_price[]" value="24990">
+										</div>
+										<div class="field">
+											<label class="field__label">Остаток</label>
+											<input class="input tabular-nums" type="number" name="variant_stock[]" value="5">
+										</div>
+										<button class="btn btn--danger btn--sm" type="button" data-variant-remove>Удалить</button>
+									</div>
+								</template>
+							</section>
+
+							<section class="admin-panel" aria-labelledby="form-gallery-heading">
+								<h2 class="admin-panel__title" id="form-gallery-heading">Фотографии товара</h2>
+
+								<div class="admin-gallery-grid">
+									<div class="admin-gallery-thumb">
+										<img class="admin-gallery-thumb__img" src="../../assets/img/products/backpack-traverse-65.webp" alt="Главное фото рюкзака" width="160" height="160" loading="lazy">
+										<span class="badge badge--hit badge--sm admin-gallery-thumb__badge">Обложка</span>
+									</div>
+									<div class="admin-gallery-thumb">
+										<img class="admin-gallery-thumb__img" src="../../assets/img/products/backpack-traverse-65-back.webp" alt="Подвесная система" width="160" height="160" loading="lazy">
+									</div>
+									<div class="admin-gallery-thumb">
+										<img class="admin-gallery-thumb__img" src="../../assets/img/products/backpack-traverse-65-hardware.webp" alt="Фурнитура рюкзака" width="160" height="160" loading="lazy">
+									</div>
+									<div class="admin-gallery-thumb">
+										<img class="admin-gallery-thumb__img" src="../../assets/img/products/backpack-traverse-65-dwr.webp" alt="Ткань Ripstop 420D" width="160" height="160" loading="lazy">
+									</div>
+								</div>
+
+								<label class="file-dropzone" for="product-photos-upload">
+									<input class="sr-only" id="product-photos-upload" type="file" accept="image/jpeg,image/png,image/webp" multiple>
+									<svg class="file-dropzone__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>
+									<span class="file-dropzone__title">Перетащите изображения или выберите файлы</span>
+									<span class="file-dropzone__hint">JPG, PNG, WebP — автоматически сохраняются в WebP (1x и 2x)</span>
+								</label>
+							</section>
+						</div>
+
+						<!-- Правая колонка: публикация, цены, привязка к планировщику -->
+						<div class="admin-form-col">
+							<section class="admin-panel" aria-labelledby="form-publish-heading">
+								<h2 class="admin-panel__title" id="form-publish-heading">Публикация и цена</h2>
+
+								<div class="field">
+									<label class="field__label" for="product-status">Статус в каталоге</label>
+									<span class="select">
+										<select class="input" id="product-status" name="status">
+											<option value="published" selected>Опубликован на витрине</option>
+											<option value="draft">Черновик</option>
+											<option value="archived">Скрыт (архив)</option>
+										</select>
+									</span>
+								</div>
+
+								<div class="admin-field-grid">
+									<div class="field">
+										<label class="field__label" for="product-price">Базовая цена, ₽</label>
+										<input class="input tabular-nums" id="product-price" type="number" name="price" value="24990" required>
+									</div>
+									<div class="field">
+										<label class="field__label" for="product-old-price">Старая цена, ₽</label>
+										<input class="input tabular-nums" id="product-old-price" type="number" name="old_price" value="27990">
+									</div>
+								</div>
+
+								<label class="toggle">
+									<input class="toggle__input" type="checkbox" name="is_bestseller" checked>
+									<span>Показывать в блоке «Готовы к испытаниям»</span>
+								</label>
+							</section>
+
+							<section class="admin-panel" aria-labelledby="form-planner-heading">
+								<h2 class="admin-panel__title" id="form-planner-heading">Правила умного планировщика</h2>
+								<p class="text-small">Определяют, в какие маршруты и сезоны система автоматически включает этот товар.</p>
+
+								<fieldset class="planner-form__fieldset">
+									<legend class="planner-form__legend">Типы путешествий</legend>
+									<div class="admin-check-grid">
+										<label class="control">
+											<input class="control__input" type="checkbox" name="planner_trips[]" value="trekking" checked>
+											<span>Треккинг</span>
+										</label>
+										<label class="control">
+											<input class="control__input" type="checkbox" name="planner_trips[]" value="mountain" checked>
+											<span>Горный поход</span>
+										</label>
+										<label class="control">
+											<input class="control__input" type="checkbox" name="planner_trips[]" value="camping">
+											<span>Кемпинг</span>
+										</label>
+										<label class="control">
+											<input class="control__input" type="checkbox" name="planner_trips[]" value="overland">
+											<span>Авто</span>
+										</label>
+									</div>
+								</fieldset>
+
+								<fieldset class="planner-form__fieldset">
+									<legend class="planner-form__legend">Подходящие сезоны</legend>
+									<div class="admin-check-grid">
+										<label class="control">
+											<input class="control__input" type="checkbox" name="planner_seasons[]" value="spring" checked>
+											<span>Весна</span>
+										</label>
+										<label class="control">
+											<input class="control__input" type="checkbox" name="planner_seasons[]" value="summer" checked>
+											<span>Лето</span>
+										</label>
+										<label class="control">
+											<input class="control__input" type="checkbox" name="planner_seasons[]" value="autumn" checked>
+											<span>Осень</span>
+										</label>
+										<label class="control">
+											<input class="control__input" type="checkbox" name="planner_seasons[]" value="winter">
+											<span>Зима</span>
+										</label>
+									</div>
+								</fieldset>
+
+								<div class="field">
+									<label class="field__label" for="planner-role">Роль в комплекте</label>
+									<span class="select">
+										<select class="input" id="planner-role" name="planner_role">
+											<option value="required" selected>Обязательная позиция (переноска)</option>
+											<option value="recommended">Рекомендованная позиция</option>
+											<option value="optional">Опциональное дополнение</option>
+										</select>
+									</span>
+								</div>
+							</section>
+						</div>
+					</div>
+				</form>
+			</main>
+		</div>
+	</div>
+
+	<script type="module" src="../../assets/js/main.js"></script>
+</body>
+</html>
