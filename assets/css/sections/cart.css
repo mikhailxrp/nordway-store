@@ -10,6 +10,10 @@
 	padding-top: var(--space-4);
 }
 
+.store-flash[hidden] {
+	display: none;
+}
+
 .store-flash .alert:last-child {
 	margin-bottom: 0;
 }

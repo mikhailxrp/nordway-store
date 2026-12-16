@@ -114,9 +114,9 @@ $flashError    = getFlash('error');
 </div>
 
 <?php if ($flashSuccess !== null || $flashError !== null): ?>
-	<div class="container store-flash">
+	<div class="container store-flash" data-flash-container>
 		<?php if ($flashSuccess !== null): ?>
-			<div class="alert alert--success" role="status" data-alert>
+			<div class="alert alert--success" role="status" data-alert data-alert-auto-dismiss="5000">
 				<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
 					<path d="M20 6L9 17l-5-5"></path>
 				</svg>
@@ -130,7 +130,7 @@ $flashError    = getFlash('error');
 		<?php endif; ?>
 
 		<?php if ($flashError !== null): ?>
-			<div class="alert alert--error" role="alert" data-alert>
+			<div class="alert alert--error" role="alert" data-alert data-alert-auto-dismiss="5000">
 				<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
 					<circle cx="12" cy="12" r="9"></circle>
 					<path d="M12 8v5M12 16h.01"></path>

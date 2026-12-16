@@ -551,6 +551,123 @@
 	}
 }
 
+/* ── Карточный вид таблицы состава заказа (≤ 768px) ──────── */
+
+.admin-order-items-table {
+	min-width: 0;
+	width: 100%;
+
+	@media (max-width: 768px) {
+		border-top: 0;
+	}
+}
+
+.admin-order-items-table thead {
+	@media (max-width: 768px) {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+}
+
+.admin-order-items-table tbody {
+	@media (max-width: 768px) {
+		display: flex;
+		flex-direction: column;
+		gap: var(--space-3);
+	}
+}
+
+.admin-order-items-table tbody tr {
+	@media (max-width: 768px) {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: var(--space-2) var(--space-3);
+		padding: var(--space-4);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-lg);
+		background-color: var(--color-bg);
+	}
+}
+
+.admin-order-items-table tbody td {
+	@media (max-width: 768px) {
+		padding: 0;
+		border: 0;
+		min-width: 0;
+	}
+}
+
+.admin-order-items-table tbody tr:last-child td {
+	@media (max-width: 768px) {
+		border-bottom: 0;
+	}
+}
+
+.admin-order-items-table__name {
+	@media (max-width: 768px) {
+		grid-column: 1 / -1;
+		font-family: var(--font-heading);
+		font-size: var(--text-base);
+		font-weight: var(--weight-bold);
+		color: var(--color-text);
+	}
+}
+
+.admin-order-items-table__sku {
+	@media (max-width: 768px) {
+		grid-column: 1 / -1;
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+	}
+}
+
+.admin-order-items-table__meta {
+	@media (max-width: 768px) {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		margin-top: var(--space-1);
+		font-size: var(--text-sm);
+	}
+}
+
+.admin-order-items-table__meta::before {
+	@media (max-width: 768px) {
+		content: attr(data-label);
+		font-size: var(--text-xs);
+		color: var(--color-text-muted);
+	}
+}
+
+.admin-order-items-table__total {
+	@media (max-width: 768px) {
+		grid-column: 1 / -1;
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: var(--space-3);
+		margin-top: var(--space-2);
+		padding-top: var(--space-2);
+		border-top: 1px solid var(--color-border-muted);
+		font-family: var(--font-heading);
+		font-size: var(--text-base);
+	}
+}
+
+.admin-order-items-table__total::before {
+	@media (max-width: 768px) {
+		content: attr(data-label);
+		font-family: var(--font-body);
+		font-size: var(--text-xs);
+		font-weight: var(--weight-medium);
+		color: var(--color-text-muted);
+	}
+}
+
 /* ── Таблица товаров на десктопе (> 1280px) и карточки (≤ 1280px) ── */
 
 .admin-products-table {

@@ -16,19 +16,53 @@ export function initUiControls() {
 }
 
 function initDismissibleAlerts() {
-	const buttons = document.querySelectorAll('[data-alert-close]');
-	if (!buttons.length) {
+	const alerts = document.querySelectorAll('[data-alert]');
+	if (!alerts.length) {
 		return;
 	}
 
-	buttons.forEach((button) => {
-		button.addEventListener('click', () => {
-			const alert = button.closest('[data-alert]');
-			if (alert) {
-				alert.setAttribute('hidden', '');
+	alerts.forEach((alert) => {
+		let timerId = null;
+
+		const dismiss = () => {
+			if (timerId !== null) {
+				window.clearTimeout(timerId);
+				timerId = null;
 			}
-		});
+			if (alert.hasAttribute('hidden') || alert.classList.contains('is-dismissing')) {
+				return;
+			}
+
+			alert.classList.add('is-dismissing');
+			window.setTimeout(() => {
+				alert.setAttribute('hidden', '');
+				alert.classList.remove('is-dismissing');
+				hideEmptyFlashContainer(alert);
+			}, 240);
+		};
+
+		const closeBtn = alert.querySelector('[data-alert-close]');
+		if (closeBtn) {
+			closeBtn.addEventListener('click', dismiss);
+		}
+
+		if (alert.hasAttribute('data-alert-auto-dismiss')) {
+			const delay = Number(alert.dataset.alertAutoDismiss) || 5000;
+			timerId = window.setTimeout(dismiss, delay);
+		}
 	});
+}
+
+function hideEmptyFlashContainer(alert) {
+	const container = alert.closest('[data-flash-container]');
+	if (!container) {
+		return;
+	}
+
+	const hasVisible = container.querySelector('[data-alert]:not([hidden])') !== null;
+	if (!hasVisible) {
+		container.setAttribute('hidden', '');
+	}
 }
 
 function initToastTriggers() {

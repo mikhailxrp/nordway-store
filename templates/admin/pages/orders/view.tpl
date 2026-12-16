@@ -13,7 +13,7 @@ $pageTitle = 'Заказ ' . $order['number'] . ' — Панель управл�
 
 	<main class="admin-main">
 		<?php if ($success !== null): ?>
-			<div class="alert alert--success" role="status">
+			<div class="alert alert--success" role="status" data-alert data-alert-auto-dismiss="5000">
 				<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
 					<path d="M20 6L9 17l-5-5"></path>
 				</svg>
@@ -54,7 +54,7 @@ $pageTitle = 'Заказ ' . $order['number'] . ' — Панель управл�
 					</div>
 
 					<div class="table-scroll">
-						<table class="table">
+						<table class="table admin-order-items-table">
 							<caption class="sr-only">Позиции заказа <?= e((string)$order['number']) ?></caption>
 							<thead>
 								<tr>
@@ -69,7 +69,7 @@ $pageTitle = 'Заказ ' . $order['number'] . ' — Панель управл�
 								<?php foreach ($items as $item): ?>
 									<?php $lineTotal = (int)$item['price'] * (int)$item['quantity']; ?>
 									<tr>
-										<td>
+										<td class="admin-order-items-table__name">
 											<?php if ($item['product_id'] !== null && !empty($item['product_slug'])): ?>
 												<a class="text-link" href="<?= HOST ?>admin/products/<?= (int)$item['product_id'] ?>/edit">
 													<?= e((string)$item['name']) ?>
@@ -78,10 +78,10 @@ $pageTitle = 'Заказ ' . $order['number'] . ' — Панель управл�
 												<span><?= e((string)$item['name']) ?></span>
 											<?php endif; ?>
 										</td>
-										<td class="data admin-cell-nowrap"><?= e((string)$item['sku']) ?></td>
-										<td class="tabular-nums admin-cell-nowrap"><?= e(formatPrice((int)$item['price'])) ?></td>
-										<td class="tabular-nums admin-cell-nowrap"><?= (int)$item['quantity'] ?></td>
-										<td class="tabular-nums admin-cell-nowrap"><strong><?= e(formatPrice($lineTotal)) ?></strong></td>
+										<td class="data admin-cell-nowrap admin-order-items-table__sku"><?= e((string)$item['sku']) ?></td>
+										<td class="tabular-nums admin-cell-nowrap admin-order-items-table__meta" data-label="Цена"><?= e(formatPrice((int)$item['price'])) ?></td>
+										<td class="tabular-nums admin-cell-nowrap admin-order-items-table__meta" data-label="Кол-во"><?= (int)$item['quantity'] ?></td>
+										<td class="tabular-nums admin-cell-nowrap admin-order-items-table__total" data-label="Сумма"><strong><?= e(formatPrice($lineTotal)) ?></strong></td>
 									</tr>
 								<?php endforeach; ?>
 							</tbody>
@@ -150,7 +150,7 @@ $pageTitle = 'Заказ ' . $order['number'] . ' — Панель управл�
 						<h2 class="admin-panel__title" id="order-status-heading">Статус заказа</h2>
 					</div>
 
-					<form class="form" method="post" action="<?= HOST ?>admin/orders/<?= (int)$order['id'] ?>/status">
+					<form class="admin-form-col" method="post" action="<?= HOST ?>admin/orders/<?= (int)$order['id'] ?>/status">
 						<?= csrfField() ?>
 
 						<div class="field">

@@ -14,7 +14,7 @@ $totalCount = count($orders);
 
 	<main class="admin-main">
 		<?php if ($success !== null): ?>
-			<div class="alert alert--success" role="status">
+			<div class="alert alert--success" role="status" data-alert data-alert-auto-dismiss="5000">
 				<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
 					<path d="M20 6L9 17l-5-5"></path>
 				</svg>
