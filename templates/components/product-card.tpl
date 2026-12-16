@@ -1,0 +1,53 @@
+<?php
+/*
+Карточка товара в сетке каталога (.product-card).
+Ожидает массив $product с подготовленным $product['cover'] (из getImageVariant(..., 'card')),
+$product['discount_percent'] и $product['meta_line'].
+*/
+$productUrl = HOST . 'product/' . $product['slug'];
+?>
+<article class="product-card">
+	<div class="product-card__media">
+		<a href="<?= e($productUrl) ?>">
+			<?php if ($product['cover'] !== null): ?>
+				<?php
+				$image         = $product['cover'];
+				$imageAlt      = $product['name'];
+				$imageClass    = 'product-card__img';
+				$imageSizes    = '(min-width: 1181px) 300px, (min-width: 540px) 46vw, 92vw';
+				$imagePriority = !empty($cardPriority);
+				include ROOT . 'templates/components/responsive-image.tpl';
+				?>
+			<?php else: ?>
+				<div class="product-card__visual" aria-hidden="true">
+					<svg class="icon icon--xl" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+						<path d="M2 21L11 5l6 9 4-6 9 13"></path>
+					</svg>
+				</div>
+			<?php endif; ?>
+		</a>
+		<?php if ($product['discount_percent'] > 0): ?>
+			<div class="product-card__badges">
+				<span class="badge badge--sale">-<?= (int)$product['discount_percent'] ?>%</span>
+			</div>
+		<?php endif; ?>
+	</div>
+
+	<div class="product-card__body">
+		<h2 class="product-card__title">
+			<a class="product-card__title-link" href="<?= e($productUrl) ?>"><?= e($product['name']) ?></a>
+		</h2>
+		<?php if ($product['meta_line'] !== ''): ?>
+			<span class="product-card__meta"><?= e($product['meta_line']) ?></span>
+		<?php endif; ?>
+	</div>
+
+	<div class="product-card__footer">
+		<div class="product-card__prices">
+			<span class="product-card__price"><?= e(formatPrice((int)$product['price'])) ?></span>
+			<?php if ($product['old_price'] !== null && (int)$product['old_price'] > (int)$product['price']): ?>
+				<span class="product-card__old-price"><?= e(formatPrice((int)$product['old_price'])) ?></span>
+			<?php endif; ?>
+		</div>
+	</div>
+</article>

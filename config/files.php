@@ -33,4 +33,11 @@ define('FILE_REFERENCES', [
         'title'  => 'title',
         'edit'   => 'admin/pages/{id}/edit',
     ],
+    [
+        'table'  => 'product_images',
+        'column' => 'file_id',
+        'label'  => 'Фото товара',
+        'title'  => 'product_id',
+        'edit'   => '',
+    ],
 ]);

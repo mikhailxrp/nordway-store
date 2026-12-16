@@ -15,8 +15,10 @@
 Если в таблице лежит что-то постороннее (не демо-записи), эта сущность
 пропускается целиком и ничего не пишется — это чужой контент.
 
-Данные — в database/seeds/: demo-posts.php, demo-pages.php.
+Данные — в database/seeds/: demo-posts.php, demo-pages.php, demo-catalog.php.
 Новая демо-сущность — свой файл в seeds и своя строка в $entities ниже.
+Каталог в $entities не помещается (товар ссылается на категорию, у товара
+фото) и заводится отдельным блоком seedDemoCatalog() в конце файла.
 */
 
 if (PHP_SAPI !== 'cli') {
@@ -34,6 +36,11 @@ require ROOT . 'config/database.php';
 require ROOT . 'app/core/db.php';
 require ROOT . 'app/models/posts.php';
 require ROOT . 'app/models/pages.php';
+require ROOT . 'app/models/categories.php';
+require ROOT . 'app/models/products.php';
+require ROOT . 'config/images.php';
+require ROOT . 'app/core/error-logger.php';
+require ROOT . 'app/services/images.php';
 
 $entities = [
     [
@@ -92,8 +99,97 @@ foreach ($entities as $entity) {
     echo "  Добавлено: {$added}, пропущено: {$skipped}.\n\n";
 }
 
+if (!seedDemoCatalog()) {
+    $failed = true;
+}
+
 if ($failed) {
     exit(1);
 }
 
 echo "Готово.\n";
+
+/*
+Демо-каталог: категории по slug, затем товары по slug с фото из
+assets/img/products/. Правила те же, что у записей: что есть — пропускается,
+посторонняя категория или товар в базе — каталог пропускается целиком.
+false — каталог пропущен или фото не удалось обработать.
+*/
+function seedDemoCatalog(): bool
+{
+    echo "Каталог:\n";
+
+    $seed = require ROOT . 'database/seeds/demo-catalog.php';
+
+    $existingCategories = array_column(getAllCategories(), 'id', 'slug');
+    $existingProducts   = array_column(getAllProducts(), 'slug');
+
+    $foreign = array_merge(
+        array_diff(array_keys($existingCategories), array_column($seed['categories'], 'slug')),
+        array_diff($existingProducts, array_column($seed['products'], 'slug'))
+    );
+
+    if ($foreign !== []) {
+        fwrite(STDERR, "  В каталоге уже есть записи, созданные не сидом:\n");
+
+        foreach ($foreign as $slug) {
+            fwrite(STDERR, '    ' . $slug . "\n");
+        }
+
+        fwrite(STDERR, "  Пропущено целиком. Чужой контент сид не трогает.\n\n");
+        return false;
+    }
+
+    if (!extension_loaded('gd')) {
+        fwrite(STDERR, "  Для фото товаров нужно расширение GD. Запустите сид PHP с GD.\n\n");
+        return false;
+    }
+
+    $categoryIds = $existingCategories;
+    $added       = 0;
+    $skipped     = 0;
+
+    foreach ($seed['categories'] as $category) {
+        if (isset($categoryIds[$category['slug']])) {
+            echo '  - пропущено: ', $category['slug'], "\n";
+            $skipped++;
+            continue;
+        }
+
+        $categoryIds[$category['slug']] = createCategory($category);
+
+        echo '  + добавлено: ', $category['slug'], "\n";
+        $added++;
+    }
+
+    foreach ($seed['products'] as $product) {
+        if (in_array($product['slug'], $existingProducts, true) || getProductBySku($product['sku']) !== false) {
+            echo '  - пропущено: ', $product['slug'], "\n";
+            $skipped++;
+            continue;
+        }
+
+        $productId = createProduct($product + [
+            'category_id'  => $categoryIds[$product['category']],
+            'is_published' => 1,
+        ]);
+
+        foreach ($product['images'] as $sortOrder => $fileName) {
+            $fileId = importLocalImage(ROOT . 'assets/img/products/' . $fileName, 'product_photo', 0);
+
+            if ($fileId === 0) {
+                fwrite(STDERR, '  Не удалось обработать фото ' . $fileName . " — подробности в storage/logs/\n\n");
+                return false;
+            }
+
+            addProductImage($productId, $fileId, $sortOrder);
+        }
+
+        echo '  + добавлено: ', $product['slug'], ' (фото: ', count($product['images']), ")\n";
+        $added++;
+    }
+
+    echo "  Добавлено: {$added}, пропущено: {$skipped}.\n\n";
+
+    return true;
+}

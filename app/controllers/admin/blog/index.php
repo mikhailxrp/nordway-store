@@ -13,7 +13,8 @@
 $subAction = $segments[2] ?? '';
 
 if ($subAction === '') {
-    redirectTo('admin');
+    require ROOT . 'app/controllers/admin/blog/list.php';
+    return;
 }
 
 if ($subAction === 'create') {

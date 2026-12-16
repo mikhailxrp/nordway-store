@@ -1,0 +1,329 @@
+<?php
+
+/*
+Модель товаров каталога и их галереи (product_images).
+Только SQL через PDO с именованными параметрами.
+*/
+
+function getAllProducts(): array
+{
+    $pdo  = getDB();
+    $stmt = $pdo->query(
+        'SELECT products.id, products.category_id, products.name, products.slug, products.sku,
+                products.price, products.old_price, products.weight_g, products.is_published,
+                products.created_at, products.updated_at,
+                categories.name AS category_name,
+                (
+                    SELECT files.variants
+                    FROM product_images
+                    INNER JOIN files ON files.id = product_images.file_id
+                    WHERE product_images.product_id = products.id
+                    ORDER BY product_images.sort_order ASC, product_images.id ASC
+                    LIMIT 1
+                ) AS cover_variants
+         FROM products
+         INNER JOIN categories ON categories.id = products.category_id
+         ORDER BY products.created_at DESC, products.id DESC'
+    );
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function getPublishedProducts(?int $categoryId = null): array
+{
+    $pdo    = getDB();
+    $where  = 'WHERE products.is_published = 1';
+    $params = [];
+
+    if ($categoryId !== null) {
+        $where                 .= ' AND products.category_id = :category_id';
+        $params[':category_id'] = $categoryId;
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT products.id, products.category_id, products.name, products.slug, products.sku,
+                products.short_description, products.price, products.old_price,
+                products.weight_g, products.volume_l, products.material,
+                products.waterproof_mm, products.duration_days,
+                categories.name AS category_name, categories.slug AS category_slug,
+                (
+                    SELECT files.variants
+                    FROM product_images
+                    INNER JOIN files ON files.id = product_images.file_id
+                    WHERE product_images.product_id = products.id
+                    ORDER BY product_images.sort_order ASC, product_images.id ASC
+                    LIMIT 1
+                ) AS cover_variants
+         FROM products
+         INNER JOIN categories ON categories.id = products.category_id
+         ' . $where . '
+         ORDER BY products.created_at DESC, products.id DESC'
+    );
+    $stmt->execute($params);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function countAllProducts(): int
+{
+    $pdo = getDB();
+
+    return (int)$pdo->query('SELECT COUNT(*) FROM products')->fetchColumn();
+}
+
+function countPublishedProducts(): int
+{
+    $pdo = getDB();
+
+    return (int)$pdo->query('SELECT COUNT(*) FROM products WHERE is_published = 1')->fetchColumn();
+}
+
+function getProductById(int $id): array|false
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'SELECT products.*, categories.name AS category_name, categories.slug AS category_slug
+         FROM products
+         INNER JOIN categories ON categories.id = products.category_id
+         WHERE products.id = :id
+         LIMIT 1'
+    );
+    $stmt->execute([':id' => $id]);
+
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+function getProductBySlug(string $slug): array|false
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'SELECT products.*, categories.name AS category_name, categories.slug AS category_slug
+         FROM products
+         INNER JOIN categories ON categories.id = products.category_id
+         WHERE products.slug = :slug
+         LIMIT 1'
+    );
+    $stmt->execute([':slug' => $slug]);
+
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+function getPublishedProductBySlug(string $slug): array|false
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'SELECT products.*, categories.name AS category_name, categories.slug AS category_slug
+         FROM products
+         INNER JOIN categories ON categories.id = products.category_id
+         WHERE products.slug = :slug AND products.is_published = 1
+         LIMIT 1'
+    );
+    $stmt->execute([':slug' => $slug]);
+
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+function getProductBySku(string $sku): array|false
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare('SELECT * FROM products WHERE sku = :sku LIMIT 1');
+    $stmt->execute([':sku' => $sku]);
+
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+function isProductSlugTaken(string $slug, int $excludeId = 0): bool
+{
+    $existing = getProductBySlug($slug);
+
+    return $existing !== false && (int)$existing['id'] !== $excludeId;
+}
+
+function isProductSkuTaken(string $sku, int $excludeId = 0): bool
+{
+    $existing = getProductBySku($sku);
+
+    return $existing !== false && (int)$existing['id'] !== $excludeId;
+}
+
+function createProduct(array $data): int
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'INSERT INTO products (
+            category_id, name, slug, sku, short_description, description,
+            price, old_price, weight_g, volume_l, material, waterproof_mm,
+            duration_days, is_published, created_at, updated_at
+         ) VALUES (
+            :category_id, :name, :slug, :sku, :short_description, :description,
+            :price, :old_price, :weight_g, :volume_l, :material, :waterproof_mm,
+            :duration_days, :is_published, datetime(\'now\'), datetime(\'now\')
+         )'
+    );
+
+    bindProductParams($stmt, $data);
+    $stmt->execute();
+
+    return (int)$pdo->lastInsertId();
+}
+
+function updateProduct(int $id, array $data): void
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'UPDATE products
+         SET category_id = :category_id,
+             name = :name,
+             slug = :slug,
+             sku = :sku,
+             short_description = :short_description,
+             description = :description,
+             price = :price,
+             old_price = :old_price,
+             weight_g = :weight_g,
+             volume_l = :volume_l,
+             material = :material,
+             waterproof_mm = :waterproof_mm,
+             duration_days = :duration_days,
+             is_published = :is_published,
+             updated_at = datetime(\'now\')
+         WHERE id = :id'
+    );
+
+    bindProductParams($stmt, $data);
+    $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+    $stmt->execute();
+}
+
+function bindProductParams(PDOStatement $stmt, array $data): void
+{
+    $stmt->bindValue(':category_id', (int)$data['category_id'], PDO::PARAM_INT);
+    $stmt->bindValue(':name', (string)$data['name']);
+    $stmt->bindValue(':slug', (string)$data['slug']);
+    $stmt->bindValue(':sku', (string)$data['sku']);
+    $stmt->bindValue(':short_description', (string)$data['short_description']);
+    $stmt->bindValue(':description', (string)$data['description']);
+    $stmt->bindValue(':price', (int)$data['price'], PDO::PARAM_INT);
+    $stmt->bindValue(':old_price', $data['old_price'], $data['old_price'] === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+    $stmt->bindValue(':weight_g', $data['weight_g'], $data['weight_g'] === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+    $stmt->bindValue(':volume_l', $data['volume_l'], $data['volume_l'] === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+    $stmt->bindValue(':material', (string)$data['material']);
+    $stmt->bindValue(':waterproof_mm', $data['waterproof_mm'], $data['waterproof_mm'] === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+    $stmt->bindValue(':duration_days', (string)$data['duration_days']);
+    $stmt->bindValue(':is_published', (int)$data['is_published'], PDO::PARAM_INT);
+}
+
+function deleteProduct(int $id): void
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare('DELETE FROM products WHERE id = :id');
+    $stmt->execute([':id' => $id]);
+}
+
+/* ── Галерея изображений товара (product_images) ──────────────── */
+
+function getProductImages(int $productId): array
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'SELECT product_images.id, product_images.product_id, product_images.file_id,
+                product_images.sort_order, files.original_name, files.variants
+         FROM product_images
+         INNER JOIN files ON files.id = product_images.file_id
+         WHERE product_images.product_id = :product_id
+         ORDER BY product_images.sort_order ASC, product_images.id ASC'
+    );
+    $stmt->execute([':product_id' => $productId]);
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function getProductImageFileIds(int $productId): array
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'SELECT file_id
+         FROM product_images
+         WHERE product_id = :product_id AND file_id IS NOT NULL'
+    );
+    $stmt->execute([':product_id' => $productId]);
+
+    return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+}
+
+function getProductImageById(int $imageId, int $productId): array|false
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'SELECT * FROM product_images WHERE id = :id AND product_id = :product_id LIMIT 1'
+    );
+    $stmt->execute([
+        ':id'         => $imageId,
+        ':product_id' => $productId,
+    ]);
+
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
+function addProductImage(int $productId, int $fileId, ?int $sortOrder = null): int
+{
+    $pdo = getDB();
+
+    if ($sortOrder === null) {
+        $nextStmt = $pdo->prepare(
+            'SELECT COALESCE(MAX(sort_order), -1) + 1 FROM product_images WHERE product_id = :product_id'
+        );
+        $nextStmt->execute([':product_id' => $productId]);
+        $sortOrder = (int)$nextStmt->fetchColumn();
+    }
+
+    $stmt = $pdo->prepare(
+        'INSERT INTO product_images (product_id, file_id, sort_order)
+         VALUES (:product_id, :file_id, :sort_order)'
+    );
+    $stmt->execute([
+        ':product_id' => $productId,
+        ':file_id'    => $fileId,
+        ':sort_order' => $sortOrder,
+    ]);
+
+    return (int)$pdo->lastInsertId();
+}
+
+function deleteProductImage(int $imageId): void
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare('DELETE FROM product_images WHERE id = :id');
+    $stmt->execute([':id' => $imageId]);
+}
+
+function generateProductSlug(string $name): string
+{
+    $translit = [
+        'а' => 'a', 'б' => 'b', 'в' => 'v', 'г' => 'g', 'д' => 'd', 'е' => 'e', 'ё' => 'yo',
+        'ж' => 'zh', 'з' => 'z', 'и' => 'i', 'й' => 'j', 'к' => 'k', 'л' => 'l', 'м' => 'm',
+        'н' => 'n', 'о' => 'o', 'п' => 'p', 'р' => 'r', 'с' => 's', 'т' => 't', 'у' => 'u',
+        'ф' => 'f', 'х' => 'kh', 'ц' => 'ts', 'ч' => 'ch', 'ш' => 'sh', 'щ' => 'sch',
+        'ъ' => '', 'ы' => 'y', 'ь' => '', 'э' => 'e', 'ю' => 'yu', 'я' => 'ya',
+    ];
+
+    $slug = mb_strtolower(trim($name));
+    $slug = strtr($slug, $translit);
+    $slug = preg_replace('/[^a-z0-9]+/', '-', $slug) ?? '';
+    $slug = trim($slug, '-');
+
+    return $slug !== '' ? $slug : 'product';
+}
+
+function makeUniqueProductSlug(string $baseSlug, int $excludeId = 0): string
+{
+    $slug    = $baseSlug;
+    $counter = 2;
+
+    while (isProductSlugTaken($slug, $excludeId)) {
+        $slug = $baseSlug . '-' . $counter;
+        $counter++;
+    }
+
+    return $slug;
+}

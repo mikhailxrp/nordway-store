@@ -78,6 +78,20 @@
 	}
 }
 
+.catalog-sidebar--static {
+	@media (max-width: 1024px) {
+		position: static;
+		width: auto;
+		height: auto;
+		overflow: visible;
+		padding: 0;
+		background-color: transparent;
+		transform: none;
+		box-shadow: none;
+		z-index: auto;
+	}
+}
+
 .catalog-sidebar__backdrop {
 	display: none;
 
@@ -139,7 +153,8 @@
 	background-color: var(--color-surface-muted);
 }
 
-.catalog-sidebar__cat-btn[aria-pressed="true"] {
+.catalog-sidebar__cat-btn[aria-pressed="true"],
+.catalog-sidebar__cat-btn[aria-current="page"] {
 	background-color: var(--color-primary);
 	color: var(--color-text-inverse);
 	font-weight: var(--weight-semibold);

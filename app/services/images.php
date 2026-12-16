@@ -84,6 +84,21 @@ function storeUploadedImage(array $uploadedFile, string $presetName, int $upload
 }
 
 /*
+То же, что storeUploadedImage(), но для файла, который уже лежит на диске
+проекта, а не пришёл из формы: демо-сид берёт фото из assets/img/products/.
+Исходник не трогается — режутся версии в uploads/, как при загрузке.
+Возвращает ID записи в files или 0.
+*/
+function importLocalImage(string $sourcePath, string $presetName, int $uploadedBy): int
+{
+    return storeUploadedImage(
+        ['tmp_name' => $sourcePath, 'name' => basename($sourcePath)],
+        $presetName,
+        $uploadedBy
+    );
+}
+
+/*
 Удаляет все версии с диска и запись из files. Отсутствие записи — не ошибка:
 удалять нечего.
 */

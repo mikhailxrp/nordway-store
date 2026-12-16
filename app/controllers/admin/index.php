@@ -4,7 +4,9 @@
 Под-роутер админки. Первой строкой — защита: всё, что ниже,
 доступно только вошедшему админу.
 
-    /admin                    → blog/list.php
+    /admin                    → products/list.php (после Таска 2) / blog/list.php
+    /admin/products/...       → products/index.php
+    /admin/categories/...     → categories/index.php
     /admin/blog/...           → blog/index.php
     /admin/pages/...          → pages/index.php
     /admin/files/...          → files/index.php
@@ -21,7 +23,24 @@ requireAdmin();
 $adminSection = $segments[1] ?? '';
 
 if ($adminSection === '') {
+    $defaultController = ROOT . 'app/controllers/admin/products/list.php';
+
+    if (is_file($defaultController)) {
+        require $defaultController;
+        return;
+    }
+
     require ROOT . 'app/controllers/admin/blog/list.php';
+    return;
+}
+
+if ($adminSection === 'products' && is_file(ROOT . 'app/controllers/admin/products/index.php')) {
+    require ROOT . 'app/controllers/admin/products/index.php';
+    return;
+}
+
+if ($adminSection === 'categories') {
+    require ROOT . 'app/controllers/admin/categories/index.php';
     return;
 }
 

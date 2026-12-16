@@ -28,6 +28,8 @@
 | `app/controllers/blog/view.php` | версия `full` для страницы записи |
 | `templates/admin/pages/blog/form.tpl` | поле обложки (блок `image-field`) |
 | `templates/components/responsive-image.tpl` | вывод `<img srcset>` на публичных страницах |
+| `app/controllers/admin/products/{create,edit,delete,image-delete}.php` | загрузка и удаление фотографий галереи товара (`product_photo`) |
+| `app/controllers/catalog/list.php`, `app/controllers/product/view.php` | вывод версий `card`, `thumb` и `full` в каталоге и карточке товара |
 
 ## Файлы
 
@@ -118,6 +120,7 @@ validateImageUpload(array $uploadedFile, string $presetName): array   // ['file'
 
 // Сервис
 storeUploadedImage(array $uploadedFile, string $presetName, int $uploadedBy): int  // ID в files, 0 — сбой GD/диска
+importLocalImage(string $sourcePath, string $presetName, int $uploadedBy): int     // то же для файла на диске проекта (демо-сид), исходник не трогается
 deleteStoredImage(int $fileId): void                                      // файлы с диска + строка в files
 getImageVariant(?string $variantsJson, string $variantName): ?array       // ['src','srcset','width','height'] | null
 ```

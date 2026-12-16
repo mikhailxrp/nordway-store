@@ -1,0 +1,144 @@
+<?php
+
+require_once ROOT . 'app/models/categories.php';
+require_once ROOT . 'app/models/products.php';
+require_once ROOT . 'app/validators/ProductValidator.php';
+require_once ROOT . 'app/validators/ImageValidator.php';
+require_once ROOT . 'app/services/images.php';
+
+$categories   = getAllCategories();
+$errors       = [];
+$photosNotice = '';
+$input        = [
+    'name'              => '',
+    'slug'              => '',
+    'sku'               => '',
+    'category_id'       => isset($categories[0]) ? (string)$categories[0]['id'] : '',
+    'short_description' => '',
+    'description'       => '',
+    'price'             => '',
+    'old_price'         => '',
+    'weight_g'          => '',
+    'volume_l'          => '',
+    'material'          => '',
+    'waterproof_mm'     => '',
+    'duration_days'     => '',
+    'is_published'      => '1',
+];
+
+if (isPostTooLarge()) {
+    $errors['photos'] = 'Файлы слишком большие: максимум ' . formatFileSize(IMAGE_MAX_UPLOAD_BYTES) . ' на файл';
+} elseif (isPost()) {
+    if (!verifyCsrfToken($_POST['_csrf'] ?? '')) {
+        abort404();
+    }
+
+    $input = [
+        'name'              => trim((string)($_POST['name'] ?? '')),
+        'slug'              => mb_strtolower(trim((string)($_POST['slug'] ?? ''))),
+        'sku'               => trim((string)($_POST['sku'] ?? '')),
+        'category_id'       => trim((string)($_POST['category_id'] ?? '')),
+        'short_description' => postText('short_description'),
+        'description'       => postText('description'),
+        'price'             => trim((string)($_POST['price'] ?? '')),
+        'old_price'         => trim((string)($_POST['old_price'] ?? '')),
+        'weight_g'          => trim((string)($_POST['weight_g'] ?? '')),
+        'volume_l'          => trim((string)($_POST['volume_l'] ?? '')),
+        'material'          => trim((string)($_POST['material'] ?? '')),
+        'waterproof_mm'     => trim((string)($_POST['waterproof_mm'] ?? '')),
+        'duration_days'     => trim((string)($_POST['duration_days'] ?? '')),
+        'is_published'      => trim((string)($_POST['is_published'] ?? '0')),
+    ];
+
+    $categoryId     = (int)$input['category_id'];
+    $categoryExists = $categoryId > 0 && getCategoryById($categoryId) !== false;
+    $isSlugTaken    = $input['slug'] !== '' && isProductSlugTaken($input['slug']);
+    $isSkuTaken     = $input['sku'] !== '' && isProductSkuTaken($input['sku']);
+
+    $errors = validateProductData($input, $categoryExists, $isSlugTaken, $isSkuTaken);
+
+    $uploadedPhotos = [];
+    if (isset($_FILES['photos']['name']) && is_array($_FILES['photos']['name'])) {
+        foreach ($_FILES['photos']['name'] as $i => $fileName) {
+            $file = [
+                'name'     => $fileName,
+                'type'     => $_FILES['photos']['type'][$i] ?? '',
+                'tmp_name' => $_FILES['photos']['tmp_name'][$i] ?? '',
+                'error'    => $_FILES['photos']['error'][$i] ?? UPLOAD_ERR_NO_FILE,
+                'size'     => $_FILES['photos']['size'][$i] ?? 0,
+            ];
+            if (!isImageUploadEmpty($file)) {
+                $uploadedPhotos[] = $file;
+            }
+        }
+    }
+
+    foreach ($uploadedPhotos as $photo) {
+        $photoErrors = validateImageUpload($photo, 'product_photo');
+        if (!empty($photoErrors)) {
+            $errors['photos'] = $photoErrors['file'];
+            break;
+        }
+    }
+
+    $storedFileIds = [];
+
+    if (empty($errors) && $uploadedPhotos !== []) {
+        foreach ($uploadedPhotos as $photo) {
+            $fileId = storeUploadedImage($photo, 'product_photo', currentUserId());
+            if ($fileId === 0) {
+                foreach ($storedFileIds as $savedId) {
+                    deleteStoredImage($savedId);
+                }
+                $storedFileIds    = [];
+                $errors['photos'] = 'Не удалось обработать изображение, попробуйте другой файл';
+                break;
+            }
+            $storedFileIds[] = $fileId;
+        }
+    }
+
+    if (empty($errors)) {
+        $slug = $input['slug'] !== ''
+            ? $input['slug']
+            : makeUniqueProductSlug(generateProductSlug($input['name']));
+
+        $newProductId = createProduct([
+            'category_id'       => $categoryId,
+            'name'              => $input['name'],
+            'slug'              => $slug,
+            'sku'               => $input['sku'],
+            'short_description' => $input['short_description'],
+            'description'       => $input['description'],
+            'price'             => (int)$input['price'],
+            'old_price'         => $input['old_price'] !== '' ? (int)$input['old_price'] : null,
+            'weight_g'          => $input['weight_g'] !== '' ? (int)$input['weight_g'] : null,
+            'volume_l'          => $input['volume_l'] !== '' ? (int)$input['volume_l'] : null,
+            'material'          => $input['material'],
+            'waterproof_mm'     => $input['waterproof_mm'] !== '' ? (int)$input['waterproof_mm'] : null,
+            'duration_days'     => $input['duration_days'],
+            'is_published'      => (int)$input['is_published'],
+        ]);
+
+        foreach ($storedFileIds as $index => $fileId) {
+            addProductImage($newProductId, $fileId, $index);
+        }
+
+        setFlash('success', 'Товар создан');
+        redirectTo('admin/products');
+    }
+
+    if ($uploadedPhotos !== [] && !isset($errors['photos'])) {
+        $photosNotice = 'Исправьте ошибки и выберите фотографии ещё раз.';
+    }
+}
+
+renderTemplate('admin/pages/products/form.tpl', [
+    'product'      => null,
+    'categories'   => $categories,
+    'images'       => [],
+    'input'        => $input,
+    'errors'       => $errors,
+    'photosNotice' => $photosNotice,
+    'success'      => getFlash('success'),
+]);

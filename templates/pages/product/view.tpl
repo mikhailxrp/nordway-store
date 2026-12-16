@@ -1,0 +1,226 @@
+<?php
+$pageTitle       = $product['name'] . ' — NORDWAY';
+$pageDescription = $product['short_description'] !== ''
+	? (string)$product['short_description']
+	: $product['name'] . ' в каталоге туристического снаряжения NORDWAY.';
+$primaryImage    = $images[0] ?? null;
+?>
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+	<?php include ROOT . 'templates/partials/head.tpl'; ?>
+</head>
+
+<body>
+	<?php include ROOT . 'templates/partials/header.tpl'; ?>
+
+	<main class="page">
+		<div class="container">
+			<nav class="page-breadcrumbs" aria-label="Хлебные крошки">
+				<ol class="breadcrumbs__list">
+					<li class="breadcrumbs__item">
+						<a class="breadcrumbs__link" href="<?= HOST ?>">Главная</a>
+						<svg class="icon icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+							<path d="M9 18l6-6-6-6"></path>
+						</svg>
+					</li>
+					<li class="breadcrumbs__item">
+						<a class="breadcrumbs__link" href="<?= HOST ?>catalog">Каталог</a>
+						<svg class="icon icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+							<path d="M9 18l6-6-6-6"></path>
+						</svg>
+					</li>
+					<li class="breadcrumbs__item">
+						<a class="breadcrumbs__link" href="<?= HOST ?>catalog/<?= e($product['category_slug']) ?>"><?= e($product['category_name']) ?></a>
+						<svg class="icon icon--xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+							<path d="M9 18l6-6-6-6"></path>
+						</svg>
+					</li>
+					<li class="breadcrumbs__item">
+						<span class="breadcrumbs__current" aria-current="page"><?= e($product['name']) ?></span>
+					</li>
+				</ol>
+			</nav>
+
+			<section class="product-hero" aria-label="Карточка товара">
+				<div class="product-gallery product-gallery--photo">
+					<?php if (!empty($images)): ?>
+						<div class="product-gallery__thumbs" role="group" aria-label="Миниатюры фотографий товара">
+							<?php foreach ($images as $index => $img): ?>
+								<button class="product-gallery__thumb<?= $index === 0 ? ' is-active' : '' ?>"
+									type="button"
+									aria-pressed="<?= $index === 0 ? 'true' : 'false' ?>"
+									data-gallery-thumb
+									data-src="<?= e($img['full']['src']) ?>"
+									data-alt="<?= e($img['alt']) ?>"
+									aria-label="Фото <?= (int)($index + 1) ?>">
+									<?php if ($img['thumb'] !== null): ?>
+										<?php
+										$image         = $img['thumb'];
+										$imageAlt      = $img['alt'];
+										$imageClass    = '';
+										$imageSizes    = '72px';
+										$imagePriority = $index === 0;
+										include ROOT . 'templates/components/responsive-image.tpl';
+										?>
+									<?php endif; ?>
+								</button>
+							<?php endforeach; ?>
+						</div>
+					<?php endif; ?>
+
+					<div class="product-gallery__stage">
+						<?php if ($primaryImage !== null): ?>
+							<img class="product-gallery__stage-img"
+								src="<?= e($primaryImage['full']['src']) ?>"
+								alt="<?= e($primaryImage['alt']) ?>"
+								width="<?= (int)$primaryImage['full']['width'] ?>"
+								height="<?= (int)$primaryImage['full']['height'] ?>"
+								fetchpriority="high"
+								decoding="async"
+								data-gallery-stage-img>
+							<button class="product-gallery__stage-action product-gallery__stage-action--zoom"
+								type="button"
+								data-modal-open="product-zoom-modal"
+								aria-label="Увеличить фотографию товара">
+								<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+									<circle cx="11" cy="11" r="7"></circle>
+									<path d="M20 20l-3.5-3.5M11 8v6M8 11h6"></path>
+								</svg>
+							</button>
+						<?php else: ?>
+							<div>
+								<svg class="icon icon--xl" viewBox="0 0 32 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+									<path d="M2 21L11 5l6 9 4-6 9 13"></path>
+								</svg>
+								<p class="product-gallery__stage-caption">Фотографии товара появятся позже</p>
+							</div>
+						<?php endif; ?>
+					</div>
+				</div>
+
+				<div class="product-buy-box product-buy-box--page">
+					<div>
+						<h1 class="product-buy-box__title"><?= e($product['name']) ?></h1>
+						<div class="product-buy-box__meta">
+							<span class="data">Артикул: <span data-product-sku><?= e($product['sku']) ?></span></span>
+						</div>
+					</div>
+
+					<div class="product-buy-box__price-row">
+						<span class="product-buy-box__price"><?= e(formatPrice((int)$product['price'])) ?></span>
+						<?php if ($product['old_price'] !== null && (int)$product['old_price'] > (int)$product['price']): ?>
+							<span class="product-buy-box__old-price"><?= e(formatPrice((int)$product['old_price'])) ?></span>
+							<?php if ($discountPercent > 0): ?>
+								<span class="badge badge--sale">-<?= (int)$discountPercent ?>%</span>
+							<?php endif; ?>
+						<?php endif; ?>
+					</div>
+
+					<?php if ($product['short_description'] !== ''): ?>
+						<p class="product-buy-box__lead"><?= nl2br(e($product['short_description'])) ?></p>
+					<?php endif; ?>
+				</div>
+			</section>
+
+			<?php if (!empty($specTiles)): ?>
+				<section class="store-section store-section--compact-top" aria-label="Ключевые технические характеристики">
+					<div class="spec-tiles">
+						<?php foreach ($specTiles as $tile): ?>
+							<div class="spec-tiles__item">
+								<?php if ($tile['icon'] === 'volume'): ?>
+									<svg class="spec-tiles__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
+										<path d="M6 7h12v13H6zM9 7V5a3 3 0 0 1 6 0v2"></path>
+									</svg>
+								<?php elseif ($tile['icon'] === 'weight'): ?>
+									<svg class="spec-tiles__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
+										<path d="M20.2 3.8C15 3.8 8.4 7.5 5 14l5 5c6.5-3.4 10.2-10 10.2-15.2zM5 19l5-5"></path>
+									</svg>
+								<?php elseif ($tile['icon'] === 'material'): ?>
+									<svg class="spec-tiles__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
+										<path d="M4 8h16M4 16h16M8 4v16M16 4v16"></path>
+									</svg>
+								<?php elseif ($tile['icon'] === 'waterproof'): ?>
+									<svg class="spec-tiles__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
+										<path d="M12 2.7l5.6 6.4a7.5 7.5 0 1 1-11.2 0L12 2.7z"></path>
+									</svg>
+								<?php else: ?>
+									<svg class="spec-tiles__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" focusable="false">
+										<path d="M3 20l7-12 4 6 3-4 4 10H3z"></path>
+									</svg>
+								<?php endif; ?>
+								<span class="spec-tiles__label"><?= e($tile['label']) ?></span>
+								<span class="spec-tiles__value"><?= e($tile['value']) ?></span>
+							</div>
+						<?php endforeach; ?>
+					</div>
+				</section>
+			<?php endif; ?>
+
+			<section class="store-section store-section--compact-top" id="product-tabs" aria-labelledby="product-tabs-heading">
+				<h2 class="sr-only" id="product-tabs-heading">Подробная информация о товаре</h2>
+				<div class="tabs tabs--underline" data-tabs>
+					<div class="tabs__list" role="tablist" aria-label="Разделы описания товара">
+						<button class="tabs__tab" type="button" role="tab" id="tab-desc" aria-controls="panel-desc" aria-selected="true">Описание</button>
+						<button class="tabs__tab" type="button" role="tab" id="tab-specs" aria-controls="panel-specs" aria-selected="false" tabindex="-1">Характеристики</button>
+					</div>
+
+					<div class="tabs__panel is-active" role="tabpanel" id="panel-desc" aria-labelledby="tab-desc">
+						<div class="product-details-grid">
+							<div>
+								<?php if (!empty($descriptionParagraphs)): ?>
+									<?php foreach ($descriptionParagraphs as $paragraph): ?>
+										<p><?= nl2br(e($paragraph)) ?></p>
+									<?php endforeach; ?>
+								<?php elseif ($product['short_description'] !== ''): ?>
+									<p><?= nl2br(e($product['short_description'])) ?></p>
+								<?php else: ?>
+									<p>Подробное описание этого товара скоро появится.</p>
+								<?php endif; ?>
+							</div>
+						</div>
+					</div>
+
+					<div class="tabs__panel" role="tabpanel" id="panel-specs" aria-labelledby="tab-specs" hidden>
+						<dl class="product-specs-dl">
+							<?php foreach ($specRows as $row): ?>
+								<div class="product-specs-dl__row">
+									<dt class="product-specs-dl__term"><?= e($row['term']) ?></dt>
+									<dd class="product-specs-dl__value"><?= e($row['value']) ?></dd>
+								</div>
+							<?php endforeach; ?>
+						</dl>
+					</div>
+				</div>
+			</section>
+		</div>
+	</main>
+
+	<?php include ROOT . 'templates/partials/footer.tpl'; ?>
+
+	<?php if ($primaryImage !== null): ?>
+		<div class="modal-backdrop" id="product-zoom-modal" hidden>
+			<div class="modal modal--lg" role="dialog" aria-modal="true" aria-labelledby="zoom-modal-title">
+				<div class="modal__header">
+					<h2 class="modal__title" id="zoom-modal-title"><?= e($product['name']) ?></h2>
+					<button class="modal__close" type="button" data-modal-close aria-label="Закрыть просмотр фото">
+						<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+							<path d="M18 6L6 18M6 6l12 12"></path>
+						</svg>
+					</button>
+				</div>
+				<div class="modal__body">
+					<img class="product-zoom-img"
+						src="<?= e($primaryImage['full']['src']) ?>"
+						alt="<?= e($primaryImage['alt']) ?>"
+						width="<?= (int)$primaryImage['full']['width'] ?>"
+						height="<?= (int)$primaryImage['full']['height'] ?>"
+						data-gallery-zoom-img>
+				</div>
+			</div>
+		</div>
+	<?php endif; ?>
+</body>
+
+</html>

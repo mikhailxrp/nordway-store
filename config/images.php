@@ -77,4 +77,18 @@ define('IMAGE_PRESETS', [
             'full' => ['width' => 720, 'height' => 360],
         ],
     ],
+    'product_photo' => [
+        'module'       => 'products',
+        'min_width'    => 400,
+        'min_height'   => 300,
+        'webp_quality' => 85,
+        'variants'     => [
+            // Миниатюра для админки и полосы превью галереи — 1:1.
+            'thumb' => ['width' => 160, 'height' => 160],
+            // Карточка товара в каталоге — 4:3.
+            'card'  => ['width' => 400, 'height' => 300],
+            // Основное фото в галерее карточки и зум — 4:3.
+            'full'  => ['width' => 800, 'height' => 600],
+        ],
+    ],
 ]);

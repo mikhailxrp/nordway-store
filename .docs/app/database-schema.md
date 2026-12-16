@@ -84,7 +84,7 @@ return function (PDO $pdo): void {
 |---|---|---|
 | Схема | `database/migrations/*.sql` | `php migrate.php` или `/migrate.php?key=КЛЮЧ` |
 | Первый админ | `database/migrations/2026_09_20_000100_seed_initial_admin.php` | там же, один раз и только если `users` пуста |
-| Демо-контент | `database/seeds/demo-posts.php`, `database/seeds/demo-pages.php` | только вручную: `php bin/seed.php` |
+| Демо-контент | `database/seeds/demo-posts.php`, `database/seeds/demo-pages.php`, `database/seeds/demo-catalog.php` | только вручную: `php bin/seed.php` |
 
 Демо-сид автоматически не запускается нигде — иначе демо-записи блога
 и страниц появились бы на боевом сайте при первом же запросе к нему. Скрипт
@@ -92,8 +92,15 @@ return function (PDO $pdo): void {
 (сверка по `slug`), а при посторонних записях в таблице пропускает эту
 сущность целиком и не пишет по ней ничего.
 
-Обложек в сиде нет намеренно: картинка потянула бы бинарники в репозиторий,
-строки в `files` и ссылки в `FILE_REFERENCES`.
+Обложек у записей и страниц в сиде нет намеренно: картинка потянула бы
+бинарники в репозиторий, строки в `files` и ссылки в `FILE_REFERENCES`.
+
+Исключение — демо-каталог (`demo-catalog.php`, блок `seedDemoCatalog()`
+в `bin/seed.php`): 6 категорий и 30 товаров с фото (12 из прототипов, 18 по фото в `assets/img/products/`). Исходники
+фото уже лежат в репозитории как ассеты прототипов (`assets/img/products/`),
+сид режет из них версии в `uploads/products/` через `importLocalImage()` —
+с записями в `files`, как при загрузке из формы. Поэтому сид каталога требует
+PHP с расширением GD; без него каталог пропускается с сообщением.
 
 Новая демо-сущность — новый файл в `database/seeds/` и строка в массиве
 `$entities` в `bin/seed.php`.
@@ -101,6 +108,67 @@ return function (PDO $pdo): void {
 ---
 
 ## Таблицы
+
+### `categories` — категории каталога
+
+Разделы каталога туристического снаряжения NORDWAY (Рюкзаки, Палатки, Обувь и т. д.).
+Сортировка — `sort_order ASC`, затем `name ASC`.
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `name` | TEXT NOT NULL | Название категории |
+| `slug` | TEXT NOT NULL UNIQUE | Адрес: `/catalog/{slug}` |
+| `description` | TEXT NOT NULL DEFAULT '' | Описание категории |
+| `sort_order` | INTEGER NOT NULL DEFAULT 0 | Порядок сортировки в списке |
+| `created_at` | TEXT NOT NULL | |
+| `updated_at` | TEXT NOT NULL | |
+
+---
+
+### `products` — товары каталога
+
+Позиции каталога с ценой в рублях, outdoor-характеристиками и статусом публикации.
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `category_id` | INTEGER NOT NULL → `categories(id)` ON DELETE RESTRICT | Категория товара |
+| `name` | TEXT NOT NULL | Название товара |
+| `slug` | TEXT NOT NULL UNIQUE | Адрес: `/product/{slug}` |
+| `sku` | TEXT NOT NULL UNIQUE | Артикул (SKU) |
+| `short_description` | TEXT NOT NULL DEFAULT '' | Краткое описание в блоке покупки |
+| `description` | TEXT NOT NULL DEFAULT '' | Подробное описание (вкладка «Описание») |
+| `price` | INTEGER NOT NULL | Цена в рублях |
+| `old_price` | INTEGER NULL | Старая цена для расчёта скидки |
+| `weight_g` | INTEGER NULL | Вес в граммах |
+| `volume_l` | INTEGER NULL | Объём в литрах |
+| `material` | TEXT NOT NULL DEFAULT '' | Основной материал |
+| `waterproof_mm` | INTEGER NULL | Водозащита в мм водного столба |
+| `duration_days` | TEXT NOT NULL DEFAULT '' | Рекомендуемая длительность похода (напр. «5–14 дней») |
+| `is_published` | INTEGER NOT NULL DEFAULT 0 | `0` — черновик, `1` — опубликован в каталоге |
+| `created_at` | TEXT NOT NULL | |
+| `updated_at` | TEXT NOT NULL | |
+
+Индексы: `idx_products_category (category_id)`, `idx_products_published (is_published)`
+
+---
+
+### `product_images` — галерея фотографий товара
+
+Привязка изображений из `files` к товару. Первое фото по `sort_order`
+используется как обложка товара в каталоге и списке админки.
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `product_id` | INTEGER NOT NULL → `products(id)` ON DELETE CASCADE | Товар |
+| `file_id` | INTEGER NULL → `files(id)` ON DELETE SET NULL | Файл в таблице `files` |
+| `sort_order` | INTEGER NOT NULL DEFAULT 0 | Порядок в галерее |
+
+Индексы: `idx_product_images_product (product_id, sort_order)`, `idx_product_images_file (file_id)`
+
+---
 
 ### `posts` — референс-сущность
 
@@ -238,9 +306,13 @@ return function (PDO $pdo): void {
 ## Связи
 
 ```
-files  1 ── n posts             posts.cover_file_id → files.id      ON DELETE SET NULL
-users  1 ── n files             files.uploaded_by   → users.id      ON DELETE SET NULL
-users  1 ── n password_resets   password_resets.user_id → users.id  ON DELETE CASCADE
+categories 1 ── n products        products.category_id      → categories.id  ON DELETE RESTRICT
+products   1 ── n product_images  product_images.product_id → products.id    ON DELETE CASCADE
+files      1 ── n product_images  product_images.file_id    → files.id       ON DELETE SET NULL
+files      1 ── n posts           posts.cover_file_id       → files.id       ON DELETE SET NULL
+files      1 ── n pages           pages.cover_file_id       → files.id       ON DELETE SET NULL
+users      1 ── n files           files.uploaded_by         → users.id       ON DELETE SET NULL
+users      1 ── n password_resets password_resets.user_id   → users.id       ON DELETE CASCADE
 ```
 
 `login_attempts` и `settings` ни с чем не связаны: первая пишет email строкой,

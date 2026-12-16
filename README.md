@@ -104,7 +104,8 @@ php -S 127.0.0.1:8000 dev-router.php
    (см. `.gitignore`) — в репозитории лежат схема (`config/database.php`)
    и демо-контент (`database/seeds/`).
 
-5. **Наполнить базу демо-контентом** — три записи блога без обложек,
+5. **Наполнить базу демо-контентом** — записи блога без обложек, статические
+   страницы и демо-каталог (6 категорий, 30 товаров с фото, нужен PHP с GD),
    чтобы публичная часть и админка были видны сразу:
 
 ```bash
@@ -132,7 +133,7 @@ assets/css/blocks/post.css      assets/css/blocks/post-list.css
 пресет post_cover в config/images.php
 строка posts.cover_file_id в FILE_REFERENCES (config/files.php)
 маршрут 'blog' в config/routes.php
-database/seeds/demo-posts.php и bin/seed.php
+database/seeds/demo-posts.php и запись «Записи блога» в $entities (bin/seed.php)
 раздел «posts» в .docs/app/database-schema.md
 ссылки на записи в templates/admin/partials/header.tpl
 ```
