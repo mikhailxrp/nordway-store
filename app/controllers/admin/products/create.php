@@ -1,5 +1,6 @@
 <?php
 
+require_once ROOT . 'config/catalog.php';
 require_once ROOT . 'app/models/categories.php';
 require_once ROOT . 'app/models/products.php';
 require_once ROOT . 'app/validators/ProductValidator.php';
@@ -25,6 +26,8 @@ $input        = [
     'duration_days'     => '',
     'is_published'      => '1',
     'is_featured'       => '0',
+    'seasons'           => [],
+    'purposes'          => [],
 ];
 
 if (isPostTooLarge()) {
@@ -33,6 +36,17 @@ if (isPostTooLarge()) {
     if (!verifyCsrfToken($_POST['_csrf'] ?? '')) {
         abort404();
     }
+
+    $rawSeasons  = $_POST['season'] ?? [];
+    $rawPurposes = $_POST['purpose'] ?? [];
+
+    $seasonsInput = is_array($rawSeasons)
+        ? array_values(array_unique(array_map(static fn ($v): string => is_scalar($v) ? trim((string)$v) : '__invalid__', $rawSeasons)))
+        : ['__invalid__'];
+
+    $purposesInput = is_array($rawPurposes)
+        ? array_values(array_unique(array_map(static fn ($v): string => is_scalar($v) ? trim((string)$v) : '__invalid__', $rawPurposes)))
+        : ['__invalid__'];
 
     $input = [
         'name'              => trim((string)($_POST['name'] ?? '')),
@@ -50,6 +64,8 @@ if (isPostTooLarge()) {
         'duration_days'     => trim((string)($_POST['duration_days'] ?? '')),
         'is_published'      => trim((string)($_POST['is_published'] ?? '0')),
         'is_featured'       => isset($_POST['is_featured']) ? trim((string)$_POST['is_featured']) : '0',
+        'seasons'           => $seasonsInput,
+        'purposes'          => $purposesInput,
     ];
 
     $categoryId     = (int)$input['category_id'];
@@ -121,7 +137,7 @@ if (isPostTooLarge()) {
             'duration_days'     => $input['duration_days'],
             'is_published'      => (int)$input['is_published'],
             'is_featured'       => (int)$input['is_featured'],
-        ]);
+        ], $input['seasons'], $input['purposes']);
 
         foreach ($storedFileIds as $index => $fileId) {
             addProductImage($newProductId, $fileId, $index);
@@ -139,6 +155,8 @@ if (isPostTooLarge()) {
 renderTemplate('admin/pages/products/form.tpl', [
     'product'      => null,
     'categories'   => $categories,
+    'seasonsList'  => PRODUCT_SEASONS,
+    'purposesList' => PRODUCT_PURPOSES,
     'images'       => [],
     'input'        => $input,
     'errors'       => $errors,

@@ -174,6 +174,36 @@ PHP с расширением GD; без него каталог пропуск�
 
 ---
 
+### `product_seasons` — сезонность товаров
+
+Привязка товара к сезонам использования. Используется в фильтрах каталога и планировщике экипировки.
+Подписи значений хранятся в `PRODUCT_SEASONS` (`config/catalog.php`).
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `product_id` | INTEGER PK → `products(id)` ON DELETE CASCADE | Товар |
+| `season` | TEXT PK | `spring` \| `summer` \| `autumn` \| `winter` (`CHECK`) |
+
+Составной первичный ключ: `(product_id, season)`.
+Индексы: `idx_product_seasons_season (season)`
+
+---
+
+### `product_purposes` — назначение товаров
+
+Привязка товара к типам путешествий. Используется в фильтрах каталога и планировщике экипировки.
+Подписи значений хранятся в `PRODUCT_PURPOSES` (`config/catalog.php`).
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `product_id` | INTEGER PK → `products(id)` ON DELETE CASCADE | Товар |
+| `purpose` | TEXT PK | `trekking` \| `camping` \| `mountain` \| `roadtrip` (`CHECK`) |
+
+Составной первичный ключ: `(product_id, purpose)`.
+Индексы: `idx_product_purposes_purpose (purpose)`
+
+---
+
 ### `orders` — заказы покупателей
 
 Заказы, оформленные покупателями без регистрации через `/checkout`. Суммы фиксируются в рублях на сервере по актуальным ценам товаров и тарифам доставки из `config/shop.php`.
@@ -357,8 +387,10 @@ PHP с расширением GD; без него каталог пропуск�
 ```
 categories 1 ── n products        products.category_id      → categories.id  ON DELETE RESTRICT
 files      1 ── n categories      categories.image_file_id  → files.id       ON DELETE SET NULL
-products   1 ── n product_images  product_images.product_id → products.id    ON DELETE CASCADE
-files      1 ── n product_images  product_images.file_id    → files.id       ON DELETE SET NULL
+products   1 ── n product_images   product_images.product_id   → products.id    ON DELETE CASCADE
+files      1 ── n product_images   product_images.file_id      → files.id       ON DELETE SET NULL
+products   1 ── n product_seasons  product_seasons.product_id  → products.id    ON DELETE CASCADE
+products   1 ── n product_purposes product_purposes.product_id → products.id    ON DELETE CASCADE
 orders     1 ── n order_items     order_items.order_id      → orders.id      ON DELETE CASCADE
 products   1 ── n order_items     order_items.product_id    → products.id    ON DELETE SET NULL
 files      1 ── n posts           posts.cover_file_id       → files.id       ON DELETE SET NULL

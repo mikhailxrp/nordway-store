@@ -5,7 +5,10 @@
 $product['discount_percent'] и $product['meta_line'].
 */
 $productUrl     = HOST . 'product/' . $product['slug'];
-$returnTo       = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/catalog', PHP_URL_PATH) ?: '/catalog');
+$requestUri     = (string)($_SERVER['REQUEST_URI'] ?? '/catalog');
+$returnPath     = (string)(parse_url($requestUri, PHP_URL_PATH) ?: '/catalog');
+$returnQuery    = (string)(parse_url($requestUri, PHP_URL_QUERY) ?? '');
+$returnTo       = $returnQuery !== '' ? $returnPath . '?' . $returnQuery : $returnPath;
 $isHit          = !empty($product['is_featured']);
 $headingTagName = ($cardHeadingTag ?? 'h2') === 'h3' ? 'h3' : 'h2';
 ?>

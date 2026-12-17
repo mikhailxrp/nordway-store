@@ -225,7 +225,20 @@ function resolveCartReturnPath(string $candidate = '', string $referer = ''): st
             continue;
         }
 
-        return ltrim($path, '/');
+        $cleanPath = ltrim($path, '/');
+        $rawQuery  = (string)($parsed['query'] ?? '');
+
+        if ($rawQuery !== '' && !str_contains($rawQuery, "\r") && !str_contains($rawQuery, "\n") && !str_contains($rawQuery, '#')) {
+            $queryParams = [];
+            parse_str($rawQuery, $queryParams);
+            $rebuiltQuery = http_build_query($queryParams, '', '&', PHP_QUERY_RFC3986);
+
+            if ($rebuiltQuery !== '' && !str_contains($rebuiltQuery, "\r") && !str_contains($rebuiltQuery, "\n")) {
+                return $cleanPath . '?' . $rebuiltQuery;
+            }
+        }
+
+        return $cleanPath;
     }
 
     return 'cart';

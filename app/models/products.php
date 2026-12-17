@@ -1,9 +1,11 @@
 <?php
 
 /*
-Модель товаров каталога и их галереи (product_images).
+Модель товаров каталога, их галереи (product_images) и признаков (product_seasons, product_purposes).
 Только SQL через PDO с именованными параметрами.
 */
+
+require_once ROOT . 'config/catalog.php';
 
 function getAllProducts(): array
 {
@@ -62,6 +64,189 @@ function getPublishedProducts(?int $categoryId = null): array
     $stmt->execute($params);
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/*
+Собирает WHERE и типизированные PDO-параметры для выборки опубликованных товаров.
+Все ключи фильтров и значения справочников проходят через белые списки.
+*/
+function buildPublishedProductsFilter(array $filters): array
+{
+    $conditions = ['products.is_published = 1'];
+    $params     = [];
+
+    $categoryId = isset($filters['category_id']) ? (int)$filters['category_id'] : 0;
+    if ($categoryId > 0) {
+        $conditions[]           = 'products.category_id = :category_id';
+        $params[':category_id'] = ['value' => $categoryId, 'type' => PDO::PARAM_INT];
+    }
+
+    $priceMax = isset($filters['price_max']) ? (int)$filters['price_max'] : 0;
+    if ($priceMax > 0) {
+        $conditions[]         = 'products.price <= :price_max';
+        $params[':price_max'] = ['value' => $priceMax, 'type' => PDO::PARAM_INT];
+    }
+
+    $weightMax = isset($filters['weight_max']) ? (int)$filters['weight_max'] : 0;
+    if ($weightMax > 0) {
+        $conditions[]          = 'products.weight_g IS NOT NULL AND products.weight_g <= :weight_max';
+        $params[':weight_max'] = ['value' => $weightMax, 'type' => PDO::PARAM_INT];
+    }
+
+    $allowedSeasons = array_keys(PRODUCT_SEASONS);
+    $seasons        = [];
+    if (isset($filters['seasons']) && is_array($filters['seasons'])) {
+        foreach ($filters['seasons'] as $season) {
+            if (is_string($season) && in_array($season, $allowedSeasons, true)) {
+                $seasons[$season] = $season;
+            }
+        }
+    }
+
+    if ($seasons !== []) {
+        $placeholders = [];
+        $index        = 0;
+        foreach ($seasons as $season) {
+            $key            = ':season_' . $index;
+            $placeholders[] = $key;
+            $params[$key]   = ['value' => $season, 'type' => PDO::PARAM_STR];
+            $index++;
+        }
+        $conditions[] = 'EXISTS (SELECT 1 FROM product_seasons ps WHERE ps.product_id = products.id AND ps.season IN ('
+            . implode(', ', $placeholders) . '))';
+    }
+
+    $allowedPurposes = array_keys(PRODUCT_PURPOSES);
+    $purposes        = [];
+    if (isset($filters['purposes']) && is_array($filters['purposes'])) {
+        foreach ($filters['purposes'] as $purpose) {
+            if (is_string($purpose) && in_array($purpose, $allowedPurposes, true)) {
+                $purposes[$purpose] = $purpose;
+            }
+        }
+    }
+
+    if ($purposes !== []) {
+        $placeholders = [];
+        $index        = 0;
+        foreach ($purposes as $purpose) {
+            $key            = ':purpose_' . $index;
+            $placeholders[] = $key;
+            $params[$key]   = ['value' => $purpose, 'type' => PDO::PARAM_STR];
+            $index++;
+        }
+        $conditions[] = 'EXISTS (SELECT 1 FROM product_purposes pp WHERE pp.product_id = products.id AND pp.purpose IN ('
+            . implode(', ', $placeholders) . '))';
+    }
+
+    return [
+        'where'  => 'WHERE ' . implode(' AND ', $conditions),
+        'params' => $params,
+    ];
+}
+
+function findPublishedProducts(array $filters, int $limit, int $offset): array
+{
+    $pdo    = getDB();
+    $filter = buildPublishedProductsFilter($filters);
+
+    $sortKey = is_string($filters['sort'] ?? null) ? $filters['sort'] : 'new';
+    $orderBy = CATALOG_SORTS[$sortKey]['order_by'] ?? CATALOG_SORTS['new']['order_by'];
+
+    $stmt = $pdo->prepare(
+        'SELECT products.id, products.category_id, products.name, products.slug, products.sku,
+                products.short_description, products.price, products.old_price,
+                products.weight_g, products.volume_l, products.material,
+                products.waterproof_mm, products.duration_days, products.is_featured,
+                categories.name AS category_name, categories.slug AS category_slug,
+                (
+                    SELECT files.variants
+                    FROM product_images
+                    INNER JOIN files ON files.id = product_images.file_id
+                    WHERE product_images.product_id = products.id
+                    ORDER BY product_images.sort_order ASC, product_images.id ASC
+                    LIMIT 1
+                ) AS cover_variants
+         FROM products
+         INNER JOIN categories ON categories.id = products.category_id
+         ' . $filter['where'] . '
+         ORDER BY ' . $orderBy . '
+         LIMIT :limit OFFSET :offset'
+    );
+
+    foreach ($filter['params'] as $key => $param) {
+        $stmt->bindValue($key, $param['value'], $param['type']);
+    }
+
+    $stmt->bindValue(':limit', max(1, $limit), PDO::PARAM_INT);
+    $stmt->bindValue(':offset', max(0, $offset), PDO::PARAM_INT);
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function countFilteredPublishedProducts(array $filters): int
+{
+    $pdo    = getDB();
+    $filter = buildPublishedProductsFilter($filters);
+
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*)
+         FROM products
+         ' . $filter['where']
+    );
+
+    foreach ($filter['params'] as $key => $param) {
+        $stmt->bindValue($key, $param['value'], $param['type']);
+    }
+
+    $stmt->execute();
+
+    return (int)$stmt->fetchColumn();
+}
+
+function getPublishedPriceWeightBounds(?int $categoryId = null): array
+{
+    $pdo    = getDB();
+    $where  = 'WHERE is_published = 1';
+    $params = [];
+
+    if ($categoryId !== null && $categoryId > 0) {
+        $where                 .= ' AND category_id = :category_id';
+        $params[':category_id'] = $categoryId;
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT MIN(price) AS min_price,
+                MAX(price) AS max_price,
+                MIN(weight_g) AS min_weight_g,
+                MAX(weight_g) AS max_weight_g
+         FROM products
+         ' . $where
+    );
+
+    foreach ($params as $key => $value) {
+        $stmt->bindValue($key, $value, PDO::PARAM_INT);
+    }
+
+    $stmt->execute();
+    $row = $stmt->fetch(PDO::FETCH_ASSOC);
+
+    if ($row === false) {
+        return [
+            'min_price'    => null,
+            'max_price'    => null,
+            'min_weight_g' => null,
+            'max_weight_g' => null,
+        ];
+    }
+
+    return [
+        'min_price'    => $row['min_price'] !== null ? (int)$row['min_price'] : null,
+        'max_price'    => $row['max_price'] !== null ? (int)$row['max_price'] : null,
+        'min_weight_g' => $row['min_weight_g'] !== null ? (int)$row['min_weight_g'] : null,
+        'max_weight_g' => $row['max_weight_g'] !== null ? (int)$row['max_weight_g'] : null,
+    ];
 }
 
 function getFeaturedProducts(int $limit = 4): array
@@ -264,54 +449,95 @@ function isProductSkuTaken(string $sku, int $excludeId = 0): bool
     return $existing !== false && (int)$existing['id'] !== $excludeId;
 }
 
-function createProduct(array $data): int
+function createProduct(array $data, array $seasons = [], array $purposes = []): int
 {
-    $pdo  = getDB();
-    $stmt = $pdo->prepare(
-        'INSERT INTO products (
-            category_id, name, slug, sku, short_description, description,
-            price, old_price, weight_g, volume_l, material, waterproof_mm,
-            duration_days, is_published, is_featured, created_at, updated_at
-         ) VALUES (
-            :category_id, :name, :slug, :sku, :short_description, :description,
-            :price, :old_price, :weight_g, :volume_l, :material, :waterproof_mm,
-            :duration_days, :is_published, :is_featured, datetime(\'now\'), datetime(\'now\')
-         )'
-    );
+    $pdo                = getDB();
+    $startedTransaction = !$pdo->inTransaction();
 
-    bindProductParams($stmt, $data);
-    $stmt->execute();
+    if ($startedTransaction) {
+        $pdo->beginTransaction();
+    }
 
-    return (int)$pdo->lastInsertId();
+    try {
+        $stmt = $pdo->prepare(
+            'INSERT INTO products (
+                category_id, name, slug, sku, short_description, description,
+                price, old_price, weight_g, volume_l, material, waterproof_mm,
+                duration_days, is_published, is_featured, created_at, updated_at
+             ) VALUES (
+                :category_id, :name, :slug, :sku, :short_description, :description,
+                :price, :old_price, :weight_g, :volume_l, :material, :waterproof_mm,
+                :duration_days, :is_published, :is_featured, datetime(\'now\'), datetime(\'now\')
+             )'
+        );
+
+        bindProductParams($stmt, $data);
+        $stmt->execute();
+
+        $productId = (int)$pdo->lastInsertId();
+        saveProductAttributes($productId, $seasons, $purposes);
+
+        if ($startedTransaction) {
+            $pdo->commit();
+        }
+
+        return $productId;
+    } catch (Throwable $e) {
+        if ($startedTransaction && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
 }
 
-function updateProduct(int $id, array $data): void
+function updateProduct(int $id, array $data, ?array $seasons = null, ?array $purposes = null): void
 {
-    $pdo  = getDB();
-    $stmt = $pdo->prepare(
-        'UPDATE products
-         SET category_id = :category_id,
-             name = :name,
-             slug = :slug,
-             sku = :sku,
-             short_description = :short_description,
-             description = :description,
-             price = :price,
-             old_price = :old_price,
-             weight_g = :weight_g,
-             volume_l = :volume_l,
-             material = :material,
-             waterproof_mm = :waterproof_mm,
-             duration_days = :duration_days,
-             is_published = :is_published,
-             is_featured = :is_featured,
-             updated_at = datetime(\'now\')
-         WHERE id = :id'
-    );
+    $pdo                = getDB();
+    $startedTransaction = !$pdo->inTransaction();
 
-    bindProductParams($stmt, $data);
-    $stmt->bindValue(':id', $id, PDO::PARAM_INT);
-    $stmt->execute();
+    if ($startedTransaction) {
+        $pdo->beginTransaction();
+    }
+
+    try {
+        $stmt = $pdo->prepare(
+            'UPDATE products
+             SET category_id = :category_id,
+                 name = :name,
+                 slug = :slug,
+                 sku = :sku,
+                 short_description = :short_description,
+                 description = :description,
+                 price = :price,
+                 old_price = :old_price,
+                 weight_g = :weight_g,
+                 volume_l = :volume_l,
+                 material = :material,
+                 waterproof_mm = :waterproof_mm,
+                 duration_days = :duration_days,
+                 is_published = :is_published,
+                 is_featured = :is_featured,
+                 updated_at = datetime(\'now\')
+             WHERE id = :id'
+        );
+
+        bindProductParams($stmt, $data);
+        $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+        $stmt->execute();
+
+        if ($seasons !== null || $purposes !== null) {
+            saveProductAttributes($id, $seasons ?? [], $purposes ?? []);
+        }
+
+        if ($startedTransaction) {
+            $pdo->commit();
+        }
+    } catch (Throwable $e) {
+        if ($startedTransaction && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
 }
 
 function bindProductParams(PDOStatement $stmt, array $data): void
@@ -338,6 +564,104 @@ function deleteProduct(int $id): void
     $pdo  = getDB();
     $stmt = $pdo->prepare('DELETE FROM products WHERE id = :id');
     $stmt->execute([':id' => $id]);
+}
+
+/* ── Признаки товара: сезонность и назначение ─────────────────── */
+
+function getProductSeasons(int $productId): array
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'SELECT season
+         FROM product_seasons
+         WHERE product_id = :product_id
+         ORDER BY season ASC'
+    );
+    $stmt->execute([':product_id' => $productId]);
+
+    return array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+}
+
+function getProductPurposes(int $productId): array
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'SELECT purpose
+         FROM product_purposes
+         WHERE product_id = :product_id
+         ORDER BY purpose ASC'
+    );
+    $stmt->execute([':product_id' => $productId]);
+
+    return array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+}
+
+function saveProductAttributes(int $productId, array $seasons, array $purposes): void
+{
+    $allowedSeasons  = array_keys(PRODUCT_SEASONS);
+    $allowedPurposes = array_keys(PRODUCT_PURPOSES);
+
+    $cleanSeasons = [];
+    foreach ($seasons as $season) {
+        if (is_string($season) && in_array($season, $allowedSeasons, true)) {
+            $cleanSeasons[$season] = $season;
+        }
+    }
+
+    $cleanPurposes = [];
+    foreach ($purposes as $purpose) {
+        if (is_string($purpose) && in_array($purpose, $allowedPurposes, true)) {
+            $cleanPurposes[$purpose] = $purpose;
+        }
+    }
+
+    $pdo                = getDB();
+    $startedTransaction = !$pdo->inTransaction();
+
+    if ($startedTransaction) {
+        $pdo->beginTransaction();
+    }
+
+    try {
+        $deleteSeasons = $pdo->prepare('DELETE FROM product_seasons WHERE product_id = :product_id');
+        $deleteSeasons->execute([':product_id' => $productId]);
+
+        if ($cleanSeasons !== []) {
+            $insertSeason = $pdo->prepare(
+                'INSERT INTO product_seasons (product_id, season) VALUES (:product_id, :season)'
+            );
+            foreach ($cleanSeasons as $season) {
+                $insertSeason->execute([
+                    ':product_id' => $productId,
+                    ':season'     => $season,
+                ]);
+            }
+        }
+
+        $deletePurposes = $pdo->prepare('DELETE FROM product_purposes WHERE product_id = :product_id');
+        $deletePurposes->execute([':product_id' => $productId]);
+
+        if ($cleanPurposes !== []) {
+            $insertPurpose = $pdo->prepare(
+                'INSERT INTO product_purposes (product_id, purpose) VALUES (:product_id, :purpose)'
+            );
+            foreach ($cleanPurposes as $purpose) {
+                $insertPurpose->execute([
+                    ':product_id' => $productId,
+                    ':purpose'    => $purpose,
+                ]);
+            }
+        }
+
+        if ($startedTransaction) {
+            $pdo->commit();
+        }
+    } catch (Throwable $e) {
+        if ($startedTransaction && $pdo->inTransaction()) {
+            $pdo->rollBack();
+        }
+        throw $e;
+    }
 }
 
 /* ── Галерея изображений товара (product_images) ──────────────── */

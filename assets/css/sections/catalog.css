@@ -69,6 +69,10 @@
 		transform: translateX(-100%);
 		transition: transform var(--transition-base);
 		box-shadow: var(--shadow-xl);
+
+		@media (prefers-reduced-motion: reduce) {
+			transition: none;
+		}
 	}
 }
 
@@ -147,6 +151,10 @@
 	cursor: pointer;
 	text-align: left;
 	transition: background-color var(--transition-fast), color var(--transition-fast);
+
+	@media (pointer: coarse) {
+		min-height: 44px;
+	}
 }
 
 .catalog-sidebar__cat-btn:hover {
@@ -172,6 +180,33 @@
 	gap: 2px;
 }
 
+.catalog-sidebar__checks .control {
+	@media (pointer: coarse) {
+		min-height: 44px;
+	}
+}
+
+.catalog-filters__fieldset {
+	border: 0;
+	padding: 0;
+	margin: 0;
+}
+
+.catalog-filters__fieldset .catalog-filters__heading {
+	padding: 0;
+	margin-bottom: var(--space-2);
+}
+
+.catalog-filters__actions {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.catalog-filters__group[hidden] {
+	display: none;
+}
+
 /* ── Правая рабочая область каталога ─────────────────────── */
 
 .catalog-content {
@@ -179,6 +214,22 @@
 	flex-direction: column;
 	gap: var(--space-5);
 	min-width: 0;
+}
+
+.catalog-results {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+	transition: opacity 180ms ease;
+
+	@media (prefers-reduced-motion: reduce) {
+		transition: none;
+	}
+}
+
+.catalog-results.is-loading {
+	opacity: 0.45;
+	pointer-events: none;
 }
 
 .catalog-toolbar {
@@ -251,6 +302,17 @@
 
 .catalog-chips[hidden] {
 	display: none;
+}
+
+.catalog-chips .chip {
+	@media (pointer: coarse) {
+		min-height: 44px;
+	}
+}
+
+.catalog-chips .chip--active:hover {
+	color: var(--chip-active-color);
+	opacity: 0.9;
 }
 
 .catalog-grid {

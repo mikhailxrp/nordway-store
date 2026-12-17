@@ -5,6 +5,8 @@
 Флаги существования категории и уникальности slug/SKU передаёт контроллер.
 */
 
+require_once ROOT . 'config/catalog.php';
+
 function validateProductData(
     array $data,
     bool $categoryExists = true,
@@ -105,6 +107,34 @@ function validateProductData(
 
     if (!in_array($isFeatured, ['0', '1'], true)) {
         $errors['is_featured'] = 'Выберите корректное значение флага «Хит продаж»';
+    }
+
+    $allowedSeasons = array_keys(PRODUCT_SEASONS);
+    if (array_key_exists('seasons', $data)) {
+        if (!is_array($data['seasons'])) {
+            $errors['seasons'] = 'Выберите корректные сезоны';
+        } else {
+            foreach ($data['seasons'] as $season) {
+                if (!is_string($season) || !in_array($season, $allowedSeasons, true)) {
+                    $errors['seasons'] = 'Выберите корректные сезоны';
+                    break;
+                }
+            }
+        }
+    }
+
+    $allowedPurposes = array_keys(PRODUCT_PURPOSES);
+    if (array_key_exists('purposes', $data)) {
+        if (!is_array($data['purposes'])) {
+            $errors['purposes'] = 'Выберите корректные назначения';
+        } else {
+            foreach ($data['purposes'] as $purpose) {
+                if (!is_string($purpose) || !in_array($purpose, $allowedPurposes, true)) {
+                    $errors['purposes'] = 'Выберите корректные назначения';
+                    break;
+                }
+            }
+        }
     }
 
     return $errors;

@@ -57,6 +57,13 @@
 - → `catalog.html?page=…` — пагинация и форма поиска в шапке
 - → `admin/login.html` — ссылка «Панель управления» в подвале
 
+**Отличия реализации (Phase 4, `/catalog`, `/catalog/{slug}`):**
+- Фильтрация и сортировка выполняются на сервере через `<form method="get">` (`price_max`, `weight_max`, `season[]`, `purpose[]`, `sort`, `page`); поверх этого `catalog-filters.js` обеспечивает мобильный drawer и плавное прогрессивное обновление HTML через `fetch` + `history.pushState` (при отключённом JS работают обычные ссылки и `<noscript>` кнопка «Показать»).
+- Сезонов 4 (`spring` Весна, `summer` Лето, `autumn` Осень, `winter` Зима) вместо 3 в прототипе; назначений 4 (добавлено `roadtrip` «Автопутешествие»).
+- Сортировка: `new` (Сначала новинки), `price_asc`, `price_desc`, `weight_asc` (без «по популярности» и «по рейтингу»).
+- Категории в сайдбаре — ссылки на `/catalog` и `/catalog/{slug}` с сохранением фильтров и сортировки; чипы — ссылки, снимающие отдельное значение.
+- Блоки прототипа, не входящие в Phase 4, не выводятся: `.catalog-planner-cta`, тумблер «Только в наличии», поиск в шапке, избранное/сравнение и статус «Нет в наличии» на карточках.
+
 ---
 
 ### Страница товара — `prototypes/product.html`
@@ -252,7 +259,7 @@
 - `store-nav.js` (`initStoreNav`) — закрытие полосы доставки (`[data-bar-close]`), дропдауны шапки (`[data-dropdown-toggle]`), поиск (`[data-search-toggle]`), плавное мобильное меню (`[data-mobile-nav-open]`).
 - `hero-slider.js` (`initHeroSlider`) — плавный кроссфейд слайдов Hero (`[data-hero-slider]`) по точкам, стрелкам клавиатуры и с автосменой.
 - `store-actions.js` (`initStoreActions`) — добавление в корзину (`[data-add-to-cart]`), избранное (`[data-wishlist-toggle]`), сравнение (`[data-compare-toggle]`), форма подписки (`[data-newsletter-form]`).
-- `catalog-filters.js` (`initCatalogFilters`) — живая фильтрация, сортировка, удаляемые чипы и мобильный drawer фильтров в `catalog.html` (`[data-catalog]`).
+- `catalog-filters.js` (`initCatalogFilters`) — мобильный drawer фильтров и плавное прогрессивное обновление каталога через `fetch` + `history.pushState` при изменении фильтров, сортировки, категорий, чипов и пагинации (`[data-catalog]`, `[data-catalog-form]`, `[data-catalog-results]`, `[data-catalog-link]`).
 - `product-page.js` (`initProductPage`) — миниатюры галереи и зум, переключение объёма/цвета с пересчётом цены и артикула, форма «Купить в 1 клик» в `product.html`.
 - `gear-planner.js` (`initGearPlanner`) — пересчёт веса и бюджета, отметка «Уже есть», замена позиции через модалку, добавление обязательной позиции, чек-лист готовности в `planner.html` (`[data-planner]`).
 - `admin-ui.js` (`initAdminUi`) — мобильный сайдбар админки, поиск/фильтрация и массовый выбор товаров в `admin/products.html`, добавление/удаление модификаций в `admin/product-form.html`, демо-валидация форм.

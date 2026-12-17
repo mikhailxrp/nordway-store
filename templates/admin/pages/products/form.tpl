@@ -321,6 +321,41 @@ $actionUrl   = $isEdit
 							<?php endif; ?>
 						</div>
 					</section>
+
+					<section class="admin-panel" aria-labelledby="form-attributes-heading">
+						<h2 class="admin-panel__title" id="form-attributes-heading">Сезонность и назначение</h2>
+						<p class="text-small">Используются в фильтрах каталога и планировщике экипировки.</p>
+
+						<fieldset class="planner-form__fieldset">
+							<legend class="planner-form__legend">Сезонность</legend>
+							<div class="admin-check-grid">
+								<?php foreach ($seasonsList as $seasonKey => $seasonLabel): ?>
+									<label class="control">
+										<input class="control__input" type="checkbox" name="season[]" value="<?= e($seasonKey) ?>"<?= in_array($seasonKey, $input['seasons'], true) ? ' checked' : '' ?>>
+										<span><?= e($seasonLabel) ?></span>
+									</label>
+								<?php endforeach; ?>
+							</div>
+							<?php if (isset($errors['seasons'])): ?>
+								<span class="field__error" role="alert"><?= e($errors['seasons']) ?></span>
+							<?php endif; ?>
+						</fieldset>
+
+						<fieldset class="planner-form__fieldset">
+							<legend class="planner-form__legend">Назначение</legend>
+							<div class="admin-check-grid">
+								<?php foreach ($purposesList as $purposeKey => $purposeLabel): ?>
+									<label class="control">
+										<input class="control__input" type="checkbox" name="purpose[]" value="<?= e($purposeKey) ?>"<?= in_array($purposeKey, $input['purposes'], true) ? ' checked' : '' ?>>
+										<span><?= e($purposeLabel) ?></span>
+									</label>
+								<?php endforeach; ?>
+							</div>
+							<?php if (isset($errors['purposes'])): ?>
+								<span class="field__error" role="alert"><?= e($errors['purposes']) ?></span>
+							<?php endif; ?>
+						</fieldset>
+					</section>
 				</div>
 			</div>
 		</form>
