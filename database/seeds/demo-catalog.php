@@ -69,7 +69,13 @@ return [
             'material'          => 'Nylon Ripstop 210D',
             'waterproof_mm'     => 1500,
             'duration_days'     => '1–3 дня',
-            'images'            => ['backpack-weekend-45.webp'],
+            'images'            => [
+                'backpack-weekend-45.webp',
+                'backpack-traverse-65-back.webp',
+                'backpack-traverse-65-hardware.webp',
+                'backpack-traverse-65-dwr.webp',
+                'backpack-traverse-65-lifestyle.webp',
+            ],
         ],
         [
             'category'          => 'tents',
@@ -245,7 +251,13 @@ return [
             'material'          => 'Nylon Ripstop 210D',
             'waterproof_mm'     => 1500,
             'duration_days'     => '1 день',
-            'images'            => ['backpack-daypack-28.webp'],
+            'images'            => [
+                'backpack-daypack-28.webp',
+                'backpack-traverse-65-back.webp',
+                'backpack-traverse-65-hardware.webp',
+                'backpack-traverse-65-dwr.webp',
+                'backpack-traverse-65-lifestyle.webp',
+            ],
         ],
         [
             'category'          => 'backpacks',
@@ -261,7 +273,13 @@ return [
             'material'          => 'Nylon Ripstop 420D',
             'waterproof_mm'     => 2000,
             'duration_days'     => '1–2 дня',
-            'images'            => ['backpack-summit-35.webp'],
+            'images'            => [
+                'backpack-summit-35.webp',
+                'backpack-traverse-65-back.webp',
+                'backpack-traverse-65-hardware.webp',
+                'backpack-traverse-65-dwr.webp',
+                'backpack-traverse-65-lifestyle.webp',
+            ],
         ],
         [
             'category'          => 'backpacks',
@@ -277,7 +295,13 @@ return [
             'material'          => 'Cordura 500D',
             'waterproof_mm'     => 3000,
             'duration_days'     => '14+ дней',
-            'images'            => ['backpack-expedition-80.webp'],
+            'images'            => [
+                'backpack-expedition-80.webp',
+                'backpack-traverse-65-back.webp',
+                'backpack-traverse-65-hardware.webp',
+                'backpack-traverse-65-dwr.webp',
+                'backpack-traverse-65-lifestyle.webp',
+            ],
         ],
         [
             'category'          => 'tents',

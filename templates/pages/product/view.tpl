@@ -1,9 +1,12 @@
 <?php
+require_once ROOT . 'app/services/compare.php';
+
 $pageTitle       = $product['name'] . ' — NORDWAY';
 $pageDescription = $product['short_description'] !== ''
 	? (string)$product['short_description']
 	: $product['name'] . ' в каталоге туристического снаряжения NORDWAY.';
 $primaryImage    = $images[0] ?? null;
+$isCompared      = isInCompare((int)$product['id']);
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -53,6 +56,7 @@ $primaryImage    = $images[0] ?? null;
 									aria-pressed="<?= $index === 0 ? 'true' : 'false' ?>"
 									data-gallery-thumb
 									data-src="<?= e($img['full']['src']) ?>"
+									data-srcset="<?= e($img['full']['srcset']) ?>"
 									data-alt="<?= e($img['alt']) ?>"
 									aria-label="Фото <?= (int)($index + 1) ?>">
 									<?php if ($img['thumb'] !== null): ?>
@@ -70,10 +74,12 @@ $primaryImage    = $images[0] ?? null;
 						</div>
 					<?php endif; ?>
 
-					<div class="product-gallery__stage">
+					<div class="product-gallery__stage" data-gallery-stage>
 						<?php if ($primaryImage !== null): ?>
 							<img class="product-gallery__stage-img"
 								src="<?= e($primaryImage['full']['src']) ?>"
+								srcset="<?= e($primaryImage['full']['srcset']) ?>"
+								sizes="(min-width: 1025px) 620px, 94vw"
 								alt="<?= e($primaryImage['alt']) ?>"
 								width="<?= (int)$primaryImage['full']['width'] ?>"
 								height="<?= (int)$primaryImage['full']['height'] ?>"
@@ -191,6 +197,23 @@ $primaryImage    = $images[0] ?? null;
 							<span>В корзину</span>
 						</button>
 					</form>
+
+					<div class="product-buy-box__secondary-row">
+						<form method="post" action="<?= HOST ?>compare/<?= $isCompared ? 'remove' : 'add' ?>">
+							<?= csrfField() ?>
+							<input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>">
+							<input type="hidden" name="return_to" value="/product/<?= e($product['slug']) ?>">
+							<button class="btn btn--ghost btn--sm<?= $isCompared ? ' is-active' : '' ?>" type="submit" aria-pressed="<?= $isCompared ? 'true' : 'false' ?>">
+								<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+									<path d="M18 20V10M12 20V4M6 20v-6"></path>
+								</svg>
+								<span><?= $isCompared ? 'Убрать из сравнения' : 'Сравнить модель' ?></span>
+							</button>
+						</form>
+						<?php if ($isCompared): ?>
+							<a class="btn btn--link btn--sm" href="<?= HOST ?>compare">Перейти к сравнению</a>
+						<?php endif; ?>
+					</div>
 				</div>
 			</section>
 

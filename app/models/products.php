@@ -157,6 +157,50 @@ function buildPublishedProductsFilter(array $filters): array
             . implode(', ', $placeholders) . '))';
     }
 
+    $rawQuery = isset($filters['q']) && is_string($filters['q']) ? trim($filters['q']) : '';
+    if ($rawQuery !== '') {
+        $normalizedQuery = preg_replace('/\s+/u', ' ', $rawQuery) ?? $rawQuery;
+        if (mb_strlen($normalizedQuery, 'UTF-8') > 100) {
+            $normalizedQuery = trim(mb_substr($normalizedQuery, 0, 100, 'UTF-8'));
+        }
+
+        if (mb_strlen($normalizedQuery, 'UTF-8') >= 2) {
+            $words = preg_split('/\s+/u', $normalizedQuery, -1, PREG_SPLIT_NO_EMPTY) ?: [];
+
+            foreach ($words as $wordIndex => $word) {
+                $wordLower = mb_strtolower($word, 'UTF-8');
+                $escaped   = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $wordLower);
+                $pattern   = '%' . $escaped . '%';
+
+                $nameKey = ':q_' . $wordIndex . '_name';
+                $skuKey  = ':q_' . $wordIndex . '_sku';
+                $descKey = ':q_' . $wordIndex . '_desc';
+                $catKey  = ':q_' . $wordIndex . '_cat';
+                $varKey  = ':q_' . $wordIndex . '_vsku';
+
+                $params[$nameKey] = ['value' => $pattern, 'type' => PDO::PARAM_STR];
+                $params[$skuKey]  = ['value' => $pattern, 'type' => PDO::PARAM_STR];
+                $params[$descKey] = ['value' => $pattern, 'type' => PDO::PARAM_STR];
+                $params[$catKey]  = ['value' => $pattern, 'type' => PDO::PARAM_STR];
+                $params[$varKey]  = ['value' => $pattern, 'type' => PDO::PARAM_STR];
+
+                $conditions[] = "(
+                    nw_lower(products.name) LIKE {$nameKey} ESCAPE '\\'
+                    OR nw_lower(products.sku) LIKE {$skuKey} ESCAPE '\\'
+                    OR nw_lower(products.short_description) LIKE {$descKey} ESCAPE '\\'
+                    OR nw_lower(categories.name) LIKE {$catKey} ESCAPE '\\'
+                    OR EXISTS (
+                        SELECT 1
+                        FROM product_variants pv
+                        WHERE pv.product_id = products.id
+                          AND pv.is_active = 1
+                          AND nw_lower(pv.sku) LIKE {$varKey} ESCAPE '\\'
+                    )
+                )";
+            }
+        }
+    }
+
     return [
         'where'  => 'WHERE ' . implode(' AND ', $conditions),
         'params' => $params,
@@ -217,6 +261,7 @@ function countFilteredPublishedProducts(array $filters): int
     $stmt = $pdo->prepare(
         'SELECT COUNT(*)
          FROM products
+         INNER JOIN categories ON categories.id = products.category_id
          ' . $filter['where']
     );
 
@@ -432,8 +477,10 @@ function getPublishedProductsByIds(array $ids): array
     }
 
     $stmt = $pdo->prepare(
-        'SELECT products.id, products.name, products.slug, products.sku,
-                products.price, products.old_price, products.weight_g,
+        'SELECT products.id, products.category_id, products.name, products.slug, products.sku,
+                products.price, products.old_price, products.weight_g, products.volume_l,
+                products.material, products.waterproof_mm, products.duration_days,
+                categories.name AS category_name, categories.slug AS category_slug,
                 (
                     SELECT files.variants
                     FROM product_images
@@ -449,6 +496,7 @@ function getPublishedProductsByIds(array $ids): array
                       AND product_variants.is_active = 1
                 ) AS has_variants
          FROM products
+         INNER JOIN categories ON categories.id = products.category_id
          WHERE products.is_published = 1
            AND products.id IN (' . implode(', ', $placeholders) . ')'
     );
@@ -666,6 +714,102 @@ function getProductPurposes(int $productId): array
     $stmt->execute([':product_id' => $productId]);
 
     return array_map('strval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+}
+
+function getProductSeasonsByIds(array $productIds): array
+{
+    $cleanIds = [];
+    foreach ($productIds as $id) {
+        $intId = (int)$id;
+        if ($intId > 0) {
+            $cleanIds[$intId] = $intId;
+        }
+    }
+
+    if ($cleanIds === []) {
+        return [];
+    }
+
+    $pdo          = getDB();
+    $placeholders = [];
+    $params       = [];
+    $index        = 0;
+
+    foreach ($cleanIds as $intId) {
+        $key            = ':pid_' . $index;
+        $placeholders[] = $key;
+        $params[$key]   = $intId;
+        $index++;
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT product_id, season
+         FROM product_seasons
+         WHERE product_id IN (' . implode(', ', $placeholders) . ')
+         ORDER BY product_id ASC, season ASC'
+    );
+
+    foreach ($params as $key => $value) {
+        $stmt->bindValue($key, $value, PDO::PARAM_INT);
+    }
+
+    $stmt->execute();
+
+    $byProduct = [];
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $pid               = (int)$row['product_id'];
+        $byProduct[$pid][] = (string)$row['season'];
+    }
+
+    return $byProduct;
+}
+
+function getProductPurposesByIds(array $productIds): array
+{
+    $cleanIds = [];
+    foreach ($productIds as $id) {
+        $intId = (int)$id;
+        if ($intId > 0) {
+            $cleanIds[$intId] = $intId;
+        }
+    }
+
+    if ($cleanIds === []) {
+        return [];
+    }
+
+    $pdo          = getDB();
+    $placeholders = [];
+    $params       = [];
+    $index        = 0;
+
+    foreach ($cleanIds as $intId) {
+        $key            = ':pid_' . $index;
+        $placeholders[] = $key;
+        $params[$key]   = $intId;
+        $index++;
+    }
+
+    $stmt = $pdo->prepare(
+        'SELECT product_id, purpose
+         FROM product_purposes
+         WHERE product_id IN (' . implode(', ', $placeholders) . ')
+         ORDER BY product_id ASC, purpose ASC'
+    );
+
+    foreach ($params as $key => $value) {
+        $stmt->bindValue($key, $value, PDO::PARAM_INT);
+    }
+
+    $stmt->execute();
+
+    $byProduct = [];
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+        $pid               = (int)$row['product_id'];
+        $byProduct[$pid][] = (string)$row['purpose'];
+    }
+
+    return $byProduct;
 }
 
 function saveProductAttributes(int $productId, array $seasons, array $purposes): void

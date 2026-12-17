@@ -29,6 +29,12 @@ function getDB(): PDO
     $pdo->exec('PRAGMA foreign_keys = ON');
     $pdo->exec('PRAGMA journal_mode = WAL');
 
+    $pdo->sqliteCreateFunction(
+        'nw_lower',
+        static fn (?string $value): ?string => $value === null ? null : mb_strtolower($value, 'UTF-8'),
+        1
+    );
+
     assertSchemaIsUpToDate($pdo);
 
     return $pdo;

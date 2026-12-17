@@ -47,13 +47,28 @@ function storeUploadedImage(array $uploadedFile, string $presetName, int $upload
     $variants    = [];
     $savedPaths  = [];
     $storedBytes = 0;
+    $fitMode     = (string)($preset['fit'] ?? 'cover');
 
     foreach ($preset['variants'] as $variantName => $size) {
-        $variants[$variantName] = ['width' => $size['width'], 'height' => $size['height'], 'files' => []];
+        if ($fitMode === 'contain') {
+            [$cssWidth, $cssHeight] = calculateContainSize(
+                imagesx($source),
+                imagesy($source),
+                (int)$size['width'],
+                (int)$size['height']
+            );
+        } else {
+            $cssWidth  = (int)$size['width'];
+            $cssHeight = (int)$size['height'];
+        }
+
+        $variants[$variantName] = ['width' => $cssWidth, 'height' => $cssHeight, 'files' => []];
 
         foreach (IMAGE_DENSITIES as $density) {
             $relativePath = $relativeDir . $baseName . '-' . $variantName . '@' . $density . 'x.webp';
-            $resized      = cropImageToCover($source, $size['width'] * $density, $size['height'] * $density);
+            $resized      = $fitMode === 'contain'
+                ? resizeImageToContain($source, $cssWidth * $density, $cssHeight * $density)
+                : cropImageToCover($source, $cssWidth * $density, $cssHeight * $density);
 
             if (!saveImageFile($resized, ROOT . $relativePath, $preset)) {
                 app_write_error_log('Image', 'Не удалось сохранить ' . $relativePath, __FILE__, __LINE__);
@@ -141,13 +156,19 @@ function getImageVariant(?string $variantsJson, string $variantName): ?array
     }
 
     $srcset = [];
+    $srcUrl = '';
 
     foreach ($variant['files'] as $density => $relativePath) {
-        $srcset[] = HOST . $relativePath . ' ' . ((int)$variant['width'] * (int)$density) . 'w';
+        $version = is_file(ROOT . $relativePath) ? '?v=' . filemtime(ROOT . $relativePath) : '';
+        $url     = HOST . $relativePath . $version;
+        if ((string)$density === '1') {
+            $srcUrl = $url;
+        }
+        $srcset[] = $url . ' ' . ((int)$variant['width'] * (int)$density) . 'w';
     }
 
     return [
-        'src'    => HOST . $variant['files']['1'],
+        'src'    => $srcUrl !== '' ? $srcUrl : HOST . $variant['files']['1'],
         'srcset' => implode(', ', $srcset),
         'width'  => (int)$variant['width'],
         'height' => (int)$variant['height'],
@@ -222,6 +243,44 @@ function applyExifOrientation(GdImage $image, int $orientation): GdImage
     }
 
     return $image;
+}
+
+/*
+Рассчитывает размеры для пропорционального вписывания исходника
+в прямоугольник maxWidth × maxHeight без обрезки.
+*/
+function calculateContainSize(int $sourceWidth, int $sourceHeight, int $maxWidth, int $maxHeight): array
+{
+    $scale = min($maxWidth / max(1, $sourceWidth), $maxHeight / max(1, $sourceHeight));
+
+    return [
+        max(1, (int)round($sourceWidth * $scale)),
+        max(1, (int)round($sourceHeight * $scale)),
+    ];
+}
+
+/*
+Пропорционально масштабирует весь исходник до targetWidth × targetHeight
+без обрезки краёв. Прозрачность PNG и WebP сохраняется.
+*/
+function resizeImageToContain(GdImage $source, int $targetWidth, int $targetHeight): GdImage
+{
+    $sourceWidth  = imagesx($source);
+    $sourceHeight = imagesy($source);
+
+    $target = imagecreatetruecolor($targetWidth, $targetHeight);
+
+    imagealphablending($target, false);
+    imagesavealpha($target, true);
+    imagefill($target, 0, 0, imagecolorallocatealpha($target, 0, 0, 0, 127));
+
+    imagecopyresampled(
+        $target, $source,
+        0, 0, 0, 0,
+        $targetWidth, $targetHeight, $sourceWidth, $sourceHeight
+    );
+
+    return $target;
 }
 
 /*

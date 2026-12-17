@@ -31,10 +31,11 @@
 - → `product.html` (и `#delivery`) — карточки бестселлеров, мобильное меню, ссылки в подвале
 - → `admin/login.html` — ссылка «Панель управления» в подвале
 
-**Отличия реализации (Phase 3, Phase 6, `/`):**
+**Отличия реализации (Phase 3, Phase 6, Phase 7, `/`):**
 - Секции «Готовые комплекты» (`.home-kits`), «Туристический журнал» (`.home-journal`) и подписка (`.newsletter-strip`) не выводятся (вынесены за пределы базового функционала).
 - Форма `.planner-widget__form` отправляет GET на `/planner` с именами полей планировщика `trip_type`, `season`, `duration`, `budget` (вместо `trip`/`days` прототипа) и значениями из `config/catalog.php` (`roadtrip` вместо `overland`); 4 карточки `.activity-card` ведут на `/planner?trip_type=trekking|camping|mountain|roadtrip`.
-- В секции бестселлеров для товаров с активными вариантами выводится цена «от N ₽» и ссылка «Выбрать» в карточку товара.
+- В секции бестселлеров для товаров с активными вариантами выводится цена «от N ₽» и ссылка «Выбрать» в карточку товара; на каждой карточке доступна кнопка сравнения (`.product-card__icon-btn`, POST `/compare/add` / `/compare/remove`).
+- В шапке подключены панель быстрого поиска (`.store-header__search-panel` → `GET /catalog?q=…`) и иконка сравнения со счётчиком (на `≤ 479px` — пункт «Сравнение» в `.mobile-nav`).
 
 ---
 
@@ -62,13 +63,13 @@
 - → `catalog.html?page=…` — пагинация и форма поиска в шапке
 - → `admin/login.html` — ссылка «Панель управления» в подвале
 
-**Отличия реализации (Phase 4, Phase 6, `/catalog`, `/catalog/{slug}`):**
-- Фильтрация и сортировка выполняются на сервере через `<form method="get">` (`price_max`, `weight_max`, `volume_max`, `season[]`, `purpose[]`, `sort`, `page`); поверх этого `catalog-filters.js` обеспечивает мобильный drawer и плавное прогрессивное обновление HTML через `fetch` + `history.pushState` (при отключённом JS работают обычные ссылки и `<noscript>` кнопка «Показать»). В Phase 6 добавлен слайдер «Объём до» (`volume_max`, по образцу «Вес до», скрывается в категориях без диапазона объёмов).
-- Для товаров с активными вариантами карточка `.product-card` показывает «от N ₽» и ссылку «Выбрать» в `/product/{slug}` вместо формы «В корзину».
+**Отличия реализации (Phase 4, Phase 6, Phase 7, `/catalog`, `/catalog/{slug}`):**
+- Поиск, фильтрация и сортировка выполняются на сервере через `<form method="get">` (`q`, `price_max`, `weight_max`, `volume_max`, `season[]`, `purpose[]`, `sort`, `page`); поверх этого `catalog-filters.js` обеспечивает мобильный drawer и плавное прогрессивное обновление HTML через `fetch` + `history.pushState` с сохранением и синхронизацией `q` (при отключённом JS работают обычные ссылки и `<noscript>` кнопка «Показать»). В Phase 6 добавлен слайдер «Объём до» (`volume_max`, по образцу «Вес до», скрывается в категориях без диапазона объёмов). В Phase 7 включены панель поиска в шапке (`.store-header__search-panel`), заголовок «Результаты по запросу «…»», чип «Поиск: …» и пустое состояние со ссылкой «Сбросить поиск».
+- Для товаров с активными вариантами карточка `.product-card` показывает «от N ₽» и ссылку «Выбрать» в `/product/{slug}` вместо формы «В корзину». На всех карточках выводится кнопка сравнения `.product-card__icon-btn` (`POST /compare/add` / `/compare/remove`, без демо-атрибута `data-compare-toggle`).
 - Сезонов 4 (`spring` Весна, `summer` Лето, `autumn` Осень, `winter` Зима) вместо 3 в прототипе; назначений 4 (добавлено `roadtrip` «Автопутешествие»).
 - Сортировка: `new` (Сначала новинки), `price_asc`, `price_desc`, `weight_asc` (без «по популярности» и «по рейтингу»).
-- Категории в сайдбаре — ссылки на `/catalog` и `/catalog/{slug}` с сохранением фильтров и сортировки; чипы — ссылки, снимающие отдельное значение.
-- Блоки прототипа, не входящие в текущие фазы, не выводятся: тумблер «Только в наличии», поиск в шапке, избранное/сравнение и статус «Нет в наличии» на карточках. Плашка `.catalog-planner-cta` включена в Phase 5 и ведёт на `/planner`.
+- Категории в сайдбаре — ссылки на `/catalog` и `/catalog/{slug}` с сохранением фильтров, поиска и сортировки; чипы — ссылки, снимающие отдельное значение.
+- Блоки прототипа, не входящие в текущие фазы, не выводятся: тумблер «Только в наличии», избранное и статус «Нет в наличии» на карточках. Плашка `.catalog-planner-cta` включена в Phase 5 и ведёт на `/planner`.
 
 ---
 
@@ -100,10 +101,11 @@
 - → `#product-tabs` — клик по рейтингу в блоке покупки, ссылки доставки/гарантии в подвале
 - → `admin/login.html` — ссылка «Панель управления» в подвале
 
-**Отличия реализации (Phase 1, Phase 6, `/product/{slug}`):**
+**Отличия реализации (Phase 1, Phase 6, Phase 7, `/product/{slug}`):**
 - Данные активных вариантов передаются в `<script type="application/json" data-product-variants>`, а не через `data-*` на кнопках; `product-page.js` подбирает вариант по паре `(size_label, color_name)`, обновляет цену, скидку, артикул, вес, объём и скрытое `variant_id`, помечая недоступные сочетания `aria-disabled="true"`.
 - Цвета образцов `.swatch-thumbs__preview--custom` задаются через `style="--swatch-color: …"` из `color_hex` (со светлым модификатором `--light` при высокой яркости цвета), а не фиксированными классами; пустое измерение скрывается.
-- Блоки прототипа, не входящие в базовый функционал, не выводятся: рейтинг/отзывы, «Купить в 1 клик», избранное/сравнение, статус наличия, промо-баннер серии и кросс-селл.
+- В Phase 7 включена строка `.product-buy-box__secondary-row` с формой «Сравнить модель» / «Убрать из сравнения» (и ссылкой «Перейти к сравнению» при активном состоянии).
+- Блоки прототипа, не входящие в базовый функционал, не выводятся: рейтинг/отзывы, «Купить в 1 клик», избранное, статус наличия, промо-баннер серии и кросс-селл.
 
 ---
 
@@ -137,6 +139,20 @@
 - Группы `.kit-config__group` строятся динамически по обязательным категориям из правил, названия позиций ведут на `/product/{slug}`; для категории без кандидатов слот `.kit-config__item--missing` содержит ссылку в `/catalog/{slug}?season[]=…&purpose[]=…` вместо кнопки `[data-kit-add-missing]`; при отсутствии правил для пары выводится пустое состояние со ссылкой в `/catalog`.
 - Альтернативы для `#alt-picker-modal` рендерятся сервером в `<template data-slot-alternatives="…">` на каждый слот; `gear-planner.js` фильтрует текущий товар, обновляет позицию, итоги, статус бюджета и скрытые поля `product_id[]` формы `POST /cart/add-kit`.
 - Блоки прототипа, не входящие в Phase 5, не выводятся: чек-лист готовности (`.kit-checklist`), разбивка веса (`.kit-config__breakdown`, `.kit-config__legend`) и кнопка «Сохранить проект».
+
+---
+
+### Сравнение товаров — без отдельного HTML-прототипа (Phase 7, `/compare`)
+
+**Назначение:** сопоставление до 4 выбранных моделей снаряжения из сессии по цене, категории, весу, объёму, материалу, водозащите, сезонности и назначению с подсветкой отличий и переходом к покупке.
+
+**Основа вёрстки:** компонент `product_comparison_table` из `prototypes/ui/app-components.html` (`#product-comparison-table`: `.table-scroll`, `.table.comparison-table`, `.comparison-table__diff`, `.toggle`) в каркасе `.store-header--page` / `.page-breadcrumbs` / `.store-footer--page`, пустое состояние `.catalog-empty` и секционные стили `assets/css/sections/compare.css`.
+
+**Переходы:**
+- → `/product/{slug}` — фото, название модели, кнопка «Выбрать» для товаров с вариантами
+- → `POST /cart/add` (возврат на `/compare`) — кнопка «В корзину» для простых товаров
+- → `POST /compare/remove`, `POST /compare/clear` — удаление модели и очистка списка
+- → `/catalog` — ссылка в пустом состоянии и кнопка «Добавить модель из каталога» при `< 4` товарах
 
 ---
 
@@ -270,6 +286,7 @@
 - `catalog.css` — секции `prototypes/catalog.html` (`.catalog-hero`, `.catalog-layout`, `.catalog-sidebar`, `.catalog-toolbar`, `.catalog-grid`, `.catalog-empty`)
 - `product.css` — секции `prototypes/product.html` (`.product-hero`, `.series-banner--photo`, `.product-details-grid`, `.product-specs-dl`, `.product-delivery-grid`)
 - `planner.css` — секции `prototypes/planner.html` (`.planner-workspace`, `.planner-pill`, `.kit-config__legend`, `.kit-config__item--media`, `.alt-picker-list`)
+- `compare.css` — секция страницы сравнения `/compare` (`.compare-page`, `.compare-head`, `.compare-board`, `.compare-table`, `.compare-product`) и активные состояния кнопок сравнения на карточках и в `.product-buy-box__secondary-row`
 
 ---
 
@@ -282,7 +299,8 @@
 - `store-nav.js` (`initStoreNav`) — закрытие полосы доставки (`[data-bar-close]`), дропдауны шапки (`[data-dropdown-toggle]`), поиск (`[data-search-toggle]`), плавное мобильное меню (`[data-mobile-nav-open]`).
 - `hero-slider.js` (`initHeroSlider`) — плавный кроссфейд слайдов Hero (`[data-hero-slider]`) по точкам, стрелкам клавиатуры и с автосменой.
 - `store-actions.js` (`initStoreActions`) — добавление в корзину (`[data-add-to-cart]`), избранное (`[data-wishlist-toggle]`), сравнение (`[data-compare-toggle]`), форма подписки (`[data-newsletter-form]`).
-- `catalog-filters.js` (`initCatalogFilters`) — мобильный drawer фильтров и плавное прогрессивное обновление каталога через `fetch` + `history.pushState` при изменении фильтров, сортировки, категорий, чипов и пагинации (`[data-catalog]`, `[data-catalog-form]`, `[data-catalog-results]`, `[data-catalog-link]`).
+- `catalog-filters.js` (`initCatalogFilters`) — мобильный drawer фильтров и плавное прогрессивное обновление каталога через `fetch` + `history.pushState` при изменении фильтров, сортировки, категорий, чипов и пагинации с сохранением `q` (`[data-catalog]`, `[data-catalog-form]`, `[data-catalog-results]`, `[data-catalog-link]`, `[data-filter-search]`).
+- `compare-table.js` (`initCompareTable`) — переключатель «Показать только отличия» (`[data-compare-diff-toggle]`) на `/compare`: скрывает строки без `.comparison-table__diff` и показывает уведомление `[data-compare-no-diff]`, если все параметры совпадают.
 - `product-page.js` (`initProductPage`) — миниатюры галереи и зум, переключение объёма/размера и цвета по JSON (`[data-product-variants]`) с пересчётом цены, скидки, артикула, веса, объёма и `variant_id` и блокировкой недоступных сочетаний (`aria-disabled="true"`), форма «Купить в 1 клик» в прототипе `product.html`.
 - `gear-planner.js` (`initGearPlanner`) — пересчёт стоимости, веса и статуса бюджета по серверным данным, отметка «Уже есть», подстановка альтернатив из серверных `<template data-slot-alternatives>` в `#alt-picker-modal` и синхронизация скрытых `product_id[]` формы `POST /cart/add-kit` на `/planner` (`[data-planner]`).
 - `admin-ui.js` (`initAdminUi`) — мобильный сайдбар админки, поиск/фильтрация и массовый выбор товаров в `admin/products.html`, добавление (с генерацией уникальных `id`/`for`) и удаление любых строк вариантов в форме товара (`/admin/products/create`, `/admin/products/{id}/edit`), демо-валидация форм прототипов.

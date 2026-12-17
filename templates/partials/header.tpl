@@ -1,12 +1,17 @@
 <?php
 require_once ROOT . 'app/services/cart.php';
+require_once ROOT . 'app/services/compare.php';
 
-$publicPath    = trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
-$publicSection = explode('/', $publicPath)[0] ?? '';
-$isCatalogNav  = in_array($publicSection, ['catalog', 'product'], true);
-$cartCount     = getCartTotalCount();
-$flashSuccess  = getFlash('success');
-$flashError    = getFlash('error');
+$publicPath        = trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+$publicSection     = explode('/', $publicPath)[0] ?? '';
+$isCatalogNav      = in_array($publicSection, ['catalog', 'product'], true);
+$cartCount         = getCartTotalCount();
+$compareCount      = getCompareCount();
+$headerSearchQuery = isset($searchQuery) && is_string($searchQuery)
+	? $searchQuery
+	: (isset($_GET['q']) && is_scalar($_GET['q']) ? trim((string)$_GET['q']) : '');
+$flashSuccess      = getFlash('success');
+$flashError        = getFlash('error');
 ?>
 <header class="store-header store-header--page">
 	<div class="store-header__bar" data-announcement-bar>
@@ -57,6 +62,13 @@ $flashError    = getFlash('error');
 			</nav>
 
 			<div class="store-header__actions">
+				<button class="store-header__icon-action" type="button" data-search-toggle aria-expanded="false" aria-controls="catalog-search-panel" aria-label="Поиск по каталогу">
+					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+						<circle cx="11" cy="11" r="7"></circle>
+						<path d="M20 20l-3.5-3.5"></path>
+					</svg>
+				</button>
+
 				<button class="store-header__icon-action" type="button" data-theme-toggle aria-label="Переключить светлую и тёмную тему">
 					<svg class="theme-toggle__icon theme-toggle__icon--moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
 						<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"></path>
@@ -66,6 +78,17 @@ $flashError    = getFlash('error');
 						<path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
 					</svg>
 				</button>
+
+				<a class="store-header__icon-action store-header__action-desktop"
+					href="<?= HOST ?>compare"
+					aria-label="Сравнение<?= $compareCount > 0 ? ', товаров: ' . (int)$compareCount : '' ?>"<?= $publicSection === 'compare' ? ' aria-current="page"' : '' ?>>
+					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+						<path d="M18 20V10M12 20V4M6 20v-6"></path>
+					</svg>
+					<?php if ($compareCount > 0): ?>
+						<span class="counter-badge store-header__badge"><?= (int)$compareCount ?></span>
+					<?php endif; ?>
+				</a>
 
 				<a class="store-header__icon-action"
 					href="<?= HOST ?>cart"
@@ -88,6 +111,27 @@ $flashError    = getFlash('error');
 			</div>
 		</div>
 	</div>
+
+	<div class="store-header__search-panel" id="catalog-search-panel" data-search-panel hidden>
+		<div class="container">
+			<form class="store-header__search-form" action="<?= HOST ?>catalog" method="get" role="search">
+				<div class="store-header__search-field input-icon-wrap">
+					<label class="sr-only" for="catalog-search-input">Поиск снаряжения</label>
+					<svg class="input-icon-wrap__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+						<circle cx="11" cy="11" r="7"></circle>
+						<path d="M20 20l-3.5-3.5"></path>
+					</svg>
+					<input class="input" id="catalog-search-input" type="search" name="q" value="<?= e($headerSearchQuery) ?>" placeholder="Например: палатка 2 места, рюкзак 65 л, ботинки…" data-search-input>
+				</div>
+				<button class="btn btn--primary" type="submit">Найти</button>
+				<button class="store-header__icon-action" type="button" data-search-close aria-label="Закрыть поиск">
+					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+						<path d="M18 6L6 18M6 6l12 12"></path>
+					</svg>
+				</button>
+			</form>
+		</div>
+	</div>
 </header>
 
 <div class="mobile-nav" id="mobile-nav-drawer" data-mobile-nav hidden>
@@ -105,6 +149,7 @@ $flashError    = getFlash('error');
 				<li><a class="mobile-nav__link" href="<?= HOST ?>"<?= $publicSection === '' ? ' aria-current="page"' : '' ?>>Главная</a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>catalog"<?= $isCatalogNav ? ' aria-current="page"' : '' ?>>Каталог снаряжения</a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>planner"<?= $publicSection === 'planner' ? ' aria-current="page"' : '' ?>>Экипировка</a></li>
+				<li><a class="mobile-nav__link" href="<?= HOST ?>compare"<?= $publicSection === 'compare' ? ' aria-current="page"' : '' ?>>Сравнение<?= $compareCount > 0 ? ' (' . (int)$compareCount . ')' : '' ?></a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>cart"<?= $publicSection === 'cart' ? ' aria-current="page"' : '' ?>>Корзина<?= $cartCount > 0 ? ' (' . (int)$cartCount . ')' : '' ?></a></li>
 				<?php if (isAdmin()): ?>
 					<li><a class="mobile-nav__link" href="<?= HOST ?>admin">Панель управления</a></li>

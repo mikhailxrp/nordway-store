@@ -87,12 +87,37 @@ function buildCatalogSliders(array $bounds, array $filters = []): array
 }
 
 /*
+Нормализует поисковый запрос каталога: убирает крайние и лишние пробелы,
+обрезает до 100 символов; запросы короче 2 символов игнорируются.
+*/
+function normalizeCatalogSearch(string $raw): string
+{
+    $trimmed   = trim($raw);
+    $collapsed = preg_replace('/\s+/u', ' ', $trimmed) ?? $trimmed;
+
+    if (mb_strlen($collapsed, 'UTF-8') > 100) {
+        $collapsed = trim(mb_substr($collapsed, 0, 100, 'UTF-8'));
+    }
+
+    if (mb_strlen($collapsed, 'UTF-8') < 2) {
+        return '';
+    }
+
+    return $collapsed;
+}
+
+/*
 Разбирает и нормализует GET-параметры каталога по белым спискам.
 Неизвестные значения отбрасываются молча, числа <= 0 считаются неактивными.
 */
 function parseCatalogFilters(array $query, array $bounds): array
 {
     $sliders = buildCatalogSliders($bounds);
+
+    $searchQuery = '';
+    if (isset($query['q']) && is_scalar($query['q'])) {
+        $searchQuery = normalizeCatalogSearch((string)$query['q']);
+    }
 
     $priceMax = null;
     if (isset($query['price_max']) && is_scalar($query['price_max'])) {
@@ -177,6 +202,7 @@ function parseCatalogFilters(array $query, array $bounds): array
     }
 
     return [
+        'q'          => $searchQuery,
         'price_max'  => $priceMax,
         'weight_max' => $weightMax,
         'volume_max' => $volumeMax,
@@ -189,7 +215,8 @@ function parseCatalogFilters(array $query, array $bounds): array
 
 function hasActiveCatalogFilters(array $filters): bool
 {
-    return $filters['price_max'] !== null
+    return ($filters['q'] ?? '') !== ''
+        || $filters['price_max'] !== null
         || $filters['weight_max'] !== null
         || $filters['volume_max'] !== null
         || !empty($filters['seasons'])
@@ -203,6 +230,10 @@ function hasActiveCatalogFilters(array $filters): bool
 function buildCatalogQuery(array $filters, ?int $page = null): string
 {
     $pairs = [];
+
+    if (!empty($filters['q'])) {
+        $pairs[] = 'q=' . rawurlencode((string)$filters['q']);
+    }
 
     if (!empty($filters['price_max'])) {
         $pairs[] = 'price_max=' . (int)$filters['price_max'];
@@ -253,6 +284,17 @@ function buildCatalogUrl(string $categorySlug, array $filters = [], ?int $page =
 function buildCatalogChips(string $categorySlug, array $filters): array
 {
     $chips = [];
+
+    if (($filters['q'] ?? '') !== '') {
+        $next      = $filters;
+        $next['q'] = '';
+        $label     = 'Поиск: ' . (string)$filters['q'];
+        $chips[]   = [
+            'label'      => $label,
+            'aria_label' => 'Сбросить поиск: ' . (string)$filters['q'],
+            'url'        => buildCatalogUrl($categorySlug, $next),
+        ];
+    }
 
     if ($filters['price_max'] !== null) {
         $next              = $filters;

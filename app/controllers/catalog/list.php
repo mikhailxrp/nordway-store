@@ -23,6 +23,7 @@ $sliders = buildCatalogSliders($bounds, $filters);
 
 $queryFilters = [
     'category_id' => $activeCategoryId,
+    'q'           => $filters['q'],
     'price_max'   => $filters['price_max'],
     'weight_max'  => $filters['weight_max'],
     'volume_max'  => $filters['volume_max'],
@@ -97,6 +98,26 @@ if ($activeCategory !== null) {
     }
 }
 
+$searchQuery        = (string)$filters['q'];
+$clearSearchFilters = $filters;
+$clearSearchFilters['q'] = '';
+$clearSearchUrl     = buildCatalogUrl($categorySlug, $clearSearchFilters);
+
+$isCategory = $activeCategory !== null;
+if ($searchQuery !== '') {
+    $catalogHeading   = 'Результаты по запросу «' . $searchQuery . '»';
+    $catalogSubtitle  = $isCategory
+        ? 'Поиск в категории «' . (string)$activeCategory['name'] . '».'
+        : 'Поиск по каталогу снаряжения NORDWAY.';
+    $catalogPageTitle = 'Поиск «' . $searchQuery . '» — Каталог — NORDWAY';
+} else {
+    $catalogHeading   = $isCategory ? (string)$activeCategory['name'] : 'Каталог снаряжения';
+    $catalogSubtitle  = ($isCategory && $activeCategory['description'] !== '')
+        ? (string)$activeCategory['description']
+        : 'Снаряжение NORDWAY для треккинга, кемпинга и автономных маршрутов.';
+    $catalogPageTitle = ($isCategory ? $activeCategory['name'] . ' — Каталог' : 'Каталог снаряжения') . ' — NORDWAY';
+}
+
 renderTemplate('pages/catalog/list.tpl', [
     'categories'             => $categories,
     'activeCategory'         => $activeCategory,
@@ -107,6 +128,11 @@ renderTemplate('pages/catalog/list.tpl', [
     'totalFound'             => $totalFound,
     'countText'              => formatCatalogCount($totalFound),
     'filters'                => $filters,
+    'searchQuery'            => $searchQuery,
+    'catalogHeading'         => $catalogHeading,
+    'catalogSubtitle'        => $catalogSubtitle,
+    'catalogPageTitle'       => $catalogPageTitle,
+    'clearSearchUrl'         => $clearSearchUrl,
     'hasActiveFilters'       => $hasActiveFilters,
     'sliders'                => $sliders,
     'seasonsList'            => PRODUCT_SEASONS,

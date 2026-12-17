@@ -72,9 +72,14 @@ function initProgressiveCatalog(root, drawer) {
 
 	const buildTargetUrl = () => {
 		const pairs = [];
+		const searchInput = form.querySelector('[data-filter-search]');
 		const priceRange = form.querySelector('[data-filter-price]');
 		const weightRange = form.querySelector('[data-filter-weight]');
 		const volumeRange = form.querySelector('[data-filter-volume]');
+
+		if (searchInput && !searchInput.disabled && searchInput.value.trim() !== '') {
+			pairs.push(`q=${encodeURIComponent(searchInput.value.trim())}`);
+		}
 
 		if (priceRange) {
 			const value = Number(priceRange.value);
@@ -338,6 +343,19 @@ function applyCatalogUpdate(root, form, sortSelect, nextDoc, syncControls) {
 		if (nextHref) {
 			curReset.setAttribute('href', nextHref);
 		}
+	}
+
+	const curSearch = form.querySelector('[data-filter-search]');
+	const nextSearch = nextForm.querySelector('[data-filter-search]');
+	if (curSearch && nextSearch) {
+		curSearch.value = nextSearch.value;
+		curSearch.disabled = nextSearch.disabled;
+	}
+
+	const curHeaderSearch = document.querySelector('[data-search-input]');
+	const nextHeaderSearch = nextDoc.querySelector('[data-search-input]');
+	if (curHeaderSearch && nextHeaderSearch && document.activeElement !== curHeaderSearch) {
+		curHeaderSearch.value = nextHeaderSearch.value;
 	}
 
 	if (syncControls) {

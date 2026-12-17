@@ -20,6 +20,7 @@ import { initStoreNav } from './modules/store-nav.js';
 import { initHeroSlider } from './modules/hero-slider.js';
 import { initStoreActions } from './modules/store-actions.js';
 import { initCatalogFilters } from './modules/catalog-filters.js';
+import { initCompareTable } from './modules/compare-table.js';
 import { initProductPage } from './modules/product-page.js';
 import { initGearPlanner } from './modules/gear-planner.js';
 import { initAdminUi } from './modules/admin-ui.js';
@@ -41,6 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
 	initHeroSlider();
 	initStoreActions();
 	initCatalogFilters();
+	initCompareTable();
 	initProductPage();
 	initGearPlanner();
 	initAdminUi();

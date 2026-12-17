@@ -1,6 +1,7 @@
 /*
 Интерактивность страницы товара NORDWAY:
 — переключение миниатюр галереи и синхронизация фото в модальном окне зума;
+— увеличение основного фото при наведении (2.5×) с отслеживанием курсора;
 — выбор варианта товара по объёму/размеру и цвету из JSON ([data-product-variants])
   с живым обновлением цены, старой цены, скидки, артикула, веса, объёма и variant_id;
 — оформление заказа в 1 клик (для прототипа).
@@ -10,6 +11,7 @@ import { notify } from './notify.js';
 
 export function initProductPage() {
 	initGallery();
+	initGalleryZoom();
 	initVariantSelector();
 	initOneClickForm();
 }
@@ -17,6 +19,7 @@ export function initProductPage() {
 function initGallery() {
 	const stageImg = document.querySelector('[data-gallery-stage-img]');
 	const zoomImg = document.querySelector('[data-gallery-zoom-img]');
+	const stage = stageImg ? stageImg.closest('[data-gallery-stage]') : null;
 	const thumbs = Array.from(document.querySelectorAll('[data-gallery-thumb]'));
 	if (!stageImg || !thumbs.length) {
 		return;
@@ -25,13 +28,24 @@ function initGallery() {
 	thumbs.forEach((thumb) => {
 		thumb.addEventListener('click', () => {
 			const src = thumb.dataset.src;
+			const srcset = thumb.dataset.srcset || '';
 			const alt = thumb.dataset.alt || stageImg.alt;
 			if (!src) {
 				return;
 			}
 
+			if (stage) {
+				stage.classList.remove('is-zooming');
+			}
+
 			stageImg.src = src;
+			if (srcset) {
+				stageImg.srcset = srcset;
+			} else {
+				stageImg.removeAttribute('srcset');
+			}
 			stageImg.alt = alt;
+
 			if (zoomImg) {
 				zoomImg.src = src;
 				zoomImg.alt = alt;
@@ -44,6 +58,56 @@ function initGallery() {
 			});
 		});
 	});
+}
+
+function initGalleryZoom() {
+	const stage = document.querySelector('[data-gallery-stage]');
+	const stageImg = stage ? stage.querySelector('[data-gallery-stage-img]') : null;
+	if (!stage || !stageImg) {
+		return;
+	}
+
+	const updateOrigin = (event) => {
+		const rect = stage.getBoundingClientRect();
+		if (rect.width <= 0 || rect.height <= 0) {
+			return;
+		}
+
+		const x = Math.min(100, Math.max(0, ((event.clientX - rect.left) / rect.width) * 100));
+		const y = Math.min(100, Math.max(0, ((event.clientY - rect.top) / rect.height) * 100));
+
+		stageImg.style.setProperty('--zoom-x', `${x.toFixed(2)}%`);
+		stageImg.style.setProperty('--zoom-y', `${y.toFixed(2)}%`);
+	};
+
+	const isStageAction = (target) => target instanceof Element && target.closest('.product-gallery__stage-action') !== null;
+
+	stage.addEventListener('pointerenter', (event) => {
+		if (event.pointerType !== 'mouse' || isStageAction(event.target)) {
+			return;
+		}
+		updateOrigin(event);
+		stage.classList.add('is-zooming');
+	});
+
+	stage.addEventListener('pointermove', (event) => {
+		if (event.pointerType !== 'mouse') {
+			return;
+		}
+		if (isStageAction(event.target)) {
+			stage.classList.remove('is-zooming');
+			return;
+		}
+		updateOrigin(event);
+		stage.classList.add('is-zooming');
+	});
+
+	const resetZoom = () => {
+		stage.classList.remove('is-zooming');
+	};
+
+	stage.addEventListener('pointerleave', resetZoom);
+	stage.addEventListener('pointercancel', resetZoom);
 }
 
 function initVariantSelector() {

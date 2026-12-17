@@ -1,10 +1,8 @@
 <?php
 $isCategory      = $activeCategory !== null;
-$heading         = $isCategory ? (string)$activeCategory['name'] : 'Каталог снаряжения';
-$subtitle        = ($isCategory && $activeCategory['description'] !== '')
-	? (string)$activeCategory['description']
-	: 'Снаряжение NORDWAY для треккинга, кемпинга и автономных маршрутов.';
-$pageTitle       = ($isCategory ? $activeCategory['name'] . ' — Каталог' : 'Каталог снаряжения') . ' — NORDWAY';
+$heading         = $catalogHeading;
+$subtitle        = $catalogSubtitle;
+$pageTitle       = $catalogPageTitle;
 $pageDescription = $subtitle;
 $priceSlider     = $sliders['price'] ?? null;
 $weightSlider    = $sliders['weight'] ?? null;
@@ -66,6 +64,7 @@ $volumeSlider    = $sliders['volume'] ?? null;
 
 				<aside class="catalog-sidebar" id="catalog-filters-panel" data-filters-sidebar aria-label="Фильтры каталога">
 					<form class="catalog-filters" id="catalog-filters-form" method="get" action="<?= e($resetUrl) ?>" data-catalog-form>
+						<input type="hidden" name="q" value="<?= e($searchQuery) ?>" data-filter-search<?= $searchQuery === '' ? ' disabled' : '' ?>>
 						<div class="catalog-sidebar__mobile-head">
 							<h2 class="catalog-filters__heading">Фильтры</h2>
 							<button class="store-header__icon-action" type="button" data-filters-close aria-label="Закрыть панель фильтров">
@@ -256,7 +255,13 @@ $volumeSlider    = $sliders['volume'] ?? null;
 						<?php endif; ?>
 
 						<?php if (empty($products)): ?>
-							<?php if ($hasActiveFilters): ?>
+							<?php if ($searchQuery !== ''): ?>
+								<div class="catalog-empty">
+									<h2 class="catalog-empty__title">По запросу «<?= e($searchQuery) ?>» ничего не найдено</h2>
+									<p class="catalog-empty__desc">Попробуйте другое название, артикул или сбросьте поиск.</p>
+									<a class="btn btn--primary" href="<?= e($clearSearchUrl) ?>" data-catalog-link>Сбросить поиск</a>
+								</div>
+							<?php elseif ($hasActiveFilters): ?>
 								<div class="catalog-empty">
 									<h2 class="catalog-empty__title">По выбранным параметрам снаряжение не найдено</h2>
 									<p class="catalog-empty__desc">Попробуйте расширить диапазон цены или веса либо сбросьте активные фильтры.</p>

@@ -4,12 +4,15 @@
 Ожидает массив $product с подготовленным $product['cover'] (из getImageVariant(..., 'card')),
 $product['discount_percent'] и $product['meta_line'].
 */
+require_once ROOT . 'app/services/compare.php';
+
 $productUrl     = HOST . 'product/' . $product['slug'];
 $requestUri     = (string)($_SERVER['REQUEST_URI'] ?? '/catalog');
 $returnPath     = (string)(parse_url($requestUri, PHP_URL_PATH) ?: '/catalog');
 $returnQuery    = (string)(parse_url($requestUri, PHP_URL_QUERY) ?? '');
 $returnTo       = $returnQuery !== '' ? $returnPath . '?' . $returnQuery : $returnPath;
 $isHit          = !empty($product['is_featured']);
+$isCompared     = isInCompare((int)$product['id']);
 $headingTagName = ($cardHeadingTag ?? 'h2') === 'h3' ? 'h3' : 'h2';
 ?>
 <article class="product-card">
@@ -42,6 +45,21 @@ $headingTagName = ($cardHeadingTag ?? 'h2') === 'h3' ? 'h3' : 'h2';
 				<?php endif; ?>
 			</div>
 		<?php endif; ?>
+		<div class="product-card__tools">
+			<form class="product-card__tool-form" method="post" action="<?= HOST ?>compare/<?= $isCompared ? 'remove' : 'add' ?>">
+				<?= csrfField() ?>
+				<input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>">
+				<input type="hidden" name="return_to" value="<?= e($returnTo) ?>">
+				<button class="product-card__icon-btn<?= $isCompared ? ' is-active' : '' ?>"
+					type="submit"
+					aria-pressed="<?= $isCompared ? 'true' : 'false' ?>"
+					aria-label="<?= e(($isCompared ? 'Убрать из сравнения: ' : 'Сравнить: ') . $product['name']) ?>">
+					<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+						<path d="M18 20V10M12 20V4M6 20v-6"></path>
+					</svg>
+				</button>
+			</form>
+		</div>
 	</div>
 
 	<div class="product-card__body">
