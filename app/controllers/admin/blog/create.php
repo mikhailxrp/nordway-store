@@ -1,19 +1,20 @@
 <?php
 
 /*
-Создание записи. Эталон POST-действия:
+Создание статьи журнала.
 
 1. $input собирается из $_POST — строки через trim(), числа через (int),
    многострочные поля через postText() (trim + переносы к \n).
 2. CSRF-токен проверяется до любой записи.
-3. Валидация — вызовом функции из app/validators/, не инлайном.
-4. Успех → flash-сообщение → redirectTo() (PRG-паттерн, без echo).
-5. Ошибки → тот же шаблон формы с $errors и $input.
+3. Валидация — validatePostData(); какие товары существуют, валидатору
+   сообщает контроллер (валидатор в базу не ходит).
+4. Успех → flash → redirectTo('admin/blog') (PRG).
 
 Обложка необязательна. Файл обрабатывается, только когда все поля
 прошли проверку, — иначе на диске оставались бы картинки без записи.
 */
 
+require_once ROOT . 'config/journal.php';
 require ROOT . 'app/models/posts.php';
 require ROOT . 'app/validators/PostValidator.php';
 require_once ROOT . 'app/validators/ImageValidator.php';
@@ -22,11 +23,15 @@ require_once ROOT . 'app/services/images.php';
 $errors      = [];
 $coverNotice = '';
 $input       = [
-    'title'   => '',
-    'slug'    => '',
-    'excerpt' => '',
-    'content' => '',
-    'status'  => 'draft',
+    'title'       => '',
+    'slug'        => '',
+    'excerpt'     => '',
+    'content'     => '',
+    'status'      => 'draft',
+    'rubric'      => 'tips',
+    'trip_type'   => '',
+    'position'    => 1,
+    'product_ids' => [],
 ];
 
 if (isPostTooLarge()) {
@@ -36,17 +41,23 @@ if (isPostTooLarge()) {
         abort404();
     }
 
+    $rawProductIds = isset($_POST['product_ids']) && is_array($_POST['product_ids']) ? $_POST['product_ids'] : [];
+
     $input = [
-        'title'   => trim($_POST['title'] ?? ''),
-        'slug'    => trim($_POST['slug'] ?? ''),
-        'excerpt' => postText('excerpt'),
-        'content' => postText('content'),
-        'status'  => trim($_POST['status'] ?? 'draft'),
+        'title'       => trim((string)($_POST['title'] ?? '')),
+        'slug'        => trim((string)($_POST['slug'] ?? '')),
+        'excerpt'     => postText('excerpt'),
+        'content'     => postText('content'),
+        'status'      => trim((string)($_POST['status'] ?? 'draft')),
+        'rubric'      => trim((string)($_POST['rubric'] ?? '')),
+        'trip_type'   => trim((string)($_POST['trip_type'] ?? '')),
+        'position'    => (int)($_POST['position'] ?? 1),
+        'product_ids' => array_map('intval', $rawProductIds),
     ];
 
     $coverUpload = $_FILES['cover'] ?? [];
     $hasCover    = !isImageUploadEmpty($coverUpload);
-    $errors      = validatePostData($input);
+    $errors      = validatePostData($input + ['known_product_ids' => filterExistingProductIds($input['product_ids'])]);
 
     if ($hasCover) {
         $coverErrors = validateImageUpload($coverUpload, 'post_cover');
@@ -70,19 +81,22 @@ if (isPostTooLarge()) {
         $slugBase = $input['slug'] !== '' ? $input['slug'] : generatePostSlug($input['title']);
 
         $newPostId = createPost([
-            'title'   => $input['title'],
-            'slug'    => makeUniquePostSlug($slugBase),
-            'excerpt' => $input['excerpt'],
-            'content' => $input['content'],
-            'status'  => $input['status'],
-        ]);
+            'title'     => $input['title'],
+            'slug'      => makeUniquePostSlug($slugBase),
+            'excerpt'   => $input['excerpt'],
+            'content'   => $input['content'],
+            'status'    => $input['status'],
+            'rubric'    => $input['rubric'],
+            'trip_type' => $input['trip_type'],
+            'position'  => $input['position'],
+        ], $input['product_ids']);
 
         if ($coverFileId > 0) {
             setPostCover($newPostId, $coverFileId);
         }
 
-        setFlash('success', 'Запись создана');
-        redirectTo('admin');
+        setFlash('success', 'Статья «' . $input['title'] . '» создана');
+        redirectTo('admin/blog');
     }
 
     // Браузер не возвращает выбранный файл в форму после отправки.
@@ -92,9 +106,12 @@ if (isPostTooLarge()) {
 }
 
 renderTemplate('admin/pages/blog/form.tpl', [
-    'post'        => null,
-    'input'       => $input,
-    'errors'      => $errors,
-    'cover'       => null,
-    'coverNotice' => $coverNotice,
+    'post'          => null,
+    'input'         => $input,
+    'errors'        => $errors,
+    'cover'         => null,
+    'coverNotice'   => $coverNotice,
+    'rubrics'       => POST_RUBRICS,
+    'tripTypes'     => PRODUCT_PURPOSES,
+    'productGroups' => getProductsForPostPicker(),
 ]);

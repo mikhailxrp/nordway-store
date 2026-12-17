@@ -54,91 +54,105 @@
 				<span>Планировщик</span>
 			</span>
 		</a>
-	</nav>
-
-	<nav class="admin-sidebar__group" aria-label="Контент и система">
-		<span class="admin-sidebar__group-label">Система</span>
 		<a class="admin-sidebar__link" href="<?= HOST ?>admin/blog"<?= $adminSection === 'blog' ? ' aria-current="page"' : '' ?>>
 			<span class="admin-sidebar__link-main">
 				<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
 					<path d="M5 4h14v16H5zM9 9h6M9 13h6M9 17h4"></path>
 				</svg>
-				<span>Записи</span>
+				<span>Журнал</span>
 			</span>
 		</a>
-		<a class="admin-sidebar__link" href="<?= HOST ?>admin/pages"<?= $adminSection === 'pages' ? ' aria-current="page"' : '' ?>>
-			<span class="admin-sidebar__link-main">
-				<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
-					<path d="M6 2h9l5 5v15H6zM15 2v5h5"></path>
+	</nav>
+
+	<?php
+	// Группа «Система» свёрнута, пока открыт не её раздел.
+	$systemSections  = ['pages', 'files', 'backups', 'smtp', 'email', 'password', 'system', 'logs'];
+	$isSystemSection = in_array($adminSection, $systemSections, true);
+	?>
+	<nav class="admin-sidebar__group" aria-label="Контент и система">
+		<details class="admin-sidebar__collapse"<?= $isSystemSection ? ' open' : '' ?>>
+			<summary class="admin-sidebar__collapse-toggle">
+				<span>Система</span>
+				<svg class="admin-sidebar__collapse-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+					<path d="M6 9l6 6 6-6"></path>
 				</svg>
-				<span>Страницы</span>
-			</span>
-		</a>
-		<a class="admin-sidebar__link" href="<?= HOST ?>admin/files"<?= $adminSection === 'files' ? ' aria-current="page"' : '' ?>>
-			<span class="admin-sidebar__link-main">
-				<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
-					<rect x="3" y="4" width="18" height="16" rx="2"></rect>
-					<circle cx="8.5" cy="9.5" r="1.5"></circle>
-					<path d="M21 16l-5-5-7 7"></path>
-				</svg>
-				<span>Файлы</span>
-			</span>
-		</a>
-		<a class="admin-sidebar__link" href="<?= HOST ?>admin/backups"<?= $adminSection === 'backups' ? ' aria-current="page"' : '' ?>>
-			<span class="admin-sidebar__link-main">
-				<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
-					<ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
-					<path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"></path>
-				</svg>
-				<span>Копии</span>
-			</span>
-		</a>
-		<a class="admin-sidebar__link" href="<?= HOST ?>admin/smtp"<?= $adminSection === 'smtp' ? ' aria-current="page"' : '' ?>>
-			<span class="admin-sidebar__link-main">
-				<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
-					<rect x="3" y="5" width="18" height="14" rx="2"></rect>
-					<path d="M3 7l9 6 9-6"></path>
-				</svg>
-				<span>Почта</span>
-			</span>
-		</a>
-		<a class="admin-sidebar__link" href="<?= HOST ?>admin/email"<?= $adminSection === 'email' ? ' aria-current="page"' : '' ?>>
-			<span class="admin-sidebar__link-main">
-				<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
-					<circle cx="12" cy="12" r="4"></circle>
-					<path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"></path>
-				</svg>
-				<span>Email</span>
-			</span>
-		</a>
-		<a class="admin-sidebar__link" href="<?= HOST ?>admin/password"<?= $adminSection === 'password' ? ' aria-current="page"' : '' ?>>
-			<span class="admin-sidebar__link-main">
-				<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
-					<rect x="4" y="11" width="16" height="10" rx="2"></rect>
-					<path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
-				</svg>
-				<span>Пароль</span>
-			</span>
-		</a>
-		<a class="admin-sidebar__link" href="<?= HOST ?>admin/system"<?= $adminSection === 'system' ? ' aria-current="page"' : '' ?>>
-			<span class="admin-sidebar__link-main">
-				<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
-					<rect x="3" y="4" width="18" height="6" rx="1"></rect>
-					<rect x="3" y="14" width="18" height="6" rx="1"></rect>
-					<path d="M7 7h.01M7 17h.01"></path>
-				</svg>
-				<span>Сервер</span>
-			</span>
-		</a>
-		<a class="admin-sidebar__link" href="<?= HOST ?>admin/logs"<?= $adminSection === 'logs' ? ' aria-current="page"' : '' ?>>
-			<span class="admin-sidebar__link-main">
-				<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
-					<path d="M12 9v4M12 17h.01"></path>
-					<path d="M10.3 3.9L1.8 18.5A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.5L13.7 3.9a2 2 0 0 0-3.4 0Z"></path>
-				</svg>
-				<span>Ошибки</span>
-			</span>
-		</a>
+			</summary>
+			<div class="admin-sidebar__collapse-body">
+				<a class="admin-sidebar__link" href="<?= HOST ?>admin/pages"<?= $adminSection === 'pages' ? ' aria-current="page"' : '' ?>>
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+							<path d="M6 2h9l5 5v15H6zM15 2v5h5"></path>
+						</svg>
+						<span>Страницы</span>
+					</span>
+				</a>
+				<a class="admin-sidebar__link" href="<?= HOST ?>admin/files"<?= $adminSection === 'files' ? ' aria-current="page"' : '' ?>>
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+							<rect x="3" y="4" width="18" height="16" rx="2"></rect>
+							<circle cx="8.5" cy="9.5" r="1.5"></circle>
+							<path d="M21 16l-5-5-7 7"></path>
+						</svg>
+						<span>Файлы</span>
+					</span>
+				</a>
+				<a class="admin-sidebar__link" href="<?= HOST ?>admin/backups"<?= $adminSection === 'backups' ? ' aria-current="page"' : '' ?>>
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+							<ellipse cx="12" cy="5" rx="8" ry="3"></ellipse>
+							<path d="M4 5v14c0 1.66 3.58 3 8 3s8-1.34 8-3V5M4 12c0 1.66 3.58 3 8 3s8-1.34 8-3"></path>
+						</svg>
+						<span>Копии</span>
+					</span>
+				</a>
+				<a class="admin-sidebar__link" href="<?= HOST ?>admin/smtp"<?= $adminSection === 'smtp' ? ' aria-current="page"' : '' ?>>
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+							<rect x="3" y="5" width="18" height="14" rx="2"></rect>
+							<path d="M3 7l9 6 9-6"></path>
+						</svg>
+						<span>Почта</span>
+					</span>
+				</a>
+				<a class="admin-sidebar__link" href="<?= HOST ?>admin/email"<?= $adminSection === 'email' ? ' aria-current="page"' : '' ?>>
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+							<circle cx="12" cy="12" r="4"></circle>
+							<path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"></path>
+						</svg>
+						<span>Email</span>
+					</span>
+				</a>
+				<a class="admin-sidebar__link" href="<?= HOST ?>admin/password"<?= $adminSection === 'password' ? ' aria-current="page"' : '' ?>>
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+							<rect x="4" y="11" width="16" height="10" rx="2"></rect>
+							<path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+						</svg>
+						<span>Пароль</span>
+					</span>
+				</a>
+				<a class="admin-sidebar__link" href="<?= HOST ?>admin/system"<?= $adminSection === 'system' ? ' aria-current="page"' : '' ?>>
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+							<rect x="3" y="4" width="18" height="6" rx="1"></rect>
+							<rect x="3" y="14" width="18" height="6" rx="1"></rect>
+							<path d="M7 7h.01M7 17h.01"></path>
+						</svg>
+						<span>Сервер</span>
+					</span>
+				</a>
+				<a class="admin-sidebar__link" href="<?= HOST ?>admin/logs"<?= $adminSection === 'logs' ? ' aria-current="page"' : '' ?>>
+					<span class="admin-sidebar__link-main">
+						<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+							<path d="M12 9v4M12 17h.01"></path>
+							<path d="M10.3 3.9L1.8 18.5A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.5L13.7 3.9a2 2 0 0 0-3.4 0Z"></path>
+						</svg>
+						<span>Ошибки</span>
+					</span>
+				</a>
+			</div>
+		</details>
 	</nav>
 
 	<div class="admin-sidebar__footer">

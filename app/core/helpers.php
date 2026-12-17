@@ -123,9 +123,12 @@ function verifyCsrfToken(mixed $token): bool
 /*
 Редирект по внутреннему пути. Каждое POST-действие завершается им (PRG).
 */
-function redirectTo(string $path): never
+/*
+$status — 302 по умолчанию (PRG после POST); 301 — для переехавших адресов.
+*/
+function redirectTo(string $path, int $status = 302): never
 {
-    header('Location: ' . HOST . ltrim($path, '/'));
+    header('Location: ' . HOST . ltrim($path, '/'), true, $status === 301 ? 301 : 302);
     exit;
 }
 
@@ -294,3 +297,4 @@ function isPostTooLarge(): bool
 
 require ROOT . 'app/helpers/mail-logger.php';
 require ROOT . 'app/helpers/store-layout.php';
+require ROOT . 'app/helpers/journal.php';

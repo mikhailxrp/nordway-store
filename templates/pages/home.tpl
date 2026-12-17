@@ -294,6 +294,27 @@ $activities      = [
 				</div>
 			</div>
 		</section>
+
+		<?php if (!empty($journalPosts)): ?>
+			<section class="store-section store-section--compact-top" id="journal" aria-labelledby="journal-heading">
+				<div class="container">
+					<div class="store-section__head">
+						<h2 class="store-section__title" id="journal-heading">Истории за горизонтом</h2>
+						<a class="store-section__link" href="<?= HOST ?>journal">
+							<span>Все статьи</span>
+							<svg class="store-section__link-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>
+						</a>
+					</div>
+
+					<div class="home-journal">
+						<?php foreach ($journalPosts as $card): ?>
+							<?php $cardHeadingTag = 'h3'; ?>
+							<?php include ROOT . 'templates/components/journal-card.tpl'; ?>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			</section>
+		<?php endif; ?>
 	</main>
 
 	<?php include ROOT . 'templates/partials/footer.tpl'; ?>

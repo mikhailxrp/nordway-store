@@ -8,6 +8,8 @@
 Валидатор не пишет в БД, не редиректит и ничего не выводит.
 */
 
+require_once ROOT . 'config/journal.php';
+
 function validatePostData(array $data): array
 {
     $errors = [];
@@ -32,6 +34,47 @@ function validatePostData(array $data): array
 
     if ($slug !== '' && !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug)) {
         $errors['slug'] = 'Псевдоним: только латинские буквы, цифры и дефис';
+    }
+
+    if (mb_strlen((string)($data['excerpt'] ?? '')) > 400) {
+        $errors['excerpt'] = 'Анонс не длиннее 400 символов';
+    }
+
+    // Поля журнала проверяются, только если форма их передала:
+    // так валидатор остаётся пригодным и для старых вызовов.
+    if (array_key_exists('rubric', $data) && !array_key_exists((string)$data['rubric'], POST_RUBRICS)) {
+        $errors['rubric'] = 'Выберите рубрику из списка';
+    }
+
+    if (array_key_exists('trip_type', $data)) {
+        $tripType = (string)$data['trip_type'];
+        if ($tripType !== '' && !array_key_exists($tripType, PRODUCT_PURPOSES)) {
+            $errors['trip_type'] = 'Выберите тип похода из списка';
+        }
+    }
+
+    if (array_key_exists('position', $data)) {
+        $position = (int)$data['position'];
+        if ($position < 1 || $position > 999) {
+            $errors['position'] = 'Позиция — число от 1 до 999';
+        }
+    }
+
+    /*
+    Товары статьи: $data['product_ids'] — выбранные ID,
+    $data['known_product_ids'] — какие из них есть в базе (передаёт контроллер).
+    */
+    if (array_key_exists('product_ids', $data)) {
+        $productIds = array_map('intval', (array)$data['product_ids']);
+        $knownIds   = array_map('intval', (array)($data['known_product_ids'] ?? []));
+
+        if (count($productIds) !== count(array_unique($productIds))) {
+            $errors['product_ids'] = 'Товар выбран дважды';
+        } elseif (count($productIds) > POST_PRODUCTS_LIMIT) {
+            $errors['product_ids'] = 'К статье можно привязать не больше ' . POST_PRODUCTS_LIMIT . ' товаров';
+        } elseif (array_diff($productIds, $knownIds) !== []) {
+            $errors['product_ids'] = 'Один из выбранных товаров не найден — обновите страницу';
+        }
     }
 
     return $errors;

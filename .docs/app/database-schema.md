@@ -295,25 +295,41 @@ PHP с расширением GD; без него каталог пропуск�
 
 ---
 
-### `posts` — референс-сущность
+### `posts` — статьи журнала NORDWAY
 
-Пример, по которому строятся остальные таблицы. Удалить при старте
-реального проекта.
+Бывшая референс-сущность шаблона, в Phase 9 стала журналом. Справочники —
+`config/journal.php` (`POST_RUBRICS`, `POST_PRODUCTS_LIMIT`, `JOURNAL_LIST_LIMIT`).
+Сценарий — `.docs/product/logic/journal.md`.
 
 | Колонка | Тип | Описание |
 |---|---|---|
 | `id` | INTEGER PK | |
 | `title` | TEXT NOT NULL | Заголовок |
-| `slug` | TEXT NOT NULL UNIQUE | Адрес: `/blog/{slug}` |
-| `excerpt` | TEXT NOT NULL DEFAULT '' | Краткое описание |
-| `content` | TEXT NOT NULL DEFAULT '' | Текст |
+| `slug` | TEXT NOT NULL UNIQUE | Адрес: `/journal/{slug}` |
+| `excerpt` | TEXT NOT NULL DEFAULT '' | Анонс (до 400 символов) |
+| `content` | TEXT NOT NULL DEFAULT '' | Текст с простой разметкой (`## `, `- `, `> `) |
 | `status` | TEXT NOT NULL DEFAULT 'draft' | `draft` \| `published` |
-| `position` | INTEGER NOT NULL DEFAULT 1 | Порядок сортировки |
+| `position` | INTEGER NOT NULL DEFAULT 1 | Порядок в журнале (меньше — выше), 1–999 |
 | `cover_file_id` | INTEGER NULL → `files(id)` ON DELETE SET NULL | Обложка; NULL — без обложки |
-| `created_at` | TEXT NOT NULL | |
+| `rubric` | TEXT NOT NULL DEFAULT 'tips' | `routes` \| `tips` \| `gear` (CHECK) |
+| `trip_type` | TEXT NOT NULL DEFAULT '' | Пусто или ключ `PRODUCT_PURPOSES` — тип похода для кнопки «Собрать комплект» |
+| `created_at` | TEXT NOT NULL | Дата статьи на витрине |
 | `updated_at` | TEXT NOT NULL | |
 
-Индексы: `idx_posts_status (status, position)`
+Индексы: `idx_posts_status (status, position)`, `idx_posts_rubric (status, rubric)`.
+Миграция полей журнала — `2026_12_19_100000_journal_rubrics_and_products.sql`.
+
+### `post_products` — товары статьи
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `post_id` | INTEGER NOT NULL → `posts(id)` ON DELETE CASCADE | Статья |
+| `product_id` | INTEGER NOT NULL → `products(id)` ON DELETE CASCADE | Товар |
+| `sort_order` | INTEGER NOT NULL DEFAULT 0 | Порядок вывода в колонке «Снаряжение из статьи» |
+
+Первичный ключ `(post_id, product_id)`, индекс `idx_post_products_product (product_id)`.
+Не больше `POST_PRODUCTS_LIMIT` (6) товаров на статью — проверяет валидатор.
+Набор сохраняется целиком (`savePostProducts()`) в одной транзакции со статьёй.
 
 ---
 
@@ -447,6 +463,8 @@ orders     1 ── n order_items     order_items.order_id      → orders.id   
 products   1 ── n order_items     order_items.product_id    → products.id    ON DELETE SET NULL
 product_variants 1 ── n order_items order_items.variant_id  → product_variants.id ON DELETE SET NULL
 files      1 ── n posts           posts.cover_file_id       → files.id       ON DELETE SET NULL
+posts      1 ── n post_products   post_products.post_id     → posts.id       ON DELETE CASCADE
+products   1 ── n post_products   post_products.product_id  → products.id    ON DELETE CASCADE
 files      1 ── n pages           pages.cover_file_id       → files.id       ON DELETE SET NULL
 users      1 ── n files           files.uploaded_by         → users.id       ON DELETE SET NULL
 users      1 ── n password_resets password_resets.user_id   → users.id       ON DELETE CASCADE

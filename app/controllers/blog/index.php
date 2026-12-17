@@ -1,23 +1,24 @@
 <?php
 
 /*
-Под-роутер публичного раздела /blog.
-Публично доступны список опубликованных записей и просмотр одной записи.
-Управление записями — в админке: app/controllers/admin/blog/.
-
-    /blog                  → list.php
-    /blog/my-slug          → view.php
+Старый адрес раздела. Блог стал журналом NORDWAY (Phase 9):
+    /blog          → 301 /journal
+    /blog/{slug}   → 301 /journal/{slug}
+Существование статьи проверяет уже /journal/{slug}.
 */
-
-$postSlug = $segments[1] ?? '';
 
 if (isset($segments[2])) {
     abort404();
 }
 
+$postSlug = (string)($segments[1] ?? '');
+
 if ($postSlug === '') {
-    require ROOT . 'app/controllers/blog/list.php';
-    return;
+    redirectTo('journal', 301);
 }
 
-require ROOT . 'app/controllers/blog/view.php';
+if (!preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $postSlug)) {
+    abort404();
+}
+
+redirectTo('journal/' . $postSlug, 301);

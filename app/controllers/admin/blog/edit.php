@@ -1,13 +1,15 @@
 <?php
 
 /*
-Редактирование записи. $postId уже проверен под-роутером
+Редактирование статьи журнала. $postId уже проверен под-роутером
 через requireNumericId().
 
 Обложка: новый файл заменяет старую, галочка cover_remove убирает её.
 Старые версии удаляются с диска только после того, как запись сохранена.
+Товары статьи сохраняются вместе со статьёй одной транзакцией.
 */
 
+require_once ROOT . 'config/journal.php';
 require ROOT . 'app/models/posts.php';
 require ROOT . 'app/validators/PostValidator.php';
 require_once ROOT . 'app/validators/ImageValidator.php';
@@ -19,11 +21,15 @@ requireFound($post);
 $errors      = [];
 $coverNotice = '';
 $input       = [
-    'title'   => (string)$post['title'],
-    'slug'    => (string)$post['slug'],
-    'excerpt' => (string)$post['excerpt'],
-    'content' => (string)$post['content'],
-    'status'  => (string)$post['status'],
+    'title'       => (string)$post['title'],
+    'slug'        => (string)$post['slug'],
+    'excerpt'     => (string)$post['excerpt'],
+    'content'     => (string)$post['content'],
+    'status'      => (string)$post['status'],
+    'rubric'      => (string)$post['rubric'],
+    'trip_type'   => (string)$post['trip_type'],
+    'position'    => (int)$post['position'],
+    'product_ids' => getPostProductIds($postId),
 ];
 
 if (isPostTooLarge()) {
@@ -33,18 +39,24 @@ if (isPostTooLarge()) {
         abort404();
     }
 
+    $rawProductIds = isset($_POST['product_ids']) && is_array($_POST['product_ids']) ? $_POST['product_ids'] : [];
+
     $input = [
-        'title'   => trim($_POST['title'] ?? ''),
-        'slug'    => trim($_POST['slug'] ?? ''),
-        'excerpt' => postText('excerpt'),
-        'content' => postText('content'),
-        'status'  => trim($_POST['status'] ?? 'draft'),
+        'title'       => trim((string)($_POST['title'] ?? '')),
+        'slug'        => trim((string)($_POST['slug'] ?? '')),
+        'excerpt'     => postText('excerpt'),
+        'content'     => postText('content'),
+        'status'      => trim((string)($_POST['status'] ?? 'draft')),
+        'rubric'      => trim((string)($_POST['rubric'] ?? '')),
+        'trip_type'   => trim((string)($_POST['trip_type'] ?? '')),
+        'position'    => (int)($_POST['position'] ?? 1),
+        'product_ids' => array_map('intval', $rawProductIds),
     ];
 
     $coverUpload = $_FILES['cover'] ?? [];
     $hasCover    = !isImageUploadEmpty($coverUpload);
     $removeCover = isset($_POST['cover_remove']);
-    $errors      = validatePostData($input);
+    $errors      = validatePostData($input + ['known_product_ids' => filterExistingProductIds($input['product_ids'])]);
 
     if ($hasCover) {
         $coverErrors = validateImageUpload($coverUpload, 'post_cover');
@@ -70,12 +82,15 @@ if (isPostTooLarge()) {
         $slugBase = $input['slug'] !== '' ? $input['slug'] : (string)$post['slug'];
 
         updatePost($postId, [
-            'title'   => $input['title'],
-            'slug'    => makeUniquePostSlug($slugBase, $postId),
-            'excerpt' => $input['excerpt'],
-            'content' => $input['content'],
-            'status'  => $input['status'],
-        ]);
+            'title'     => $input['title'],
+            'slug'      => makeUniquePostSlug($slugBase, $postId),
+            'excerpt'   => $input['excerpt'],
+            'content'   => $input['content'],
+            'status'    => $input['status'],
+            'rubric'    => $input['rubric'],
+            'trip_type' => $input['trip_type'],
+            'position'  => $input['position'],
+        ], $input['product_ids']);
 
         $oldCoverId = (int)($post['cover_file_id'] ?? 0);
 
@@ -87,8 +102,8 @@ if (isPostTooLarge()) {
             }
         }
 
-        setFlash('success', 'Запись сохранена');
-        redirectTo('admin');
+        setFlash('success', 'Статья сохранена');
+        redirectTo('admin/blog/' . $postId . '/edit');
     }
 
     // Браузер не возвращает выбранный файл в форму после отправки.
@@ -98,9 +113,13 @@ if (isPostTooLarge()) {
 }
 
 renderTemplate('admin/pages/blog/form.tpl', [
-    'post'        => $post,
-    'input'       => $input,
-    'errors'      => $errors,
-    'cover'       => getImageVariant($post['cover_variants'], 'card'),
-    'coverNotice' => $coverNotice,
+    'post'          => $post,
+    'input'         => $input,
+    'errors'        => $errors,
+    'cover'         => getImageVariant($post['cover_variants'], 'card'),
+    'coverNotice'   => $coverNotice,
+    'rubrics'       => POST_RUBRICS,
+    'tripTypes'     => PRODUCT_PURPOSES,
+    'productGroups' => getProductsForPostPicker(),
+    'success'       => getFlash('success'),
 ]);

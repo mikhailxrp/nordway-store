@@ -32,7 +32,14 @@
 - → `admin/login.html` — ссылка «Панель управления» в подвале
 
 **Отличия реализации (Phase 3, Phase 6, Phase 7, Phase 8, `/`):**
-- Секции «Готовые комплекты» (`.home-kits`), «Туристический журнал» (`.home-journal`) и подписка (`.newsletter-strip`) не выводятся (вынесены за пределы базового функционала).
+- Секции «Готовые комплекты» (`.home-kits`) и подписка (`.newsletter-strip`) не выводятся (вынесены за пределы базового функционала).
+- Секция «Истории за горизонтом» (`.home-journal`, Phase 9) выводит 2 свежие опубликованные статьи через компонент `templates/components/journal-card.tpl`; вся карточка кликабельна (растянутая ссылка `.journal-card__link` вместо `.home-journal__title-link`), заголовок ведёт на `/journal/{slug}`, ссылка секции — «Все статьи» → `/journal` (в прототипе «Подборки к маршрутам» → планировщик). Бейджи рубрик: `routes` — `.badge--new`, `tips` — `.badge--hit`, `gear` — `.journal-badge--gear`. Без статей секция не выводится.
+- В шапке — пункт «Журнал» (`.store-header__nav-link`) и пункт в `.mobile-nav`; в подвале — колонка «Журнал» (Маршруты, Советы, Снаряжение, Все статьи), подвал на 5 колонок ссылок, как в прототипе (на `≤ 1099px` бренд во всю ширину и 3 колонки, на `≤ 539px` — 2). Ссылка «Серия Traverse» из прототипа подвала не выводится.
+
+**Страницы журнала без прототипа (Phase 9):**
+- `/journal` — `.journal-hero` (`<h1>`, лид, чипы рубрик `.journal-rubrics` со счётчиками — ссылки `.chip` с `aria-current`), крупная свежая статья `.journal-lead` (обложка + текст, вся карточка кликабельна), сетка `.journal-grid` из `.journal-card` (3 / 2 / 1 колонки), пустое состояние по образцу `.catalog-empty`, плашка `.catalog-planner-cta`.
+- `/journal/{slug}` — `.article-head` (бейдж рубрики-ссылка, дата, время чтения, `<h1>`, анонс), `.article-cover` (12:5, на `≤ 639px` 16:9), `.article-layout` (текст `.article-body` ~68ch + закреплённая колонка `.article-gear` 280–340px, на `≤ 1023px` — под текстом), врезка `.article-tip` с горным знаком NORDWAY, строки товаров `.article-gear__item` (вместо `.product-card--compact` — компактнее для узкой колонки), «Читайте также» — `.home-journal`.
+- `/admin/blog` и форма статьи переведены на каркас `.admin-shell` по образцу `admin/products.html` и `admin/product-form.html`; новые блоки формы — `.admin-markup-hint` (подсказка по разметке текста) и `.admin-picker` (выбор товаров по категориям).
 - Форма `.planner-widget__form` отправляет GET на `/planner` с именами полей планировщика `trip_type`, `season`, `duration`, `budget` (вместо `trip`/`days` прототипа) и значениями из `config/catalog.php` (`roadtrip` вместо `overland`); 4 карточки `.activity-card` ведут на `/planner?trip_type=trekking|camping|mountain|roadtrip`.
 - В секции бестселлеров для товаров с активными вариантами выводится цена «от N ₽» и ссылка «Выбрать» в карточку товара; на каждой карточке доступна кнопка сравнения (`.product-card__icon-btn`, POST `/compare/add` / `/compare/remove`).
 - Общие шапка (`templates/partials/header.tpl`) и подвал (`templates/partials/footer.tpl`) в Phase 8:

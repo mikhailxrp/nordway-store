@@ -29,7 +29,8 @@ $routes = [
     'compare'         => ROOT . 'app/controllers/compare/index.php',
     'cart'            => ROOT . 'app/controllers/cart/index.php',
     'checkout'        => ROOT . 'app/controllers/checkout/index.php',
-    'blog'            => ROOT . 'app/controllers/blog/index.php',
+    'journal'         => ROOT . 'app/controllers/journal/index.php',
+    'blog'            => ROOT . 'app/controllers/blog/index.php', // 301 на /journal
     'pages'           => ROOT . 'app/controllers/pages/index.php',
 
     // Вход, регистрация и восстановление доступа.

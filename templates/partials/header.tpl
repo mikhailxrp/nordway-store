@@ -92,6 +92,9 @@ $flashError           = getFlash('error');
 							</a>
 						</div>
 					</li>
+					<li class="store-header__nav-item">
+						<a class="store-header__nav-link" href="<?= HOST ?>journal"<?= $publicSection === 'journal' ? ' aria-current="page"' : '' ?>>Журнал</a>
+					</li>
 				</ul>
 			</nav>
 
@@ -192,6 +195,7 @@ $flashError           = getFlash('error');
 				<li><a class="mobile-nav__link" href="<?= HOST ?>"<?= $publicSection === '' ? ' aria-current="page"' : '' ?>>Главная</a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>catalog"<?= $isCatalogNav ? ' aria-current="page"' : '' ?>>Каталог</a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>planner"<?= $publicSection === 'planner' ? ' aria-current="page"' : '' ?>>Умный планировщик</a></li>
+				<li><a class="mobile-nav__link" href="<?= HOST ?>journal"<?= $publicSection === 'journal' ? ' aria-current="page"' : '' ?>>Журнал</a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>compare"<?= $publicSection === 'compare' ? ' aria-current="page"' : '' ?>>Сравнение<?= $compareCount > 0 ? ' (' . (int)$compareCount . ')' : '' ?></a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>cart"<?= $publicSection === 'cart' ? ' aria-current="page"' : '' ?>>Корзина<?= $cartCount > 0 ? ' (' . (int)$cartCount . ')' : '' ?></a></li>
 				<li><a class="mobile-nav__link" href="<?= e($profileLink['url']) ?>"<?= $isProfileNav ? ' aria-current="page"' : '' ?>><?= e($profileLink['label']) ?></a></li>

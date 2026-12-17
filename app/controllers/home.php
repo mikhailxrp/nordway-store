@@ -8,10 +8,13 @@
 require_once ROOT . 'config/catalog.php';
 require_once ROOT . 'app/models/categories.php';
 require_once ROOT . 'app/models/products.php';
+require_once ROOT . 'config/journal.php';
+require_once ROOT . 'app/models/posts.php';
 require_once ROOT . 'app/services/images.php';
 
 const HOME_CATEGORIES_LIMIT = 6;
 const HOME_FEATURED_LIMIT   = 4;
+const HOME_JOURNAL_LIMIT    = 2;
 
 $categories = getHomeCategories(HOME_CATEGORIES_LIMIT);
 
@@ -50,6 +53,12 @@ foreach ($featuredProducts as &$product) {
 }
 unset($product);
 
+// «Истории за горизонтом»: свежие статьи журнала.
+$journalPosts = array_map(
+    static fn(array $post): array => prepareJournalCard($post, 'card'),
+    getPublishedJournalPosts(null, HOME_JOURNAL_LIMIT)
+);
+
 $plannerDurations = [
     3  => 'Выходные (2–3 дня)',
     7  => 'До 7 дней',
@@ -65,6 +74,7 @@ $plannerBudgets = [
 renderTemplate('pages/home.tpl', [
     'categories'           => $categories,
     'featuredProducts'     => $featuredProducts,
+    'journalPosts'         => $journalPosts,
     'plannerTripTypes'     => PRODUCT_PURPOSES,
     'plannerSeasons'       => PRODUCT_SEASONS,
     'plannerDurations'     => $plannerDurations,

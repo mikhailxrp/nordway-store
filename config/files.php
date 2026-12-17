@@ -22,7 +22,7 @@ define('FILE_REFERENCES', [
     [
         'table'  => 'posts',
         'column' => 'cover_file_id',
-        'label'  => 'Обложка записи',
+        'label'  => 'Обложка статьи журнала',
         'title'  => 'title',
         'edit'   => 'admin/blog/{id}/edit',
     ],

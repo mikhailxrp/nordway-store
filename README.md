@@ -121,7 +121,12 @@ php bin/seed.php
    `/design-system-init` → `/prototype-init` → `/prototype-map-init` →
    `/phase-init` → `/phase-execute` → `/phase-report-init`, дальше по фазам.
 
-7. **Убрать референс-модуль**, когда появились реальные сущности проекта:
+7. **Убрать референс-модуль**, когда появились реальные сущности проекта.
+
+   > **NORDWAY:** этот шаг не выполнять. В Phase 9 раздел `blog` стал
+   > журналом магазина (`/journal`, `.docs/product/logic/journal.md`) —
+   > таблицу `posts`, модель и админку `/admin/blog` удалять нельзя.
+
 
 ```
 app/controllers/blog/           app/controllers/admin/blog/
@@ -150,6 +155,9 @@ database/seeds/demo-posts.php и запись «Записи блога» в $en
 ---
 
 ## Референс-модуль
+
+> В NORDWAY раздел `blog` стал журналом магазина (Phase 9): публичная часть —
+> `/journal`, `/blog` отдаёт 301. Описание ниже относится к стартовому шаблону.
 
 Раздел `blog` — рабочий сквозной пример всех слоёв: под-роутер, CRUD-контроллеры,
 модель с параметризованным SQL, валидатор, шаблоны с `e()` и `csrfField()`,

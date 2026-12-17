@@ -10,7 +10,7 @@ if ($adminSection === '') {
 $adminSectionTitles = [
 	'products'   => 'Каталог товаров',
 	'categories' => 'Категории каталога',
-	'blog'       => 'Записи',
+	'blog'       => 'Журнал',
 	'pages'      => 'Страницы',
 	'files'      => 'Файловый менеджер',
 	'backups'    => 'Резервные копии',

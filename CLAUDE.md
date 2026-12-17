@@ -150,6 +150,7 @@
 | Каталог и управление товарами: категории, товары, галерея фото, публичный каталог и карточка | `.docs/product/logic/catalog.md` |
 | Корзина, оформление заказа без регистрации и управление заказами в админке | `.docs/product/logic/cart-checkout.md` |
 | Умный планировщик экипировки: правила в админке, подбор комплекта, замены и добавление в корзину | `.docs/product/logic/planner.md` |
+| Журнал NORDWAY: статьи с рубриками, товары статьи, переход в планировщик, админка `/admin/blog` | `.docs/product/logic/journal.md` |
 | Сравнение товаров по характеристикам: сессия до 4 моделей, кнопки на карточках и таблица `/compare` | `.docs/product/logic/compare.md` |
 
 Что в файле: участники и роли, шаг за шагом сценарий, ветки и ошибки,
@@ -265,16 +266,21 @@ templates/components/admin-table.tpl      ← админский блок сре
 
 ### Референс-модуль
 
-В проекте есть эталонный CRUD-раздел `blog`:
-публичный просмотр — `app/controllers/blog/`, `templates/pages/blog/`;
-управление в админке — `app/controllers/admin/blog/`, `templates/admin/pages/blog/`;
-общие `app/models/posts.php`, `app/validators/PostValidator.php`.
+Эталонный CRUD-раздел `blog` стартового шаблона в Phase 9 стал **журналом
+NORDWAY** и больше не удаляется: публичная часть — `app/controllers/journal/`,
+`templates/pages/journal/` (адрес `/journal`, старый `/blog` отдаёт 301);
+админка — `app/controllers/admin/blog/`, `templates/admin/pages/blog/`
+(адрес `/admin/blog`); общие `app/models/posts.php`, `app/validators/PostValidator.php`.
+Сценарий — `.docs/product/logic/journal.md`. Чеклист удаления в `README.md`
+к NORDWAY не применяется.
 
-Вход администратора и восстановление пароля — не референс, а общий модуль
-шаблона: он остаётся в проекте (см. `.docs/product/logic/admin-auth.md`).
+Вход администратора и восстановление пароля — общий модуль шаблона
+(см. `.docs/product/logic/admin-auth.md`).
 
-Новые разделы делаются по его образцу. Когда реальные сущности проекта
-готовы, референс-модуль удаляется (см. чеклист в `README.md`).
+Новые CRUD-разделы делаются по образцу товаров: публичная часть —
+`app/controllers/catalog/`, `app/controllers/product/`; админка —
+`app/controllers/admin/products/`, `templates/admin/pages/products/`
+(каркас `.admin-shell`, `.admin-form-layout`).
 
 ---
 

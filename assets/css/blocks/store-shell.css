@@ -504,14 +504,29 @@
 }
 
 .store-footer--page .store-footer__grid {
+	grid-template-columns: 1.4fr repeat(5, minmax(0, 1fr));
 	padding-bottom: var(--space-8);
+
+	@media (max-width: 1099px) {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+
+	@media (max-width: 539px) {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+.store-footer--page .store-footer__brand {
+	@media (max-width: 1099px) {
+		grid-column: 1 / -1;
+	}
 }
 
 .store-footer__brand {
 	padding-right: var(--space-6);
 	border-right: 1px solid rgba(245, 243, 238, 0.14);
 
-	@media (max-width: 899px) {
+	@media (max-width: 1099px) {
 		padding-right: 0;
 		border-right: 0;
 	}

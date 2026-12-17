@@ -506,6 +506,43 @@
 	gap: var(--space-1);
 }
 
+/* Вся карточка кликабельна: ссылка заголовка растянута на карточку. */
+.journal-card:has(.journal-card__link) {
+	position: relative;
+	transition: border-color var(--transition-fast), box-shadow var(--transition-base);
+}
+
+.journal-card:has(.journal-card__link):hover {
+	border-color: var(--color-border-strong);
+	box-shadow: var(--shadow-md);
+}
+
+.journal-card__link {
+	color: inherit;
+	text-decoration: none;
+}
+
+.journal-card__link::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+	z-index: 2;
+	border-radius: inherit;
+}
+
+.journal-card__link:focus-visible {
+	outline: none;
+}
+
+.journal-card__link:focus-visible::after {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 2px;
+}
+
+.journal-card:has(.journal-card__link):hover .journal-card__link {
+	color: var(--color-accent-text);
+}
+
 /* ── Карточка сохранённого путешествия (.saved-trip-card) ── */
 
 .saved-trip-card {

@@ -19,6 +19,8 @@
 Новая демо-сущность — свой файл в seeds и своя строка в $entities ниже.
 Каталог в $entities не помещается (товар ссылается на категорию, у товара
 фото) и заводится отдельным блоком seedDemoCatalog() в конце файла.
+Журнал (demo-posts.php) — тоже отдельным блоком seedDemoJournal(): у статьи
+обложка и товары, поэтому он идёт после каталога.
 */
 
 if (PHP_SAPI !== 'cli') {
@@ -45,12 +47,6 @@ require ROOT . 'app/core/error-logger.php';
 require ROOT . 'app/services/images.php';
 
 $entities = [
-    [
-        'title'  => 'Записи блога',
-        'seed'   => 'demo-posts.php',
-        'all'    => 'getAllPosts',
-        'create' => 'createPost',
-    ],
     [
         'title'  => 'Статические страницы',
         'seed'   => 'demo-pages.php',
@@ -110,6 +106,10 @@ if (!seedDemoVariants()) {
 }
 
 if (!seedDemoPlanner()) {
+    $failed = true;
+}
+
+if (!seedDemoJournal()) {
     $failed = true;
 }
 
@@ -351,6 +351,112 @@ function seedDemoPlanner(): bool
 
     echo "  Признаки товаров — обновлено: {$updatedAttrs}, без изменений: {$skippedAttrs}.\n";
     echo "  Правила планировщика — добавлено: {$addedRules}, пропущено: {$skippedRules}.\n\n";
+
+    return true;
+}
+
+/*
+Демо-журнал: 6 статей с обложками из assets/img/blog/ и товарами по slug.
+
+1. Служебные записи стартового шаблона (legacy_slugs) удаляются вместе
+   с обложками — журнал заменяет их.
+2. Если в таблице есть статья, которой нет ни в сиде, ни в legacy_slugs, —
+   это чужой контент: журнал пропускается целиком.
+3. Статья с таким slug уже есть — пропускается (повторный запуск безопасен).
+Товары, которых нет в каталоге, просто не привязываются (с предупреждением).
+*/
+function seedDemoJournal(): bool
+{
+    echo "Журнал:\n";
+
+    $seed        = require ROOT . 'database/seeds/demo-posts.php';
+    $legacySlugs = $seed['legacy_slugs'];
+    $seedSlugs   = array_column($seed['posts'], 'slug');
+
+    $removed = 0;
+    foreach ($legacySlugs as $legacySlug) {
+        $legacyPost = getPostBySlug($legacySlug);
+
+        if ($legacyPost === false) {
+            continue;
+        }
+
+        deletePost((int)$legacyPost['id']);
+
+        if ((int)($legacyPost['cover_file_id'] ?? 0) > 0) {
+            deleteStoredImage((int)$legacyPost['cover_file_id']);
+        }
+
+        echo '  - удалена служебная запись: ', $legacySlug, "\n";
+        $removed++;
+    }
+
+    $existing = array_column(getAllPosts(), 'slug');
+    $foreign  = array_diff($existing, $seedSlugs);
+
+    if ($foreign !== []) {
+        fwrite(STDERR, "  В журнале уже есть статьи, созданные не сидом:\n");
+
+        foreach ($foreign as $slug) {
+            fwrite(STDERR, '    ' . $slug . "\n");
+        }
+
+        fwrite(STDERR, "  Пропущено целиком. Чужой контент сид не трогает.\n\n");
+        return false;
+    }
+
+    if (!extension_loaded('gd')) {
+        fwrite(STDERR, "  Для обложек статей нужно расширение GD. Запустите сид PHP с GD.\n\n");
+        return false;
+    }
+
+    $added   = 0;
+    $skipped = 0;
+
+    foreach ($seed['posts'] as $post) {
+        if (in_array($post['slug'], $existing, true)) {
+            echo '  - пропущено: ', $post['slug'], "\n";
+            $skipped++;
+            continue;
+        }
+
+        $productIds = [];
+        foreach ($post['products'] as $productSlug) {
+            $product = getProductBySlug($productSlug);
+
+            if ($product === false) {
+                fwrite(STDERR, '  ! товар не найден, не привязан: ' . $productSlug . "\n");
+                continue;
+            }
+
+            $productIds[] = (int)$product['id'];
+        }
+
+        $postId = createPost([
+            'title'     => $post['title'],
+            'slug'      => $post['slug'],
+            'excerpt'   => $post['excerpt'],
+            'content'   => $post['content'],
+            'status'    => 'published',
+            'rubric'    => $post['rubric'],
+            'trip_type' => $post['trip_type'],
+            'position'  => $post['position'],
+        ], $productIds);
+
+        $coverFileId = importLocalImage(ROOT . 'assets/img/blog/' . $post['cover'], 'post_cover', 0);
+
+        if ($coverFileId === 0) {
+            fwrite(STDERR, '  Не удалось обработать обложку ' . $post['cover'] . " — подробности в storage/logs/\n\n");
+            return false;
+        }
+
+        setPostCover($postId, $coverFileId);
+
+        echo '  + добавлено: ', $post['slug'], ' (товаров: ', count($productIds), ")\n";
+        $added++;
+    }
+
+    echo "  Удалено служебных: {$removed}, добавлено: {$added}, пропущено: {$skipped}.\n\n";
 
     return true;
 }

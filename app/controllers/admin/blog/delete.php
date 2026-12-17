@@ -2,7 +2,8 @@
 
 /*
 Удаление. Только POST — по GET-ссылке удалять нельзя.
-Вместе с записью удаляется её обложка: файлы с диска и строка в files.
+Вместе со статьёй удаляется её обложка (файлы с диска и строка в files),
+а привязки к товарам — каскадом (post_products ON DELETE CASCADE).
 */
 
 require ROOT . 'app/models/posts.php';
@@ -21,5 +22,5 @@ if ((int)($post['cover_file_id'] ?? 0) > 0) {
     deleteStoredImage((int)$post['cover_file_id']);
 }
 
-setFlash('success', 'Запись удалена');
-redirectTo('admin');
+setFlash('success', 'Статья «' . $post['title'] . '» удалена');
+redirectTo('admin/blog');

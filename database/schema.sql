@@ -120,6 +120,15 @@ CREATE INDEX idx_planner_rules_category ON planner_rules(category_id);
 
 CREATE INDEX idx_planner_rules_trip_season ON planner_rules(trip_type, season);
 
+CREATE TABLE post_products (
+    post_id    INTEGER NOT NULL REFERENCES posts(id) ON DELETE CASCADE,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (post_id, product_id)
+);
+
+CREATE INDEX idx_post_products_product ON post_products(product_id);
+
 CREATE TABLE posts (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     title         TEXT    NOT NULL,
@@ -131,7 +140,9 @@ CREATE TABLE posts (
     cover_file_id INTEGER REFERENCES files(id) ON DELETE SET NULL,
     created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
     updated_at    TEXT    NOT NULL DEFAULT (datetime('now'))
-);
+    , rubric TEXT NOT NULL DEFAULT 'tips' CHECK (rubric IN ('routes', 'tips', 'gear')), trip_type TEXT NOT NULL DEFAULT '');
+
+CREATE INDEX idx_posts_rubric ON posts(status, rubric);
 
 CREATE INDEX idx_posts_status ON posts(status, position);
 
