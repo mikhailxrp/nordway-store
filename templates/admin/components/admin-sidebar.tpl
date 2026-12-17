@@ -45,6 +45,15 @@
 				<span>Заказы</span>
 			</span>
 		</a>
+		<a class="admin-sidebar__link" href="<?= HOST ?>admin/planner"<?= $adminSection === 'planner' ? ' aria-current="page"' : '' ?>>
+			<span class="admin-sidebar__link-main">
+				<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+					<circle cx="12" cy="12" r="9"></circle>
+					<path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12Z"></path>
+				</svg>
+				<span>Планировщик</span>
+			</span>
+		</a>
 	</nav>
 
 	<nav class="admin-sidebar__group" aria-label="Контент и система">

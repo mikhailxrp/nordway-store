@@ -103,6 +103,19 @@ CREATE TABLE password_resets (
 
 CREATE INDEX idx_password_resets_user ON password_resets(user_id);
 
+CREATE TABLE planner_rules (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    category_id INTEGER NOT NULL REFERENCES categories(id) ON DELETE CASCADE,
+    trip_type   TEXT    NOT NULL CHECK (trip_type IN ('trekking', 'camping', 'mountain', 'roadtrip')),
+    season      TEXT    NOT NULL CHECK (season IN ('spring', 'summer', 'autumn', 'winter')),
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (category_id, trip_type, season)
+);
+
+CREATE INDEX idx_planner_rules_category ON planner_rules(category_id);
+
+CREATE INDEX idx_planner_rules_trip_season ON planner_rules(trip_type, season);
+
 CREATE TABLE posts (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
     title         TEXT    NOT NULL,

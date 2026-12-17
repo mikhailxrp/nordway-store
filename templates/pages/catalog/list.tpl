@@ -181,6 +181,14 @@ $weightSlider    = $sliders['weight'] ?? null;
 				</aside>
 
 				<section class="catalog-content" aria-label="Список товаров">
+					<div class="catalog-planner-cta">
+						<div>
+							<h2 class="catalog-planner-cta__title">Собираете комплект целиком?</h2>
+							<p class="catalog-planner-cta__desc">Умный планировщик подберёт совместимое снаряжение под маршрут и проследит за весом и бюджетом.</p>
+						</div>
+						<a class="btn btn--primary" href="<?= HOST ?>planner">Открыть планировщик</a>
+					</div>
+
 					<div class="catalog-toolbar">
 						<div class="catalog-toolbar__left">
 							<button class="btn btn--secondary catalog-toolbar__filter-btn" type="button" data-filters-open aria-expanded="false" aria-controls="catalog-filters-panel">

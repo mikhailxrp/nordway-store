@@ -84,7 +84,7 @@ return function (PDO $pdo): void {
 |---|---|---|
 | Схема | `database/migrations/*.sql` | `php migrate.php` или `/migrate.php?key=КЛЮЧ` |
 | Первый админ | `database/migrations/2026_09_20_000100_seed_initial_admin.php` | там же, один раз и только если `users` пуста |
-| Демо-контент | `database/seeds/demo-posts.php`, `database/seeds/demo-pages.php`, `database/seeds/demo-catalog.php` | только вручную: `php bin/seed.php` |
+| Демо-контент | `database/seeds/demo-posts.php`, `database/seeds/demo-pages.php`, `database/seeds/demo-catalog.php`, `database/seeds/demo-planner.php` | только вручную: `php bin/seed.php` |
 
 Демо-сид автоматически не запускается нигде — иначе демо-записи блога
 и страниц появились бы на боевом сайте при первом же запросе к нему. Скрипт
@@ -201,6 +201,23 @@ PHP с расширением GD; без него каталог пропуск�
 
 Составной первичный ключ: `(product_id, purpose)`.
 Индексы: `idx_product_purposes_purpose (purpose)`
+
+---
+
+### `planner_rules` — правила подбора планировщика экипировки
+
+Обязательные категории каталога для каждой пары «тип путешествия × сезон». Настраиваются администратором в `/admin/planner` и используются сервисом подбора `app/services/planner.php`.
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `category_id` | INTEGER NOT NULL → `categories(id)` ON DELETE CASCADE | Обязательная категория экипировки |
+| `trip_type` | TEXT NOT NULL | `trekking` \| `camping` \| `mountain` \| `roadtrip` (`CHECK`) |
+| `season` | TEXT NOT NULL | `spring` \| `summer` \| `autumn` \| `winter` (`CHECK`) |
+| `created_at` | TEXT NOT NULL | Дата создания (UTC) |
+
+Ограничение уникальности: `UNIQUE (category_id, trip_type, season)`.
+Индексы: `idx_planner_rules_trip_season (trip_type, season)`, `idx_planner_rules_category (category_id)`
 
 ---
 
@@ -391,6 +408,7 @@ products   1 ── n product_images   product_images.product_id   → products.
 files      1 ── n product_images   product_images.file_id      → files.id       ON DELETE SET NULL
 products   1 ── n product_seasons  product_seasons.product_id  → products.id    ON DELETE CASCADE
 products   1 ── n product_purposes product_purposes.product_id → products.id    ON DELETE CASCADE
+categories 1 ── n planner_rules    planner_rules.category_id   → categories.id  ON DELETE CASCADE
 orders     1 ── n order_items     order_items.order_id      → orders.id      ON DELETE CASCADE
 products   1 ── n order_items     order_items.product_id    → products.id    ON DELETE SET NULL
 files      1 ── n posts           posts.cover_file_id       → files.id       ON DELETE SET NULL

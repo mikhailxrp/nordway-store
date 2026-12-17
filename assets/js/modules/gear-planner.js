@@ -1,10 +1,9 @@
 /*
-Умный планировщик экипировки NORDWAY (prototypes/planner.html):
-— пересчёт параметров маршрута, общей стоимости и веса комплекта;
-— отметка «Уже есть» (исключает позицию из суммы покупки, оставляя вес в рюкзаке);
-— замена позиции на альтернативу через модальное окно;
-— добавление обязательной недостающей позиции (устранение предупреждения);
-— интерактивный чек-лист готовности, печать и копирование ссылки.
+Умный планировщик экипировки NORDWAY (/planner):
+— пересчёт итоговой стоимости, веса и статуса бюджета по серверным данным позиций;
+— отметка «Уже есть» (исключает позицию из суммы покупки и набора в корзину, оставляя вес);
+— замена позиции на альтернативу той же категории из серверного <template>;
+— синхронизация скрытых полей product_id[] формы POST /cart/add-kit.
 */
 
 import { notify } from './notify.js';
@@ -15,84 +14,100 @@ export function initGearPlanner() {
 		return;
 	}
 
-	const form = root.querySelector('[data-planner-form]');
-	const budgetSlider = root.querySelector('[data-planner-budget]');
-	const durationSlider = root.querySelector('[data-planner-duration]');
+	const kitConfig = root.querySelector('[data-kit-config]');
 	const itemsContainer = root.querySelector('[data-kit-items]');
-	const totalPriceEl = root.querySelector('[data-kit-total-price]');
-	const totalWeightEl = root.querySelector('[data-kit-total-weight]');
-	const budgetNoteEl = root.querySelector('[data-kit-budget-note]');
-	const paramsChipsEl = root.querySelector('[data-kit-params-chips]');
-	const missingAlert = root.querySelector('[data-kit-missing-alert]');
-	const budgetAlert = root.querySelector('[data-kit-budget-alert]');
-	const missingSlot = root.querySelector('[data-kit-missing-slot]');
-	const addMissingBtn = root.querySelector('[data-kit-add-missing]');
-	const addKitToCartBtn = root.querySelector('[data-kit-add-cart]');
-	const saveTripBtn = root.querySelector('[data-kit-save-trip]');
-
-	if (!itemsContainer) {
+	if (!kitConfig || !itemsContainer) {
 		return;
 	}
 
+	const totalPriceEl = root.querySelector('[data-kit-total-price]');
+	const totalWeightEl = root.querySelector('[data-kit-total-weight]');
+	const budgetNoteEl = root.querySelector('[data-kit-budget-note]');
+	const budgetAlert = root.querySelector('[data-kit-budget-alert]');
+	const budgetAlertTitle = root.querySelector('[data-kit-budget-alert-title]');
+	const cartInputsContainer = root.querySelector('[data-kit-cart-inputs]');
+	const addKitToCartBtn = root.querySelector('[data-kit-add-cart]');
+
+	const altModal = document.getElementById('alt-picker-modal');
+	const altList = altModal ? altModal.querySelector('[data-alt-picker-list]') : null;
+	const altTitle = altModal ? altModal.querySelector('[data-alt-picker-title]') : null;
+
+	const budgetLimit = Number(kitConfig.dataset.kitBudget || 80000);
 	let activeReplaceRow = null;
 
 	const recalculate = () => {
 		const rows = Array.from(itemsContainer.querySelectorAll('[data-kit-item]'));
 		let buyTotal = 0;
 		let totalWeightGrams = 0;
-		let buyCount = 0;
+		let hasWeight = false;
+		const productIds = [];
 
 		rows.forEach((row) => {
 			if (row.hasAttribute('hidden')) {
 				return;
 			}
+
 			const price = Number(row.dataset.price || 0);
 			const weight = Number(row.dataset.weight || 0);
+			const productId = Number(row.dataset.productId || 0);
 			const isOwned = row.classList.contains('kit-config__item--owned');
 
-			totalWeightGrams += weight;
+			if (weight > 0) {
+				totalWeightGrams += weight;
+				hasWeight = true;
+			}
+
 			if (!isOwned) {
 				buyTotal += price;
-				buyCount += 1;
+				if (productId > 0) {
+					productIds.push(productId);
+				}
 			}
 		});
 
-		const budgetLimit = budgetSlider ? Number(budgetSlider.value) : 70000;
+		const diff = budgetLimit - buyTotal;
 		const isOverBudget = buyTotal > budgetLimit;
-		const hasMissing = missingSlot ? !missingSlot.hasAttribute('hidden') : false;
+		const buyCount = productIds.length;
 
 		if (totalPriceEl) {
-			totalPriceEl.textContent = `${buyTotal.toLocaleString('ru-RU')} ₽`;
+			totalPriceEl.textContent = formatPriceRub(buyTotal);
 		}
 
 		if (totalWeightEl) {
-			const kg = (totalWeightGrams / 1000).toFixed(1).replace('.', ',');
-			totalWeightEl.textContent = `${kg} кг`;
+			totalWeightEl.textContent = hasWeight ? formatWeight(totalWeightGrams) : '—';
 		}
 
 		if (budgetNoteEl) {
-			const diff = budgetLimit - buyTotal;
-			if (diff >= 0) {
-				budgetNoteEl.textContent = `В рамках бюджета (запас ${diff.toLocaleString('ru-RU')} ₽)`;
+			budgetNoteEl.classList.toggle('kit-config__budget-status--over', isOverBudget);
+			if (isOverBudget) {
+				budgetNoteEl.textContent = 'Сверх бюджета';
+			} else if (diff > 0) {
+				budgetNoteEl.textContent = `В рамках бюджета (запас ${formatPriceRub(diff)})`;
 			} else {
-				budgetNoteEl.textContent = `Превышение бюджета на ${Math.abs(diff).toLocaleString('ru-RU')} ₽`;
+				budgetNoteEl.textContent = 'В рамках бюджета';
 			}
 		}
 
 		if (budgetAlert) {
 			if (isOverBudget) {
+				if (budgetAlertTitle) {
+					budgetAlertTitle.textContent = `Комплект превышает бюджет на ${formatPriceRub(Math.abs(diff))}`;
+				}
 				budgetAlert.removeAttribute('hidden');
 			} else {
 				budgetAlert.setAttribute('hidden', '');
 			}
 		}
 
-		if (missingAlert) {
-			if (hasMissing) {
-				missingAlert.removeAttribute('hidden');
-			} else {
-				missingAlert.setAttribute('hidden', '');
-			}
+		if (cartInputsContainer) {
+			cartInputsContainer.innerHTML = '';
+			productIds.forEach((id) => {
+				const input = document.createElement('input');
+				input.type = 'hidden';
+				input.name = 'product_id[]';
+				input.value = String(id);
+				cartInputsContainer.appendChild(input);
+			});
 		}
 
 		if (addKitToCartBtn) {
@@ -101,8 +116,6 @@ export function initGearPlanner() {
 				: 'Все позиции уже отмечены как имеющиеся';
 			addKitToCartBtn.disabled = buyCount === 0;
 		}
-
-		syncParamsChips(form, paramsChipsEl, durationSlider, budgetSlider);
 	};
 
 	itemsContainer.addEventListener('change', (event) => {
@@ -110,180 +123,157 @@ export function initGearPlanner() {
 		if (!toggle) {
 			return;
 		}
+
 		const row = toggle.closest('[data-kit-item]');
 		if (!row) {
 			return;
 		}
+
 		row.classList.toggle('kit-config__item--owned', toggle.checked);
 		recalculate();
 	});
 
 	itemsContainer.addEventListener('click', (event) => {
 		const replaceBtn = event.target.closest('[data-replace-trigger]');
-		if (!replaceBtn) {
+		if (!replaceBtn || !altList) {
 			return;
 		}
-		activeReplaceRow = replaceBtn.closest('[data-kit-item]');
+
+		const row = replaceBtn.closest('[data-kit-item]');
+		if (!row) {
+			return;
+		}
+
+		activeReplaceRow = row;
+		populateAlternatives(itemsContainer, row, altList, altTitle);
 	});
 
-	document.querySelectorAll('[data-alt-pick]').forEach((pickBtn) => {
-		pickBtn.addEventListener('click', () => {
-			if (!activeReplaceRow) {
+	if (altModal && altList) {
+		altModal.addEventListener('click', (event) => {
+			const pickBtn = event.target.closest('[data-alt-pick]');
+			if (!pickBtn || !activeReplaceRow) {
 				return;
 			}
-			const titleEl = activeReplaceRow.querySelector('[data-kit-item-title]');
-			const metaEl = activeReplaceRow.querySelector('[data-kit-item-meta]');
-			const priceEl = activeReplaceRow.querySelector('[data-kit-item-price]');
-			const imgEl = activeReplaceRow.querySelector('[data-kit-item-img]');
 
-			activeReplaceRow.dataset.price = pickBtn.dataset.price || activeReplaceRow.dataset.price;
-			activeReplaceRow.dataset.weight = pickBtn.dataset.weight || activeReplaceRow.dataset.weight;
+			applyReplacement(activeReplaceRow, pickBtn);
 
-			if (titleEl && pickBtn.dataset.title) {
-				titleEl.textContent = pickBtn.dataset.title;
-			}
-			if (metaEl && pickBtn.dataset.meta) {
-				metaEl.textContent = pickBtn.dataset.meta;
-			}
-			if (priceEl && pickBtn.dataset.price) {
-				priceEl.textContent = `${Number(pickBtn.dataset.price).toLocaleString('ru-RU')} ₽`;
-			}
-			if (imgEl && pickBtn.dataset.img) {
-				imgEl.src = pickBtn.dataset.img;
-				imgEl.alt = pickBtn.dataset.title || imgEl.alt;
-			}
-
-			const closeBtn = pickBtn.closest('.modal-backdrop')?.querySelector('[data-modal-close]');
+			const closeBtn = altModal.querySelector('[data-modal-close]');
 			if (closeBtn) {
 				closeBtn.click();
 			}
 
 			recalculate();
-			notify(`Позиция заменена на «${pickBtn.dataset.title}».`, 'success');
-		});
-	});
-
-	if (addMissingBtn && missingSlot) {
-		addMissingBtn.addEventListener('click', () => {
-			const hiddenRain = itemsContainer.querySelector('[data-kit-item-id="rain-shell"]');
-			if (hiddenRain) {
-				hiddenRain.removeAttribute('hidden');
+			if (pickBtn.dataset.title) {
+				notify(`Позиция заменена на «${pickBtn.dataset.title}».`, 'success');
 			}
-			missingSlot.setAttribute('hidden', '');
-			recalculate();
-			notify('Обязательная защита от дождя добавлена в комплект.', 'success');
 		});
 	}
 
-	if (form) {
-		form.addEventListener('submit', (event) => {
-			event.preventDefault();
-			recalculate();
-			notify('Комплект пересчитан под выбранные условия путешествия.', 'info');
-		});
-
-		form.addEventListener('change', recalculate);
-		form.addEventListener('input', recalculate);
-	}
-
-	if (addKitToCartBtn) {
-		addKitToCartBtn.addEventListener('click', () => {
-			const activeItems = Array.from(itemsContainer.querySelectorAll('[data-kit-item]'))
-				.filter((row) => !row.hasAttribute('hidden') && !row.classList.contains('kit-config__item--owned'));
-			const badges = document.querySelectorAll('[data-cart-count]');
-			badges.forEach((badge) => {
-				const current = Number(badge.textContent.trim()) || 0;
-				badge.textContent = String(current + activeItems.length);
-			});
-			notify(`В корзину добавлен комплект из ${activeItems.length} позиций.`, 'success');
-		});
-	}
-
-	if (saveTripBtn) {
-		saveTripBtn.addEventListener('click', () => {
-			notify('Проект «Алтай, лето, 7 дней» сохранён в личном кабинете.', 'success');
-		});
-	}
-
-	initChecklist(root);
 	recalculate();
 }
 
-function syncParamsChips(form, container, durationSlider, budgetSlider) {
-	if (!form || !container) {
+function populateAlternatives(itemsContainer, row, altList, altTitle) {
+	const slotId = row.dataset.slotId || '';
+	const slotName = row.dataset.slotName || '';
+	const currentProductId = row.dataset.productId || '';
+	const template = itemsContainer.querySelector(`template[data-slot-alternatives="${CSS.escape(slotId)}"]`);
+
+	altList.innerHTML = '';
+
+	if (altTitle) {
+		altTitle.textContent = slotName
+			? `Заменить: ${slotName}`
+			: 'Заменить позицию на альтернативу';
+	}
+
+	if (!template) {
 		return;
 	}
 
-	const trip = form.querySelector('input[name="trip_type"]:checked')?.dataset.label || 'Треккинг';
-	const season = form.querySelector('input[name="season"]:checked')?.dataset.label || 'Лето';
-	const exp = form.querySelector('input[name="experience"]:checked')?.dataset.label || 'Любитель';
-	const people = form.querySelector('input[name="people"]:checked')?.dataset.label || '2 чел.';
-	const days = durationSlider ? `${durationSlider.value} дн.` : '7 дн.';
-	const budget = budgetSlider ? `до ${Number(budgetSlider.value).toLocaleString('ru-RU')} ₽` : 'до 70 000 ₽';
+	const fragment = template.content.cloneNode(true);
+	const candidates = Array.from(fragment.querySelectorAll('[data-alt-candidate]'));
 
-	const values = [trip, season, days, people, exp, budget];
-	container.innerHTML = '';
-	values.forEach((text) => {
-		const badge = document.createElement('span');
-		badge.className = 'badge badge--md';
-		badge.textContent = text;
-		container.appendChild(badge);
+	candidates.forEach((item) => {
+		if (item.dataset.productId === currentProductId) {
+			item.remove();
+		}
 	});
+
+	altList.appendChild(fragment);
 }
 
-function initChecklist(root) {
-	const checks = Array.from(root.querySelectorAll('[data-checklist-item]'));
-	const countEl = root.querySelector('[data-checklist-count]');
-	const fillEl = root.querySelector('[data-checklist-fill]');
-	const printBtn = root.querySelector('[data-checklist-print]');
-	const shareBtn = root.querySelector('[data-checklist-share]');
+function applyReplacement(row, pickBtn) {
+	const titleLink = row.querySelector('[data-kit-item-title]');
+	const metaEl = row.querySelector('[data-kit-item-meta]');
+	const priceEl = row.querySelector('[data-kit-item-price]');
+	const thumbWrap = row.querySelector('[data-kit-item-thumb-wrap]');
 
-	if (!checks.length) {
-		return;
+	if (pickBtn.dataset.productId) {
+		row.dataset.productId = pickBtn.dataset.productId;
+	}
+	if (pickBtn.dataset.price !== undefined) {
+		row.dataset.price = pickBtn.dataset.price;
+	}
+	if (pickBtn.dataset.weight !== undefined) {
+		row.dataset.weight = pickBtn.dataset.weight;
 	}
 
-	const updateProgress = () => {
-		const done = checks.filter((c) => c.checked).length;
-		const total = checks.length;
-		const pct = Math.round((done / total) * 100);
-
-		if (countEl) {
-			countEl.textContent = `${done} из ${total} собрано`;
+	if (titleLink) {
+		if (pickBtn.dataset.title) {
+			titleLink.textContent = pickBtn.dataset.title;
 		}
-
-		if (fillEl) {
-			fillEl.classList.remove(
-				'kit-checklist__progress-fill--50',
-				'kit-checklist__progress-fill--60',
-				'kit-checklist__progress-fill--80',
-				'kit-checklist__progress-fill--100'
-			);
-			if (pct >= 100) fillEl.classList.add('kit-checklist__progress-fill--100');
-			else if (pct >= 75) fillEl.classList.add('kit-checklist__progress-fill--80');
-			else if (pct >= 55) fillEl.classList.add('kit-checklist__progress-fill--60');
-			else fillEl.classList.add('kit-checklist__progress-fill--50');
+		if (pickBtn.dataset.url && titleLink.tagName === 'A') {
+			titleLink.setAttribute('href', pickBtn.dataset.url);
 		}
-	};
-
-	checks.forEach((check) => check.addEventListener('change', updateProgress));
-
-	if (printBtn) {
-		printBtn.addEventListener('click', () => window.print());
 	}
 
-	if (shareBtn) {
-		shareBtn.addEventListener('click', async () => {
-			try {
-				if (navigator.clipboard) {
-					await navigator.clipboard.writeText(window.location.href);
-				}
-				notify('Ссылка на комплект скопирована в буфер обмена.', 'success');
-			} catch (err) {
-				console.error('Copy link error:', err);
-				notify('Ссылка готова: скопируйте адрес страницы из браузера.', 'info');
+	if (metaEl && pickBtn.dataset.meta !== undefined) {
+		metaEl.textContent = pickBtn.dataset.meta;
+	}
+
+	if (priceEl && pickBtn.dataset.price !== undefined) {
+		priceEl.textContent = formatPriceRub(Number(pickBtn.dataset.price || 0));
+	}
+
+	if (thumbWrap) {
+		const imgSrc = pickBtn.dataset.img || '';
+		const imgSrcset = pickBtn.dataset.imgSrcset || '';
+
+		if (imgSrc !== '') {
+			let img = thumbWrap.querySelector('img');
+			if (!img) {
+				thumbWrap.innerHTML = '';
+				img = document.createElement('img');
+				img.className = 'kit-config__item-thumb';
+				img.width = 64;
+				img.height = 64;
+				img.loading = 'lazy';
+				img.sizes = '64px';
+				img.setAttribute('data-kit-item-img', '');
+				thumbWrap.appendChild(img);
 			}
-		});
+			img.src = imgSrc;
+			if (imgSrcset !== '') {
+				img.srcset = imgSrcset;
+			} else {
+				img.removeAttribute('srcset');
+			}
+			img.alt = pickBtn.dataset.title || '';
+		} else {
+			thumbWrap.innerHTML = '<div class="kit-config__item-thumb" aria-hidden="true"></div>';
+		}
+	}
+}
+
+function formatPriceRub(amount) {
+	return `${Math.round(amount).toLocaleString('ru-RU')} ₽`;
+}
+
+function formatWeight(grams) {
+	if (grams < 1000) {
+		return `${Math.round(grams).toLocaleString('ru-RU')} г`;
 	}
 
-	updateProgress();
+	const kg = (grams / 1000).toFixed(2).replace(/\.?0+$/, '').replace('.', ',');
+	return `${kg} кг`;
 }

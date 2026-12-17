@@ -45,6 +45,9 @@ $flashError    = getFlash('error');
 					<li class="store-header__nav-item">
 						<a class="store-header__nav-link" href="<?= HOST ?>catalog"<?= $isCatalogNav ? ' aria-current="page"' : '' ?>>Каталог</a>
 					</li>
+					<li class="store-header__nav-item">
+						<a class="store-header__nav-link" href="<?= HOST ?>planner"<?= $publicSection === 'planner' ? ' aria-current="page"' : '' ?>>Экипировка</a>
+					</li>
 					<?php if (isAdmin()): ?>
 						<li class="store-header__nav-item">
 							<a class="store-header__nav-link" href="<?= HOST ?>admin">Админка</a>
@@ -101,6 +104,7 @@ $flashError    = getFlash('error');
 			<ul class="mobile-nav__list">
 				<li><a class="mobile-nav__link" href="<?= HOST ?>"<?= $publicSection === '' ? ' aria-current="page"' : '' ?>>Главная</a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>catalog"<?= $isCatalogNav ? ' aria-current="page"' : '' ?>>Каталог снаряжения</a></li>
+				<li><a class="mobile-nav__link" href="<?= HOST ?>planner"<?= $publicSection === 'planner' ? ' aria-current="page"' : '' ?>>Экипировка</a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>cart"<?= $publicSection === 'cart' ? ' aria-current="page"' : '' ?>>Корзина<?= $cartCount > 0 ? ' (' . (int)$cartCount . ')' : '' ?></a></li>
 				<?php if (isAdmin()): ?>
 					<li><a class="mobile-nav__link" href="<?= HOST ?>admin">Панель управления</a></li>

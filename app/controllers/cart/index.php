@@ -2,10 +2,11 @@
 
 /*
 Под-роутер корзины:
-    /cart         → view.php
-    /cart/add     → add.php    (POST)
-    /cart/update  → update.php (POST)
-    /cart/remove  → remove.php (POST)
+    /cart          → view.php
+    /cart/add      → add.php     (POST)
+    /cart/add-kit  → add-kit.php (POST)
+    /cart/update   → update.php  (POST)
+    /cart/remove   → remove.php  (POST)
 */
 
 $cartAction = $segments[1] ?? '';
@@ -21,6 +22,11 @@ if ($cartAction === '') {
 
 if ($cartAction === 'add') {
     require ROOT . 'app/controllers/cart/add.php';
+    return;
+}
+
+if ($cartAction === 'add-kit') {
+    require ROOT . 'app/controllers/cart/add-kit.php';
     return;
 }
 

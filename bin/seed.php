@@ -38,6 +38,7 @@ require ROOT . 'app/models/posts.php';
 require ROOT . 'app/models/pages.php';
 require ROOT . 'app/models/categories.php';
 require ROOT . 'app/models/products.php';
+require ROOT . 'app/models/planner.php';
 require ROOT . 'config/images.php';
 require ROOT . 'app/core/error-logger.php';
 require ROOT . 'app/services/images.php';
@@ -100,6 +101,10 @@ foreach ($entities as $entity) {
 }
 
 if (!seedDemoCatalog()) {
+    $failed = true;
+}
+
+if (!seedDemoPlanner()) {
     $failed = true;
 }
 
@@ -228,6 +233,82 @@ function seedDemoCatalog(): bool
     }
 
     echo "  Добавлено: {$added}, пропущено: {$skipped}.\n\n";
+
+    return true;
+}
+
+/*
+Демо-планировщик: признаки сезонности и назначения для демо-товаров и матрица
+обязательных категорий (planner_rules) для всех 4 типов путешествий и 4 сезонов.
+Повторный запуск идемпотентен: совпадающие признаки и существующие правила пропускаются.
+*/
+function seedDemoPlanner(): bool
+{
+    echo "Планировщик:\n";
+
+    $seed        = require ROOT . 'database/seeds/demo-planner.php';
+    $categoryIds = array_column(getAllCategories(), 'id', 'slug');
+
+    $updatedAttrs = 0;
+    $skippedAttrs = 0;
+
+    foreach ($seed['product_attributes'] as $slug => $attrs) {
+        $product = getProductBySlug($slug);
+        if ($product === false) {
+            echo '  ! товар не найден, пропущено: ', $slug, "\n";
+            $skippedAttrs++;
+            continue;
+        }
+
+        $productId       = (int)$product['id'];
+        $targetSeasons   = array_values(array_unique($attrs['seasons']));
+        $targetPurposes  = array_values(array_unique($attrs['purposes']));
+        $currentSeasons  = getProductSeasons($productId);
+        $currentPurposes = getProductPurposes($productId);
+
+        sort($targetSeasons);
+        sort($targetPurposes);
+        sort($currentSeasons);
+        sort($currentPurposes);
+
+        if ($currentSeasons === $targetSeasons && $currentPurposes === $targetPurposes) {
+            $skippedAttrs++;
+            continue;
+        }
+
+        saveProductAttributes($productId, $targetSeasons, $targetPurposes);
+        echo '  + признаки: ', $slug, "\n";
+        $updatedAttrs++;
+    }
+
+    $addedRules   = 0;
+    $skippedRules = 0;
+
+    foreach ($seed['rules'] as $ruleGroup) {
+        $catSlug  = (string)$ruleGroup['category'];
+        $tripType = (string)$ruleGroup['trip_type'];
+
+        if (!isset($categoryIds[$catSlug])) {
+            echo '  ! категория не найдена, пропущено: ', $catSlug, "\n";
+            $skippedRules += count($ruleGroup['seasons']);
+            continue;
+        }
+
+        $categoryId = (int)$categoryIds[$catSlug];
+
+        foreach ($ruleGroup['seasons'] as $season) {
+            if (isPlannerRuleTaken($categoryId, $tripType, $season)) {
+                $skippedRules++;
+                continue;
+            }
+
+            createPlannerRule($categoryId, $tripType, $season);
+            $addedRules++;
+        }
+    }
+
+    echo "  Признаки товаров — обновлено: {$updatedAttrs}, без изменений: {$skippedAttrs}.\n";
+    echo "  Правила планировщика — добавлено: {$addedRules}, пропущено: {$skippedRules}.\n\n";
 
     return true;
 }

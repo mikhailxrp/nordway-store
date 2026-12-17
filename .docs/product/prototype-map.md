@@ -62,7 +62,7 @@
 - Сезонов 4 (`spring` Весна, `summer` Лето, `autumn` Осень, `winter` Зима) вместо 3 в прототипе; назначений 4 (добавлено `roadtrip` «Автопутешествие»).
 - Сортировка: `new` (Сначала новинки), `price_asc`, `price_desc`, `weight_asc` (без «по популярности» и «по рейтингу»).
 - Категории в сайдбаре — ссылки на `/catalog` и `/catalog/{slug}` с сохранением фильтров и сортировки; чипы — ссылки, снимающие отдельное значение.
-- Блоки прототипа, не входящие в Phase 4, не выводятся: `.catalog-planner-cta`, тумблер «Только в наличии», поиск в шапке, избранное/сравнение и статус «Нет в наличии» на карточках.
+- Блоки прототипа, не входящие в текущие фазы, не выводятся: тумблер «Только в наличии», поиск в шапке, избранное/сравнение и статус «Нет в наличии» на карточках. Плашка `.catalog-planner-cta` включена в Phase 5 и ведёт на `/planner`.
 
 ---
 
@@ -119,6 +119,13 @@
 - → `catalog.html` — навигация «Каталог», мобильное меню, подвал
 - → `product.html` — мобильное меню
 - → `admin/login.html` — ссылка «Админ-панель» в подвале
+
+**Отличия реализации (Phase 5, `/planner`):**
+- Форма параметров отправляется нативным `GET /planner` (кнопка «Пересчитать комплект» — submit); типы путешествий берутся из `PRODUCT_PURPOSES` (`roadtrip` вместо `overland` из прототипа), сезоны — из `PRODUCT_SEASONS`.
+- Подбор комплекта, расчёт начальных итогов и альтернатив выполняются на сервере (`app/services/planner.php`) по правилам `planner_rules` из админки `/admin/planner`.
+- Группы `.kit-config__group` строятся динамически по обязательным категориям из правил, названия позиций ведут на `/product/{slug}`; для категории без кандидатов слот `.kit-config__item--missing` содержит ссылку в `/catalog/{slug}?season[]=…&purpose[]=…` вместо кнопки `[data-kit-add-missing]`; при отсутствии правил для пары выводится пустое состояние со ссылкой в `/catalog`.
+- Альтернативы для `#alt-picker-modal` рендерятся сервером в `<template data-slot-alternatives="…">` на каждый слот; `gear-planner.js` фильтрует текущий товар, обновляет позицию, итоги, статус бюджета и скрытые поля `product_id[]` формы `POST /cart/add-kit`.
+- Блоки прототипа, не входящие в Phase 5, не выводятся: чек-лист готовности (`.kit-checklist`), разбивка веса (`.kit-config__breakdown`, `.kit-config__legend`) и кнопка «Сохранить проект».
 
 ---
 
@@ -261,6 +268,6 @@
 - `store-actions.js` (`initStoreActions`) — добавление в корзину (`[data-add-to-cart]`), избранное (`[data-wishlist-toggle]`), сравнение (`[data-compare-toggle]`), форма подписки (`[data-newsletter-form]`).
 - `catalog-filters.js` (`initCatalogFilters`) — мобильный drawer фильтров и плавное прогрессивное обновление каталога через `fetch` + `history.pushState` при изменении фильтров, сортировки, категорий, чипов и пагинации (`[data-catalog]`, `[data-catalog-form]`, `[data-catalog-results]`, `[data-catalog-link]`).
 - `product-page.js` (`initProductPage`) — миниатюры галереи и зум, переключение объёма/цвета с пересчётом цены и артикула, форма «Купить в 1 клик» в `product.html`.
-- `gear-planner.js` (`initGearPlanner`) — пересчёт веса и бюджета, отметка «Уже есть», замена позиции через модалку, добавление обязательной позиции, чек-лист готовности в `planner.html` (`[data-planner]`).
+- `gear-planner.js` (`initGearPlanner`) — пересчёт стоимости, веса и статуса бюджета по серверным данным, отметка «Уже есть», подстановка альтернатив из серверных `<template data-slot-alternatives>` в `#alt-picker-modal` и синхронизация скрытых `product_id[]` формы `POST /cart/add-kit` на `/planner` (`[data-planner]`).
 - `admin-ui.js` (`initAdminUi`) — мобильный сайдбар админки, поиск/фильтрация и массовый выбор товаров в `admin/products.html`, добавление/удаление модификаций в `admin/product-form.html`, демо-валидация форм.
 - `modal.js` (`initModal`), `tabs.js` (`initTabs`), `accordion.js` (`initAccordion`), `ui-controls.js` (`initUiControls`), `password-toggle.js` (`initPasswordToggle`), `ds-sidebar.js` (`initDsSidebar`) — общие интерактивные контролы дизайн-системы.
