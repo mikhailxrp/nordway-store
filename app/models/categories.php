@@ -21,13 +21,34 @@ function getAllCategoriesWithProductCount(): array
     $pdo  = getDB();
     $stmt = $pdo->query(
         'SELECT categories.id, categories.name, categories.slug, categories.description,
-                categories.sort_order, categories.created_at, categories.updated_at,
+                categories.sort_order, categories.image_file_id,
+                categories.created_at, categories.updated_at,
+                files.variants AS cover_variants,
                 COUNT(products.id) AS products_count
          FROM categories
+         LEFT JOIN files ON files.id = categories.image_file_id
          LEFT JOIN products ON products.category_id = categories.id
          GROUP BY categories.id
          ORDER BY categories.sort_order ASC, categories.name ASC'
     );
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function getHomeCategories(int $limit = 6): array
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'SELECT categories.id, categories.name, categories.slug, categories.description,
+                categories.sort_order, categories.image_file_id,
+                files.variants AS cover_variants
+         FROM categories
+         LEFT JOIN files ON files.id = categories.image_file_id
+         ORDER BY categories.sort_order ASC, categories.name ASC
+         LIMIT :limit'
+    );
+    $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $stmt->execute();
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
@@ -53,7 +74,13 @@ function getCategoriesWithPublishedCount(): array
 function getCategoryById(int $id): array|false
 {
     $pdo  = getDB();
-    $stmt = $pdo->prepare('SELECT * FROM categories WHERE id = :id LIMIT 1');
+    $stmt = $pdo->prepare(
+        'SELECT categories.*, files.variants AS cover_variants
+         FROM categories
+         LEFT JOIN files ON files.id = categories.image_file_id
+         WHERE categories.id = :id
+         LIMIT 1'
+    );
     $stmt->execute([':id' => $id]);
 
     return $stmt->fetch(PDO::FETCH_ASSOC);
@@ -86,37 +113,46 @@ function countCategoryProducts(int $categoryId): int
 
 function createCategory(array $data): int
 {
+    $imageFileId = isset($data['image_file_id']) && $data['image_file_id'] !== null
+        ? (int)$data['image_file_id']
+        : null;
+
     $pdo  = getDB();
     $stmt = $pdo->prepare(
-        'INSERT INTO categories (name, slug, description, sort_order, created_at, updated_at)
-         VALUES (:name, :slug, :description, :sort_order, datetime(\'now\'), datetime(\'now\'))'
+        'INSERT INTO categories (name, slug, description, sort_order, image_file_id, created_at, updated_at)
+         VALUES (:name, :slug, :description, :sort_order, :image_file_id, datetime(\'now\'), datetime(\'now\'))'
     );
-    $stmt->execute([
-        ':name'        => $data['name'],
-        ':slug'        => $data['slug'],
-        ':description' => $data['description'],
-        ':sort_order'  => (int)$data['sort_order'],
-    ]);
+    $stmt->bindValue(':name', (string)$data['name']);
+    $stmt->bindValue(':slug', (string)$data['slug']);
+    $stmt->bindValue(':description', (string)$data['description']);
+    $stmt->bindValue(':sort_order', (int)$data['sort_order'], PDO::PARAM_INT);
+    $stmt->bindValue(':image_file_id', $imageFileId, $imageFileId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+    $stmt->execute();
 
     return (int)$pdo->lastInsertId();
 }
 
 function updateCategory(int $id, array $data): void
 {
+    $imageFileId = isset($data['image_file_id']) && $data['image_file_id'] !== null
+        ? (int)$data['image_file_id']
+        : null;
+
     $pdo  = getDB();
     $stmt = $pdo->prepare(
         'UPDATE categories
          SET name = :name, slug = :slug, description = :description,
-             sort_order = :sort_order, updated_at = datetime(\'now\')
+             sort_order = :sort_order, image_file_id = :image_file_id,
+             updated_at = datetime(\'now\')
          WHERE id = :id'
     );
-    $stmt->execute([
-        ':name'        => $data['name'],
-        ':slug'        => $data['slug'],
-        ':description' => $data['description'],
-        ':sort_order'  => (int)$data['sort_order'],
-        ':id'          => $id,
-    ]);
+    $stmt->bindValue(':name', (string)$data['name']);
+    $stmt->bindValue(':slug', (string)$data['slug']);
+    $stmt->bindValue(':description', (string)$data['description']);
+    $stmt->bindValue(':sort_order', (int)$data['sort_order'], PDO::PARAM_INT);
+    $stmt->bindValue(':image_file_id', $imageFileId, $imageFileId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+    $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+    $stmt->execute();
 }
 
 function deleteCategory(int $id): void

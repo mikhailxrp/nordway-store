@@ -121,8 +121,11 @@ PHP с расширением GD; без него каталог пропуск�
 | `slug` | TEXT NOT NULL UNIQUE | Адрес: `/catalog/{slug}` |
 | `description` | TEXT NOT NULL DEFAULT '' | Описание категории |
 | `sort_order` | INTEGER NOT NULL DEFAULT 0 | Порядок сортировки в списке |
+| `image_file_id` | INTEGER NULL → `files(id)` ON DELETE SET NULL | Обложка категории для главной; NULL — без обложки |
 | `created_at` | TEXT NOT NULL | |
 | `updated_at` | TEXT NOT NULL | |
+
+Индексы: `idx_categories_image (image_file_id)`
 
 ---
 
@@ -147,10 +150,11 @@ PHP с расширением GD; без него каталог пропуск�
 | `waterproof_mm` | INTEGER NULL | Водозащита в мм водного столба |
 | `duration_days` | TEXT NOT NULL DEFAULT '' | Рекомендуемая длительность похода (напр. «5–14 дней») |
 | `is_published` | INTEGER NOT NULL DEFAULT 0 | `0` — черновик, `1` — опубликован в каталоге |
+| `is_featured` | INTEGER NOT NULL DEFAULT 0 | `0` — обычный товар, `1` — отмечен как «Хит продаж» для главной |
 | `created_at` | TEXT NOT NULL | |
 | `updated_at` | TEXT NOT NULL | |
 
-Индексы: `idx_products_category (category_id)`, `idx_products_published (is_published)`
+Индексы: `idx_products_category (category_id)`, `idx_products_published (is_published)`, `idx_products_featured (is_featured, is_published)`
 
 ---
 
@@ -272,8 +276,8 @@ PHP с расширением GD; без него каталог пропуск�
 | Колонка | Тип | Описание |
 |---|---|---|
 | `id` | INTEGER PK | |
-| `module` | TEXT NOT NULL | Раздел, для которого загружен: `blog`, `pages` |
-| `preset` | TEXT NOT NULL DEFAULT '' | Пресет из `config/images.php`: `post_cover`, `page_cover` |
+| `module` | TEXT NOT NULL | Раздел, для которого загружен: `blog`, `pages`, `categories`, `products` |
+| `preset` | TEXT NOT NULL DEFAULT '' | Пресет из `config/images.php`: `post_cover`, `page_cover`, `category_cover`, `product_photo` |
 | `original_name` | TEXT NOT NULL DEFAULT '' | Имя файла у пользователя |
 | `mime_type` | TEXT NOT NULL | Формат загруженного исходника: `image/jpeg` \| `image/png` \| `image/webp`. Версии всегда WebP |
 | `stored_bytes` | INTEGER NOT NULL DEFAULT 0 | Суммарный вес всех версий на диске |
@@ -352,6 +356,7 @@ PHP с расширением GD; без него каталог пропуск�
 
 ```
 categories 1 ── n products        products.category_id      → categories.id  ON DELETE RESTRICT
+files      1 ── n categories      categories.image_file_id  → files.id       ON DELETE SET NULL
 products   1 ── n product_images  product_images.product_id → products.id    ON DELETE CASCADE
 files      1 ── n product_images  product_images.file_id    → files.id       ON DELETE SET NULL
 orders     1 ── n order_items     order_items.order_id      → orders.id      ON DELETE CASCADE

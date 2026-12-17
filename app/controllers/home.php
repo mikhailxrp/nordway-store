@@ -1,26 +1,55 @@
 <?php
 
 /*
-Контроллер главной страницы.
-Принимает запрос → зовёт модель → отдаёт данные в шаблон. Без SQL.
-
-Для карточки к записи добавляются обложка (версия card, если загружена)
-и начало текста — первые 150 символов.
+Контроллер главной страницы-витрины NORDWAY.
+Принимает запрос → зовёт модели категорий и товаров → готовит данные для шаблона.
 */
 
-require ROOT . 'app/models/posts.php';
+require_once ROOT . 'app/models/categories.php';
+require_once ROOT . 'app/models/products.php';
 require_once ROOT . 'app/services/images.php';
 
-const HOME_POST_PREVIEW_LENGTH = 150;
+const HOME_CATEGORIES_LIMIT = 6;
+const HOME_FEATURED_LIMIT   = 4;
 
-$posts = [];
+$categories = getHomeCategories(HOME_CATEGORIES_LIMIT);
 
-foreach (getPublishedPosts(10) as $post) {
-    $post['cover']   = getImageVariant($post['cover_variants'], 'card');
-    $post['preview'] = truncateText((string)$post['content'], HOME_POST_PREVIEW_LENGTH);
-    $posts[]         = $post;
+foreach ($categories as &$category) {
+    $category['cover'] = getImageVariant($category['cover_variants'], 'card');
 }
+unset($category);
+
+$featuredProducts = getFeaturedProducts(HOME_FEATURED_LIMIT);
+
+foreach ($featuredProducts as &$product) {
+    $product['cover'] = getImageVariant($product['cover_variants'], 'card');
+
+    $price    = (int)$product['price'];
+    $oldPrice = $product['old_price'] !== null ? (int)$product['old_price'] : null;
+
+    $product['discount_percent'] = ($oldPrice !== null && $oldPrice > $price)
+        ? (int)round((1 - $price / $oldPrice) * 100)
+        : 0;
+
+    $metaParts = [];
+    if ($product['volume_l'] !== null) {
+        $metaParts[] = (int)$product['volume_l'] . ' л';
+    }
+    if ($product['weight_g'] !== null) {
+        $metaParts[] = number_format((int)$product['weight_g'], 0, '', ' ') . ' г';
+    }
+    if ($product['duration_days'] !== '') {
+        $metaParts[] = (string)$product['duration_days'];
+    }
+    if ($metaParts === []) {
+        $metaParts[] = (string)$product['category_name'];
+    }
+
+    $product['meta_line'] = implode(' / ', $metaParts);
+}
+unset($product);
 
 renderTemplate('pages/home.tpl', [
-    'posts' => $posts,
+    'categories'       => $categories,
+    'featuredProducts' => $featuredProducts,
 ]);

@@ -150,13 +150,51 @@ function seedDemoCatalog(): bool
     $skipped     = 0;
 
     foreach ($seed['categories'] as $category) {
+        $coverFileName = (string)($category['cover'] ?? '');
+
         if (isset($categoryIds[$category['slug']])) {
+            $existingCategory = getCategoryById((int)$categoryIds[$category['slug']]);
+
+            if ($existingCategory !== false && empty($existingCategory['image_file_id']) && $coverFileName !== '') {
+                $coverFileId = importLocalImage(ROOT . 'assets/img/home/' . $coverFileName, 'category_cover', 0);
+
+                if ($coverFileId === 0) {
+                    fwrite(STDERR, '  Не удалось обработать обложку ' . $coverFileName . " — подробности в storage/logs/\n\n");
+                    return false;
+                }
+
+                updateCategory((int)$existingCategory['id'], [
+                    'name'          => (string)$existingCategory['name'],
+                    'slug'          => (string)$existingCategory['slug'],
+                    'description'   => (string)$existingCategory['description'],
+                    'sort_order'    => (int)$existingCategory['sort_order'],
+                    'image_file_id' => $coverFileId,
+                ]);
+
+                echo '  + добавлена обложка: ', $category['slug'], "\n";
+                $added++;
+                continue;
+            }
+
             echo '  - пропущено: ', $category['slug'], "\n";
             $skipped++;
             continue;
         }
 
-        $categoryIds[$category['slug']] = createCategory($category);
+        $coverFileId = null;
+
+        if ($coverFileName !== '') {
+            $importedId = importLocalImage(ROOT . 'assets/img/home/' . $coverFileName, 'category_cover', 0);
+
+            if ($importedId === 0) {
+                fwrite(STDERR, '  Не удалось обработать обложку ' . $coverFileName . " — подробности в storage/logs/\n\n");
+                return false;
+            }
+
+            $coverFileId = $importedId;
+        }
+
+        $categoryIds[$category['slug']] = createCategory($category + ['image_file_id' => $coverFileId]);
 
         echo '  + добавлено: ', $category['slug'], "\n";
         $added++;

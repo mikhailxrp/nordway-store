@@ -14,7 +14,9 @@ CREATE TABLE categories (
     sort_order  INTEGER NOT NULL DEFAULT 0,
     created_at  TEXT    NOT NULL DEFAULT (datetime('now')),
     updated_at  TEXT    NOT NULL DEFAULT (datetime('now'))
-);
+    , image_file_id INTEGER REFERENCES files(id) ON DELETE SET NULL);
+
+CREATE INDEX idx_categories_image ON categories(image_file_id);
 
 CREATE TABLE files (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -145,9 +147,11 @@ CREATE TABLE products (
     is_published      INTEGER NOT NULL DEFAULT 0 CHECK (is_published IN (0, 1)),
     created_at        TEXT    NOT NULL DEFAULT (datetime('now')),
     updated_at        TEXT    NOT NULL DEFAULT (datetime('now'))
-);
+    , is_featured INTEGER NOT NULL DEFAULT 0 CHECK (is_featured IN (0, 1)));
 
 CREATE INDEX idx_products_category ON products(category_id);
+
+CREATE INDEX idx_products_featured ON products(is_featured, is_published);
 
 CREATE INDEX idx_products_published ON products(is_published);
 

@@ -77,6 +77,18 @@ define('IMAGE_PRESETS', [
             'full' => ['width' => 720, 'height' => 360],
         ],
     ],
+    'category_cover' => [
+        'module'       => 'categories',
+        'min_width'    => 420,
+        'min_height'   => 220,
+        'webp_quality' => 85,
+        'variants'     => [
+            // Миниатюра для списка категорий в админке — 1:1.
+            'thumb' => ['width' => 160, 'height' => 160],
+            // Карточка категории на главной — 420×220.
+            'card'  => ['width' => 420, 'height' => 220],
+        ],
+    ],
     'product_photo' => [
         'module'       => 'products',
         'min_width'    => 400,

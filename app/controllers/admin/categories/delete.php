@@ -1,6 +1,7 @@
 <?php
 
 require_once ROOT . 'app/models/categories.php';
+require_once ROOT . 'app/services/images.php';
 
 if (!isPost() || !verifyCsrfToken($_POST['_csrf'] ?? '')) {
     abort404();
@@ -21,5 +22,10 @@ if ($productsCount > 0) {
 }
 
 deleteCategory($categoryId);
+
+if ((int)($category['image_file_id'] ?? 0) > 0) {
+    deleteStoredImage((int)$category['image_file_id']);
+}
+
 setFlash('success', 'Категория удалена');
 redirectTo('admin/categories');

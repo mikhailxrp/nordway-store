@@ -101,5 +101,11 @@ function validateProductData(
         $errors['is_published'] = 'Выберите корректный статус публикации';
     }
 
+    $isFeatured = (string)($data['is_featured'] ?? '0');
+
+    if (!in_array($isFeatured, ['0', '1'], true)) {
+        $errors['is_featured'] = 'Выберите корректное значение флага «Хит продаж»';
+    }
+
     return $errors;
 }

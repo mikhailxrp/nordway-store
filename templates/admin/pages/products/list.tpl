@@ -105,6 +105,9 @@ $totalCount = count($products);
 										<?php else: ?>
 											<span class="badge badge--warning">Черновик</span>
 										<?php endif; ?>
+										<?php if ((int)$product['is_featured'] === 1): ?>
+											<span class="badge badge--hit">Хит</span>
+										<?php endif; ?>
 									</td>
 									<td class="table__actions admin-products-table__actions">
 										<a class="btn btn--secondary btn--sm" href="<?= HOST ?>admin/products/<?= (int)$product['id'] ?>/edit">Изменить</a>

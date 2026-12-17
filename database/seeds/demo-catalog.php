@@ -19,17 +19,17 @@ admin/products.html), остальные 18 — по фото в assets/img/prod
 
 return [
     'categories' => [
-        ['name' => 'Рюкзаки', 'slug' => 'backpacks', 'sort_order' => 10,
+        ['name' => 'Рюкзаки', 'slug' => 'backpacks', 'sort_order' => 10, 'cover' => 'cat-backpacks.webp',
          'description' => 'Походные и треккинговые рюкзаки NORDWAY для автономных маршрутов.'],
-        ['name' => 'Палатки', 'slug' => 'tents', 'sort_order' => 20,
+        ['name' => 'Палатки', 'slug' => 'tents', 'sort_order' => 20, 'cover' => 'cat-tents.webp',
          'description' => 'Ультралёгкие и штормовые палатки NORDWAY.'],
-        ['name' => 'Обувь', 'slug' => 'footwear', 'sort_order' => 30,
+        ['name' => 'Обувь', 'slug' => 'footwear', 'sort_order' => 30, 'cover' => 'cat-footwear.webp',
          'description' => 'Треккинговые ботинки и кроссовки для троп любой сложности.'],
-        ['name' => 'Одежда', 'slug' => 'clothing', 'sort_order' => 40,
+        ['name' => 'Одежда', 'slug' => 'clothing', 'sort_order' => 40, 'cover' => 'cat-clothing.webp',
          'description' => 'Мембранные куртки, утеплители и базовые слои для смены погоды в пути.'],
-        ['name' => 'Спальные системы', 'slug' => 'sleeping', 'sort_order' => 50,
+        ['name' => 'Спальные системы', 'slug' => 'sleeping', 'sort_order' => 50, 'cover' => 'cat-sleeping.webp',
          'description' => 'Спальники и коврики под температуру ночёвки — от летнего леса до зимних гор.'],
-        ['name' => 'Аксессуары', 'slug' => 'accessories', 'sort_order' => 60,
+        ['name' => 'Аксессуары', 'slug' => 'accessories', 'sort_order' => 60, 'cover' => 'cat-accessories.webp',
          'description' => 'Посуда, свет и мелочи, без которых в походе не обойтись.'],
     ],
     'products' => [

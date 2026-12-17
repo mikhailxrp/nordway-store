@@ -27,6 +27,7 @@ $input        = [
     'waterproof_mm'     => $product['waterproof_mm'] !== null ? (string)$product['waterproof_mm'] : '',
     'duration_days'     => (string)$product['duration_days'],
     'is_published'      => (string)$product['is_published'],
+    'is_featured'       => (string)$product['is_featured'],
 ];
 
 if (isPostTooLarge()) {
@@ -51,6 +52,7 @@ if (isPostTooLarge()) {
         'waterproof_mm'     => trim((string)($_POST['waterproof_mm'] ?? '')),
         'duration_days'     => trim((string)($_POST['duration_days'] ?? '')),
         'is_published'      => trim((string)($_POST['is_published'] ?? '0')),
+        'is_featured'       => isset($_POST['is_featured']) ? trim((string)$_POST['is_featured']) : '0',
     ];
 
     $categoryId     = (int)$input['category_id'];
@@ -119,6 +121,7 @@ if (isPostTooLarge()) {
             'waterproof_mm'     => $input['waterproof_mm'] !== '' ? (int)$input['waterproof_mm'] : null,
             'duration_days'     => $input['duration_days'],
             'is_published'      => (int)$input['is_published'],
+            'is_featured'       => (int)$input['is_featured'],
         ]);
 
         foreach ($storedFileIds as $fileId) {

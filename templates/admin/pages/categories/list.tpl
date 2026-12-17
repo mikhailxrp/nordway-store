@@ -69,9 +69,23 @@ $totalCount = count($categories);
 							<?php foreach ($categories as $category): ?>
 								<tr>
 									<td class="table__title">
-										<a class="admin-product-cell__title" href="<?= HOST ?>admin/categories/<?= (int)$category['id'] ?>/edit">
-											<?= e($category['name']) ?>
-										</a>
+										<div class="admin-product-cell">
+											<?php if ($category['cover'] !== null): ?>
+												<?php
+												$image         = $category['cover'];
+												$imageAlt      = $category['name'];
+												$imageClass    = 'admin-product-cell__thumb';
+												$imageSizes    = '52px';
+												$imagePriority = false;
+												include ROOT . 'templates/components/responsive-image.tpl';
+												?>
+											<?php else: ?>
+												<div class="admin-product-cell__thumb" aria-hidden="true"></div>
+											<?php endif; ?>
+											<a class="admin-product-cell__title" href="<?= HOST ?>admin/categories/<?= (int)$category['id'] ?>/edit">
+												<?= e($category['name']) ?>
+											</a>
+										</div>
 									</td>
 									<td><span class="data"><?= e($category['slug']) ?></span></td>
 									<td class="tabular-nums"><?= (int)$category['sort_order'] ?></td>

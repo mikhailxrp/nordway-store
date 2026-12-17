@@ -11,7 +11,7 @@ function getAllProducts(): array
     $stmt = $pdo->query(
         'SELECT products.id, products.category_id, products.name, products.slug, products.sku,
                 products.price, products.old_price, products.weight_g, products.is_published,
-                products.created_at, products.updated_at,
+                products.is_featured, products.created_at, products.updated_at,
                 categories.name AS category_name,
                 (
                     SELECT files.variants
@@ -44,7 +44,7 @@ function getPublishedProducts(?int $categoryId = null): array
         'SELECT products.id, products.category_id, products.name, products.slug, products.sku,
                 products.short_description, products.price, products.old_price,
                 products.weight_g, products.volume_l, products.material,
-                products.waterproof_mm, products.duration_days,
+                products.waterproof_mm, products.duration_days, products.is_featured,
                 categories.name AS category_name, categories.slug AS category_slug,
                 (
                     SELECT files.variants
@@ -62,6 +62,52 @@ function getPublishedProducts(?int $categoryId = null): array
     $stmt->execute($params);
 
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function getFeaturedProducts(int $limit = 4): array
+{
+    $pdo = getDB();
+
+    $baseSql = 'SELECT products.id, products.category_id, products.name, products.slug, products.sku,
+                       products.short_description, products.price, products.old_price,
+                       products.weight_g, products.volume_l, products.material,
+                       products.waterproof_mm, products.duration_days, products.is_featured,
+                       categories.name AS category_name, categories.slug AS category_slug,
+                       (
+                           SELECT files.variants
+                           FROM product_images
+                           INNER JOIN files ON files.id = product_images.file_id
+                           WHERE product_images.product_id = products.id
+                           ORDER BY product_images.sort_order ASC, product_images.id ASC
+                           LIMIT 1
+                       ) AS cover_variants
+                FROM products
+                INNER JOIN categories ON categories.id = products.category_id';
+
+    $featuredStmt = $pdo->prepare(
+        $baseSql . '
+         WHERE products.is_published = 1 AND products.is_featured = 1
+         ORDER BY products.created_at DESC, products.id DESC
+         LIMIT :limit'
+    );
+    $featuredStmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $featuredStmt->execute();
+    $rows = $featuredStmt->fetchAll(PDO::FETCH_ASSOC);
+
+    if ($rows !== []) {
+        return $rows;
+    }
+
+    $fallbackStmt = $pdo->prepare(
+        $baseSql . '
+         WHERE products.is_published = 1
+         ORDER BY products.created_at DESC, products.id DESC
+         LIMIT :limit'
+    );
+    $fallbackStmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+    $fallbackStmt->execute();
+
+    return $fallbackStmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
 function countAllProducts(): int
@@ -225,11 +271,11 @@ function createProduct(array $data): int
         'INSERT INTO products (
             category_id, name, slug, sku, short_description, description,
             price, old_price, weight_g, volume_l, material, waterproof_mm,
-            duration_days, is_published, created_at, updated_at
+            duration_days, is_published, is_featured, created_at, updated_at
          ) VALUES (
             :category_id, :name, :slug, :sku, :short_description, :description,
             :price, :old_price, :weight_g, :volume_l, :material, :waterproof_mm,
-            :duration_days, :is_published, datetime(\'now\'), datetime(\'now\')
+            :duration_days, :is_published, :is_featured, datetime(\'now\'), datetime(\'now\')
          )'
     );
 
@@ -258,6 +304,7 @@ function updateProduct(int $id, array $data): void
              waterproof_mm = :waterproof_mm,
              duration_days = :duration_days,
              is_published = :is_published,
+             is_featured = :is_featured,
              updated_at = datetime(\'now\')
          WHERE id = :id'
     );
@@ -283,6 +330,7 @@ function bindProductParams(PDOStatement $stmt, array $data): void
     $stmt->bindValue(':waterproof_mm', $data['waterproof_mm'], $data['waterproof_mm'] === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
     $stmt->bindValue(':duration_days', (string)$data['duration_days']);
     $stmt->bindValue(':is_published', (int)$data['is_published'], PDO::PARAM_INT);
+    $stmt->bindValue(':is_featured', (int)($data['is_featured'] ?? 0), PDO::PARAM_INT);
 }
 
 function deleteProduct(int $id): void

@@ -16,7 +16,7 @@ $actionUrl = $isEdit
 	<?php include ROOT . 'templates/admin/partials/header.tpl'; ?>
 
 	<main class="admin-main">
-		<form class="admin-form" method="post" action="<?= e($actionUrl) ?>" novalidate>
+		<form class="admin-form" method="post" action="<?= e($actionUrl) ?>" enctype="multipart/form-data" novalidate>
 			<?= csrfField() ?>
 
 			<header class="admin-page-head">
@@ -105,6 +105,40 @@ $actionUrl = $isEdit
 							<span class="field__hint" id="category-sort-hint">Меньшее число выводится выше в боковом меню каталога.</span>
 							<?php if (isset($errors['sort_order'])): ?>
 								<span class="field__error" id="category-sort-error" role="alert"><?= e($errors['sort_order']) ?></span>
+							<?php endif; ?>
+						</div>
+					</section>
+
+					<section class="admin-panel" aria-labelledby="category-cover-heading">
+						<h2 class="admin-panel__title" id="category-cover-heading">Обложка категории</h2>
+
+						<div class="field">
+							<label class="field__label" for="category-cover">Изображение для главной страницы</label>
+							<div class="image-field">
+								<?php if ($cover !== null): ?>
+									<div class="image-field__current">
+										<img class="image-field__preview" src="<?= e($cover['src']) ?>" srcset="<?= e($cover['srcset']) ?>"
+											sizes="160px" width="<?= (int)$cover['width'] ?>" height="<?= (int)$cover['height'] ?>"
+											alt="Текущая обложка категории «<?= e($category['name']) ?>»">
+										<label class="image-field__remove">
+											<input class="image-field__checkbox" type="checkbox" name="cover_remove" value="1">
+											Удалить обложку
+										</label>
+									</div>
+								<?php endif; ?>
+								<input class="image-field__input<?= isset($errors['cover']) ? ' image-field__input--error' : '' ?>"
+									type="file" id="category-cover" name="cover" accept="image/jpeg,image/png,image/webp"
+									aria-describedby="<?= isset($errors['cover']) ? 'category-cover-error category-cover-hint' : 'category-cover-hint' ?>"
+									<?= isset($errors['cover']) ? 'aria-invalid="true"' : '' ?>>
+							</div>
+							<span class="field__hint" id="category-cover-hint">
+								JPG, PNG или WebP от <?= (int)IMAGE_PRESETS['category_cover']['min_width'] ?>×<?= (int)IMAGE_PRESETS['category_cover']['min_height'] ?> px,
+								до <?= e(formatFileSize(IMAGE_MAX_UPLOAD_BYTES)) ?>. Сохраняется в WebP (1x и 2x).<?= $cover !== null ? ' Новый файл заменит текущую обложку.' : '' ?>
+							</span>
+							<?php if (isset($errors['cover'])): ?>
+								<span class="field__error" id="category-cover-error" role="alert"><?= e($errors['cover']) ?></span>
+							<?php elseif ($coverNotice !== ''): ?>
+								<span class="field__error" role="alert"><?= e($coverNotice) ?></span>
 							<?php endif; ?>
 						</div>
 					</section>

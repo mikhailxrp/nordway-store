@@ -4,8 +4,10 @@
 Ожидает массив $product с подготовленным $product['cover'] (из getImageVariant(..., 'card')),
 $product['discount_percent'] и $product['meta_line'].
 */
-$productUrl = HOST . 'product/' . $product['slug'];
-$returnTo   = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/catalog', PHP_URL_PATH) ?: '/catalog');
+$productUrl     = HOST . 'product/' . $product['slug'];
+$returnTo       = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/catalog', PHP_URL_PATH) ?: '/catalog');
+$isHit          = !empty($product['is_featured']);
+$headingTagName = ($cardHeadingTag ?? 'h2') === 'h3' ? 'h3' : 'h2';
 ?>
 <article class="product-card">
 	<div class="product-card__media">
@@ -27,17 +29,22 @@ $returnTo   = (string)(parse_url($_SERVER['REQUEST_URI'] ?? '/catalog', PHP_URL_
 				</div>
 			<?php endif; ?>
 		</a>
-		<?php if ($product['discount_percent'] > 0): ?>
+		<?php if ($isHit || $product['discount_percent'] > 0): ?>
 			<div class="product-card__badges">
-				<span class="badge badge--sale">-<?= (int)$product['discount_percent'] ?>%</span>
+				<?php if ($isHit): ?>
+					<span class="badge badge--hit">Хит</span>
+				<?php endif; ?>
+				<?php if ($product['discount_percent'] > 0): ?>
+					<span class="badge badge--sale">-<?= (int)$product['discount_percent'] ?>%</span>
+				<?php endif; ?>
 			</div>
 		<?php endif; ?>
 	</div>
 
 	<div class="product-card__body">
-		<h2 class="product-card__title">
+		<<?= $headingTagName ?> class="product-card__title">
 			<a class="product-card__title-link" href="<?= e($productUrl) ?>"><?= e($product['name']) ?></a>
-		</h2>
+		</<?= $headingTagName ?>>
 		<?php if ($product['meta_line'] !== ''): ?>
 			<span class="product-card__meta"><?= e($product['meta_line']) ?></span>
 		<?php endif; ?>

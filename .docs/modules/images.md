@@ -24,10 +24,13 @@
 | `app/controllers/admin/blog/create.php` | загрузка обложки при создании записи |
 | `app/controllers/admin/blog/edit.php` | замена обложки, галочка «Удалить обложку» |
 | `app/controllers/admin/blog/delete.php` | удаление обложки вместе с записью |
-| `app/controllers/home.php` | версия `card` для списка записей |
+| `app/controllers/home.php` | версия `card` для обложек категорий и карточек хитов продаж на главной |
+| `app/controllers/blog/list.php` | версия `card` для списка записей блога `/blog` |
 | `app/controllers/blog/view.php` | версия `full` для страницы записи |
 | `templates/admin/pages/blog/form.tpl` | поле обложки (блок `image-field`) |
 | `templates/components/responsive-image.tpl` | вывод `<img srcset>` на публичных страницах |
+| `app/controllers/admin/categories/{list,create,edit,delete}.php` | загрузка, замена, удаление и превью обложки категории (`category_cover`) |
+| `templates/admin/pages/categories/{form,list}.tpl` | поле обложки категории и миниатюра в списке админки |
 | `app/controllers/admin/products/{create,edit,delete,image-delete}.php` | загрузка и удаление фотографий галереи товара (`product_photo`) |
 | `app/controllers/catalog/list.php`, `app/controllers/product/view.php` | вывод версий `card`, `thumb` и `full` в каталоге и карточке товара |
 

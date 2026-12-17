@@ -310,6 +310,16 @@ $actionUrl   = $isEdit
 								<?php endif; ?>
 							</div>
 						</div>
+
+						<div class="field">
+							<label class="toggle" for="product-featured">
+								<input class="toggle__input" id="product-featured" type="checkbox" name="is_featured" value="1"<?= (string)$input['is_featured'] === '1' ? ' checked' : '' ?>>
+								<span>Хит продаж (показывать на главной)</span>
+							</label>
+							<?php if (isset($errors['is_featured'])): ?>
+								<span class="field__error" id="product-featured-error" role="alert"><?= e($errors['is_featured']) ?></span>
+							<?php endif; ?>
+						</div>
 					</section>
 				</div>
 			</div>

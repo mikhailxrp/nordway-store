@@ -34,6 +34,13 @@ define('FILE_REFERENCES', [
         'edit'   => 'admin/pages/{id}/edit',
     ],
     [
+        'table'  => 'categories',
+        'column' => 'image_file_id',
+        'label'  => 'Обложка категории',
+        'title'  => 'name',
+        'edit'   => 'admin/categories/{id}/edit',
+    ],
+    [
         'table'  => 'product_images',
         'column' => 'file_id',
         'label'  => 'Фото товара',
