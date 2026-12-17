@@ -1,6 +1,7 @@
 <?php
 
 require_once ROOT . 'app/models/products.php';
+require_once ROOT . 'app/models/product-variants.php';
 require_once ROOT . 'app/services/cart.php';
 
 if (!isPost() || !verifyCsrfToken($_POST['_csrf'] ?? '')) {
@@ -13,6 +14,7 @@ $returnPath = resolveCartReturnPath(
 );
 
 $productId = (int)($_POST['product_id'] ?? 0);
+$variantId = (int)($_POST['variant_id'] ?? 0);
 $quantity  = (int)($_POST['quantity'] ?? 1);
 
 if ($productId <= 0) {
@@ -31,6 +33,24 @@ if ($product === false) {
     redirectTo($returnPath);
 }
 
-addCartItem($productId, $quantity);
+$hasVariants = hasActiveProductVariants($productId);
+
+if ($hasVariants) {
+    if ($variantId <= 0) {
+        setFlash('error', 'Выберите вариант товара перед добавлением в корзину.');
+        redirectTo($returnPath);
+    }
+
+    $variant = getProductVariantById($variantId);
+    if ($variant === false || (int)$variant['product_id'] !== $productId || (int)$variant['is_active'] !== 1) {
+        setFlash('error', 'Выбранный вариант товара недоступен.');
+        redirectTo($returnPath);
+    }
+} elseif ($variantId !== 0) {
+    setFlash('error', 'Выбранный вариант товара недоступен.');
+    redirectTo($returnPath);
+}
+
+addCartItem($productId, $quantity, $variantId);
 setFlash('success', 'Товар добавлен в корзину');
 redirectTo($returnPath);

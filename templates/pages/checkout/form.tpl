@@ -219,10 +219,13 @@ $hasWeight       = !empty($cart['has_weight']);
 						<ul class="checkout-summary-items">
 							<?php foreach ($items as $item): ?>
 								<li class="checkout-summary-items__row">
-									<span class="checkout-summary-items__name">
-										<?= e($item['name']) ?>
+									<div class="checkout-summary-items__name">
+										<span><?= e($item['name']) ?></span>
 										<span class="checkout-summary-items__qty">× <?= (int)$item['quantity'] ?></span>
-									</span>
+										<?php if ($item['variant_label'] !== ''): ?>
+											<div class="text-small"><?= e($item['variant_label']) ?></div>
+										<?php endif; ?>
+									</div>
 									<span class="checkout-summary-items__price"><?= e(formatPrice((int)$item['line_total'])) ?></span>
 								</li>
 							<?php endforeach; ?>

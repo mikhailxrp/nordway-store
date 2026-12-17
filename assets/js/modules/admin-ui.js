@@ -120,10 +120,29 @@ function initAdminVariants() {
 		return;
 	}
 
+	let nextIndex = list.querySelectorAll('[data-variant-row]').length;
+
 	addBtn.addEventListener('click', () => {
 		const fragment = template.content.cloneNode(true);
+		const rowIndex = nextIndex++;
+
+		fragment.querySelectorAll('[data-var-input]').forEach((input) => {
+			const key = input.dataset.varInput;
+			const fieldId = `var-${key}-new-${rowIndex}`;
+			input.id = fieldId;
+			const label = fragment.querySelector(`[data-var-label="${key}"]`);
+			if (label) {
+				label.setAttribute('for', fieldId);
+			}
+		});
+
 		list.appendChild(fragment);
-		notify('Добавлена строка модификации товара.', 'info');
+		const addedRow = list.lastElementChild;
+		const firstInput = addedRow?.querySelector('input:not([type="hidden"])');
+		if (firstInput) {
+			firstInput.focus();
+		}
+		notify('Добавлена строка варианта товара.', 'info');
 	});
 
 	list.addEventListener('click', (event) => {
@@ -132,9 +151,9 @@ function initAdminVariants() {
 			return;
 		}
 		const row = removeBtn.closest('[data-variant-row]');
-		if (row && list.querySelectorAll('[data-variant-row]').length > 1) {
+		if (row) {
 			row.remove();
-			notify('Модификация удалена.', 'info');
+			notify('Вариант удалён из формы. Сохраните товар для применения изменений.', 'info');
 		}
 	});
 }

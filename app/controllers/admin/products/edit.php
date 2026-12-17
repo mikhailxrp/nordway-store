@@ -3,15 +3,41 @@
 require_once ROOT . 'config/catalog.php';
 require_once ROOT . 'app/models/categories.php';
 require_once ROOT . 'app/models/products.php';
+require_once ROOT . 'app/models/product-variants.php';
 require_once ROOT . 'app/validators/ProductValidator.php';
+require_once ROOT . 'app/validators/ProductVariantValidator.php';
 require_once ROOT . 'app/validators/ImageValidator.php';
 require_once ROOT . 'app/services/images.php';
 
 $product = getProductById($productId);
 requireFound($product);
 
-$categories   = getAllCategories();
-$errors       = [];
+$categories        = getAllCategories();
+$errors            = [];
+$variantErrors     = [];
+$existingVariants  = getProductVariants($productId);
+$variantRows       = array_map(
+    static fn (array $v): array => [
+        'id'         => (string)$v['id'],
+        'size_label' => (string)$v['size_label'],
+        'color_name' => (string)$v['color_name'],
+        'color_hex'  => (string)$v['color_hex'],
+        'sku'        => (string)$v['sku'],
+        'price'      => (string)$v['price'],
+        'old_price'  => $v['old_price'] !== null ? (string)$v['old_price'] : '',
+        'weight_g'   => $v['weight_g'] !== null ? (string)$v['weight_g'] : '',
+        'volume_l'   => $v['volume_l'] !== null ? (string)$v['volume_l'] : '',
+        'is_active'  => (string)$v['is_active'],
+    ],
+    $existingVariants
+);
+$hasActiveVariants = false;
+foreach ($existingVariants as $existingVariant) {
+    if ((int)$existingVariant['is_active'] === 1) {
+        $hasActiveVariants = true;
+        break;
+    }
+}
 $photosNotice = '';
 $input        = [
     'name'              => (string)$product['name'],
@@ -71,10 +97,39 @@ if (isPostTooLarge()) {
         'purposes'          => $purposesInput,
     ];
 
+    $variantRows      = parseProductVariantsPost($_POST);
+    $takenVariantSkus = [];
+
+    foreach ($variantRows as $variantRow) {
+        if ($variantRow['sku'] !== '' && isVariantSkuTaken($variantRow['sku'], (int)$variantRow['id'], $productId)) {
+            $takenVariantSkus[] = $variantRow['sku'];
+        }
+    }
+
+    $variantErrors       = validateProductVariantsData($variantRows, $input['sku'], $takenVariantSkus);
+    $activeVariantPrices = [];
+
+    foreach ($variantRows as $idx => $variantRow) {
+        if (
+            !isset($variantErrors[$idx]['price'])
+            && $variantRow['is_active'] === '1'
+            && preg_match('/^\d+$/', $variantRow['price'])
+            && (int)$variantRow['price'] > 0
+        ) {
+            $activeVariantPrices[] = (int)$variantRow['price'];
+        }
+    }
+
+    $hasActiveVariants = $activeVariantPrices !== [];
+
+    if ($input['price'] === '' && $hasActiveVariants) {
+        $input['price'] = (string)min($activeVariantPrices);
+    }
+
     $categoryId     = (int)$input['category_id'];
     $categoryExists = $categoryId > 0 && getCategoryById($categoryId) !== false;
     $isSlugTaken    = $input['slug'] !== '' && isProductSlugTaken($input['slug'], $productId);
-    $isSkuTaken     = $input['sku'] !== '' && isProductSkuTaken($input['sku'], $productId);
+    $isSkuTaken     = $input['sku'] !== '' && isProductSkuTaken($input['sku'], $productId, true);
 
     $errors = validateProductData($input, $categoryExists, $isSlugTaken, $isSkuTaken);
 
@@ -104,7 +159,7 @@ if (isPostTooLarge()) {
 
     $storedFileIds = [];
 
-    if (empty($errors) && $uploadedPhotos !== []) {
+    if (empty($errors) && empty($variantErrors) && $uploadedPhotos !== []) {
         foreach ($uploadedPhotos as $photo) {
             $fileId = storeUploadedImage($photo, 'product_photo', currentUserId());
             if ($fileId === 0) {
@@ -119,7 +174,7 @@ if (isPostTooLarge()) {
         }
     }
 
-    if (empty($errors)) {
+    if (empty($errors) && empty($variantErrors)) {
         $slug = $input['slug'] !== '' ? $input['slug'] : (string)$product['slug'];
 
         updateProduct($productId, [
@@ -138,7 +193,7 @@ if (isPostTooLarge()) {
             'duration_days'     => $input['duration_days'],
             'is_published'      => (int)$input['is_published'],
             'is_featured'       => (int)$input['is_featured'],
-        ], $input['seasons'], $input['purposes']);
+        ], $input['seasons'], $input['purposes'], $variantRows);
 
         foreach ($storedFileIds as $fileId) {
             addProductImage($productId, $fileId);
@@ -161,13 +216,16 @@ foreach ($images as &$img) {
 unset($img);
 
 renderTemplate('admin/pages/products/form.tpl', [
-    'product'      => $product,
-    'categories'   => $categories,
-    'seasonsList'  => PRODUCT_SEASONS,
-    'purposesList' => PRODUCT_PURPOSES,
-    'images'       => $images,
-    'input'        => $input,
-    'errors'       => $errors,
-    'photosNotice' => $photosNotice,
-    'success'      => getFlash('success'),
+    'product'           => $product,
+    'categories'        => $categories,
+    'seasonsList'       => PRODUCT_SEASONS,
+    'purposesList'      => PRODUCT_PURPOSES,
+    'images'            => $images,
+    'input'             => $input,
+    'errors'            => $errors,
+    'variantRows'       => $variantRows,
+    'variantErrors'     => $variantErrors,
+    'hasActiveVariants' => $hasActiveVariants,
+    'photosNotice'      => $photosNotice,
+    'success'           => getFlash('success'),
 ]);

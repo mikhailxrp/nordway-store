@@ -37,7 +37,8 @@ require ROOT . 'app/core/db.php';
 require ROOT . 'app/models/posts.php';
 require ROOT . 'app/models/pages.php';
 require ROOT . 'app/models/categories.php';
-require ROOT . 'app/models/products.php';
+require_once ROOT . 'app/models/products.php';
+require_once ROOT . 'app/models/product-variants.php';
 require ROOT . 'app/models/planner.php';
 require ROOT . 'config/images.php';
 require ROOT . 'app/core/error-logger.php';
@@ -101,6 +102,10 @@ foreach ($entities as $entity) {
 }
 
 if (!seedDemoCatalog()) {
+    $failed = true;
+}
+
+if (!seedDemoVariants()) {
     $failed = true;
 }
 
@@ -233,6 +238,43 @@ function seedDemoCatalog(): bool
     }
 
     echo "  Добавлено: {$added}, пропущено: {$skipped}.\n\n";
+
+    return true;
+}
+
+/*
+Демо-варианты: варианты для 4 демо-товаров (рюкзак, обувь, куртка, спальник).
+Идемпотентно: если у товара уже есть хотя бы один вариант, товар пропускается.
+*/
+function seedDemoVariants(): bool
+{
+    echo "Варианты товаров:\n";
+
+    $seed    = require ROOT . 'database/seeds/demo-variants.php';
+    $added   = 0;
+    $skipped = 0;
+
+    foreach ($seed as $slug => $variants) {
+        $product = getProductBySlug($slug);
+        if ($product === false) {
+            echo '  ! товар не найден, пропущено: ', $slug, "\n";
+            $skipped++;
+            continue;
+        }
+
+        $productId = (int)$product['id'];
+        if (getProductVariants($productId) !== []) {
+            echo '  - пропущено (уже есть варианты): ', $slug, "\n";
+            $skipped++;
+            continue;
+        }
+
+        saveProductVariants($productId, $variants);
+        echo '  + добавлены варианты: ', $slug, ' (', count($variants), ")\n";
+        $added += count($variants);
+    }
+
+    echo "  Добавлено вариантов: {$added}, пропущено товаров: {$skipped}.\n\n";
 
     return true;
 }

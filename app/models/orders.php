@@ -7,12 +7,13 @@
 
 require_once ROOT . 'config/shop.php';
 require_once ROOT . 'app/models/products.php';
+require_once ROOT . 'app/models/product-variants.php';
 
 /*
 Создаёт заказ и все его позиции в одной транзакции.
-Цены, названия, артикулы и вес берутся напрямую из таблицы products;
+Цены, названия, артикулы, подписи вариантов и вес берутся напрямую из БД;
 стоимость доставки — из SHOP_DELIVERY_METHODS.
-$cartQuantities — массив [product_id => quantity].
+$cartQuantities — массив ["productId:variantId" => quantity] (или [product_id => quantity]).
 */
 function createOrder(array $orderData, array $cartQuantities): array
 {
@@ -27,31 +28,91 @@ function createOrder(array $orderData, array $cartQuantities): array
     $pdo->beginTransaction();
 
     try {
-        $productsById = getPublishedProductsByIds(array_keys($cartQuantities));
-        $orderLines   = [];
-        $itemsTotal   = 0;
+        $parsedEntries = [];
+        $productIds    = [];
+        $variantIds    = [];
 
-        foreach ($cartQuantities as $productId => $quantity) {
-            $id  = (int)$productId;
-            $qty = max(1, min(10, (int)$quantity));
+        foreach ($cartQuantities as $rawKey => $quantity) {
+            $keyStr = trim((string)$rawKey);
+            $qty    = max(1, min(10, (int)$quantity));
 
-            if (!isset($productsById[$id])) {
+            if (preg_match('/^(\d+):(\d+)$/', $keyStr, $matches)) {
+                $pid = (int)$matches[1];
+                $vid = (int)$matches[2];
+            } elseif (preg_match('/^\d+$/', $keyStr)) {
+                $pid = (int)$keyStr;
+                $vid = 0;
+            } else {
                 continue;
             }
 
-            $product   = $productsById[$id];
-            $price     = (int)$product['price'];
-            $lineTotal = $price * $qty;
-            $weightG   = $product['weight_g'] !== null ? (int)$product['weight_g'] : null;
+            if ($pid <= 0) {
+                continue;
+            }
 
+            $parsedEntries[] = ['product_id' => $pid, 'variant_id' => $vid, 'quantity' => $qty];
+            $productIds[]    = $pid;
+            if ($vid > 0) {
+                $variantIds[] = $vid;
+            }
+        }
+
+        $productsById = getPublishedProductsByIds($productIds);
+        $variantsById = getActiveProductVariantsByIds($variantIds);
+        $orderLines   = [];
+        $itemsTotal   = 0;
+
+        foreach ($parsedEntries as $entry) {
+            $productId = $entry['product_id'];
+            $variantId = $entry['variant_id'];
+            $qty       = $entry['quantity'];
+
+            if (!isset($productsById[$productId])) {
+                continue;
+            }
+
+            $product            = $productsById[$productId];
+            $productHasVariants = !empty($product['has_variants']);
+
+            if ($variantId > 0) {
+                if (!isset($variantsById[$variantId])) {
+                    continue;
+                }
+                $variant = $variantsById[$variantId];
+                if ((int)$variant['product_id'] !== $productId) {
+                    continue;
+                }
+
+                $price        = (int)$variant['price'];
+                $sku          = (string)$variant['sku'];
+                $weightG      = $variant['weight_g'] !== null
+                    ? (int)$variant['weight_g']
+                    : ($product['weight_g'] !== null ? (int)$product['weight_g'] : null);
+                $variantLabel = formatVariantLabel((string)$variant['size_label'], (string)$variant['color_name']);
+                $storedVarId  = $variantId;
+            } else {
+                if ($productHasVariants) {
+                    continue;
+                }
+
+                $price        = (int)$product['price'];
+                $sku          = (string)$product['sku'];
+                $weightG      = $product['weight_g'] !== null ? (int)$product['weight_g'] : null;
+                $variantLabel = '';
+                $storedVarId  = null;
+            }
+
+            $lineTotal    = $price * $qty;
             $itemsTotal  += $lineTotal;
             $orderLines[] = [
-                'product_id' => $id,
-                'name'       => (string)$product['name'],
-                'sku'        => (string)$product['sku'],
-                'price'      => $price,
-                'quantity'   => $qty,
-                'weight_g'   => $weightG,
+                'product_id'    => $productId,
+                'variant_id'    => $storedVarId,
+                'variant_label' => $variantLabel,
+                'name'          => (string)$product['name'],
+                'sku'           => $sku,
+                'price'         => $price,
+                'quantity'      => $qty,
+                'weight_g'      => $weightG,
             ];
         }
 
@@ -101,15 +162,21 @@ function createOrder(array $orderData, array $cartQuantities): array
 
         $itemStmt = $pdo->prepare(
             'INSERT INTO order_items (
-                order_id, product_id, name, sku, price, quantity, weight_g
+                order_id, product_id, variant_id, variant_label, name, sku, price, quantity, weight_g
              ) VALUES (
-                :order_id, :product_id, :name, :sku, :price, :quantity, :weight_g
+                :order_id, :product_id, :variant_id, :variant_label, :name, :sku, :price, :quantity, :weight_g
              )'
         );
 
         foreach ($orderLines as $line) {
             $itemStmt->bindValue(':order_id', $orderId, PDO::PARAM_INT);
             $itemStmt->bindValue(':product_id', $line['product_id'], PDO::PARAM_INT);
+            $itemStmt->bindValue(
+                ':variant_id',
+                $line['variant_id'],
+                $line['variant_id'] === null ? PDO::PARAM_NULL : PDO::PARAM_INT
+            );
+            $itemStmt->bindValue(':variant_label', $line['variant_label']);
             $itemStmt->bindValue(':name', $line['name']);
             $itemStmt->bindValue(':sku', $line['sku']);
             $itemStmt->bindValue(':price', $line['price'], PDO::PARAM_INT);
@@ -172,6 +239,7 @@ function getOrderItems(int $orderId): array
     $pdo  = getDB();
     $stmt = $pdo->prepare(
         'SELECT order_items.id, order_items.order_id, order_items.product_id,
+                order_items.variant_id, order_items.variant_label,
                 order_items.name, order_items.sku, order_items.price,
                 order_items.quantity, order_items.weight_g,
                 products.slug AS product_slug,

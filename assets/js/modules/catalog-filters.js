@@ -74,6 +74,7 @@ function initProgressiveCatalog(root, drawer) {
 		const pairs = [];
 		const priceRange = form.querySelector('[data-filter-price]');
 		const weightRange = form.querySelector('[data-filter-weight]');
+		const volumeRange = form.querySelector('[data-filter-volume]');
 
 		if (priceRange) {
 			const value = Number(priceRange.value);
@@ -88,6 +89,14 @@ function initProgressiveCatalog(root, drawer) {
 			const max = Number(weightRange.max);
 			if (Number.isFinite(value) && value > 0 && value < max) {
 				pairs.push(`weight_max=${encodeURIComponent(String(value))}`);
+			}
+		}
+
+		if (volumeRange) {
+			const value = Number(volumeRange.value);
+			const max = Number(volumeRange.max);
+			if (Number.isFinite(value) && value > 0 && value < max) {
+				pairs.push(`volume_max=${encodeURIComponent(String(value))}`);
 			}
 		}
 
@@ -334,6 +343,7 @@ function applyCatalogUpdate(root, form, sortSelect, nextDoc, syncControls) {
 	if (syncControls) {
 		syncSliderGroup(form, nextForm, '[data-catalog-price-group]', '[data-filter-price]');
 		syncSliderGroup(form, nextForm, '[data-catalog-weight-group]', '[data-filter-weight]');
+		syncSliderGroup(form, nextForm, '[data-catalog-volume-group]', '[data-filter-volume]');
 		syncCheckboxes(form, nextForm, 'season[]');
 		syncCheckboxes(form, nextForm, 'purpose[]');
 

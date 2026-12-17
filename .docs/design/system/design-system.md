@@ -48,6 +48,7 @@
   - `>= 900px`: двухколоночный grid — слева sticky-сайдбар `264px` с собственной прокруткой (`height: 100vh; overflow-y: auto`), справа контент до `1040px`.
   - `< 900px`: верхняя закреплённая строка с кнопкой «Разделы», раскрывающей вертикальный список.
 - Полная адаптивность от `320px` без горизонтальной прокрутки страницы; таблицы обёрнуты в `.table-scroll`.
+- Плавные межстраничные переходы (`@view-transition { navigation: auto; }` в `base/base.css`, `180ms cubic-bezier(0.22, 1, 0.36, 1)`, отключаются при `prefers-reduced-motion: reduce`) с фиксацией шапки (`view-transition-name: store-header` в `store-shell.css`) и каркаса админки (`admin-sidebar`, `admin-topbar` в `admin-shell.css`); `scrollbar-gutter: stable` на `html` предотвращает горизонтальный сдвиг между короткими и длинными страницами.
 
 ## Elevation & Depth
 
@@ -67,7 +68,7 @@
 
 Файлы стилей в `assets/css/`:
 - `base/`: `fonts.css`, `vars.css`, `reset.css`, `base.css`
-- `blocks/`: `button.css`, `input.css`, `card.css`, `badge.css`, `table.css`, `modal.css`, `alert.css`, `nav.css`, `ds-layout.css`, `ds-sidebar.css`, `ds-showcase.css`, `app-components.css`, `store-shell.css`, `admin-shell.css` (включая карточный вид `.admin-orders-table` и `.admin-order-items-table` на `≤ 768px`) (+ базовые модули админки)
+- `blocks/`: `button.css`, `input.css` (включая `.swatch-thumbs__preview--custom` через CSS-переменную `--swatch-color`, `.swatch-thumbs__preview--light` для светлых оттенков, состояния `[aria-disabled="true"]` у `.swatch-thumbs__item` и `.size-badges__item`, зону нажатия `44px` у `.size-badges__item` на `pointer: coarse`), `card.css`, `badge.css`, `table.css`, `modal.css`, `alert.css`, `nav.css`, `ds-layout.css`, `ds-sidebar.css`, `ds-showcase.css`, `app-components.css`, `store-shell.css`, `admin-shell.css` (включая карточный вид `.admin-orders-table` и `.admin-order-items-table` на `≤ 768px`, вертикальную раскладку `.admin-variant-row` / `.admin-variant-row--error` / `.admin-variant-row__footer` и `.admin-product-cell__meta`) (+ базовые модули админки)
 - `sections/`: `hero.css`, `home.css`, `catalog.css` (включая `.catalog-sidebar--static`, мобильный drawer `.catalog-sidebar` с учётом `prefers-reduced-motion`, группы `.catalog-filters__fieldset`/`.catalog-filters__actions`, плавное состояние загрузки `.catalog-results.is-loading`, подсветку `.catalog-sidebar__cat-btn[aria-current="page"]`, контрастный ховер активных чипов и зоны нажатия `≥ 44px` на `pointer: coarse`), `product.css`, `cart.css` (раскладка `/cart`, `/checkout`, `/checkout/done` и флеш-уведомления `.store-flash`), `planner.css` (страница `/planner` — `.planner-*`, `.kit-config__heading`, `.kit-config__budget-status`, `.kit-config__groups`, `.kit-config__item-link`, `.kit-config__footer-form`, `.alt-picker-*` — и матрица правил админки `/admin/planner` — `.planner-admin-form`, `.planner-matrix`, `.planner-rule-tag` с зоной нажатия `44px` на `pointer: coarse`) (+ секции админки)
 - `utils/`: `utils.css`
 

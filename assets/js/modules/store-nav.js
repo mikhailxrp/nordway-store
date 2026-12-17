@@ -24,6 +24,11 @@ function initAnnouncementBar() {
 		if (bar) {
 			bar.setAttribute('hidden', '');
 			document.documentElement.classList.add('is-bar-hidden');
+			try {
+				sessionStorage.setItem('announcementBarHidden', '1');
+			} catch (error) {
+				// Приватный режим — просто не запоминаем выбор.
+			}
 		}
 	});
 }

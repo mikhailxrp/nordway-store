@@ -48,7 +48,7 @@ if (isPost()) {
 
         $cartQuantities = [];
         foreach ($cart['items'] as $item) {
-            $cartQuantities[(int)$item['product_id']] = (int)$item['quantity'];
+            $cartQuantities[(string)$item['cart_key']] = (int)$item['quantity'];
         }
 
         $order = createOrder($orderPayload, $cartQuantities);

@@ -65,7 +65,7 @@ $actionUrl   = $isEdit
 				</div>
 			</header>
 
-			<?php if (!empty($errors)): ?>
+			<?php if (!empty($errors) || !empty($variantErrors)): ?>
 				<div class="alert alert--error" role="alert">
 					<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
 						<circle cx="12" cy="12" r="9"></circle>
@@ -218,6 +218,205 @@ $actionUrl   = $isEdit
 						</div>
 					</section>
 
+					<section class="admin-panel" aria-labelledby="form-variants-heading">
+						<div class="admin-panel__head">
+							<h2 class="admin-panel__title" id="form-variants-heading">Варианты товара</h2>
+							<button class="btn btn--secondary btn--sm" type="button" data-variant-add>Добавить вариант</button>
+						</div>
+						<p class="text-small">Оставьте блок пустым, если у товара нет модификаций. Если есть активные варианты, базовая цена товара обновится по минимальной цене варианта.</p>
+
+						<div class="admin-variant-list" data-variants-list>
+							<?php foreach ($variantRows as $vIndex => $variant): ?>
+								<?php $rowErr = $variantErrors[$vIndex] ?? []; ?>
+								<div class="admin-variant-row<?= $rowErr !== [] ? ' admin-variant-row--error' : '' ?>" data-variant-row>
+									<input type="hidden" name="variant_id[]" value="<?= e($variant['id']) ?>">
+
+									<div class="admin-field-grid admin-field-grid--three">
+										<div class="field">
+											<label class="field__label" for="var-size-<?= (int)$vIndex ?>">Объём / Размер</label>
+											<input class="input<?= isset($rowErr['size_label']) ? ' input--error' : '' ?>"
+												id="var-size-<?= (int)$vIndex ?>" type="text" name="variant_size[]"
+												value="<?= e($variant['size_label']) ?>" maxlength="64"
+												placeholder="Например: 65 л или 42"
+												<?= isset($rowErr['size_label']) ? 'aria-invalid="true" aria-describedby="var-size-err-' . (int)$vIndex . '"' : '' ?>>
+											<?php if (isset($rowErr['size_label'])): ?>
+												<span class="field__error" id="var-size-err-<?= (int)$vIndex ?>" role="alert"><?= e($rowErr['size_label']) ?></span>
+											<?php endif; ?>
+										</div>
+
+										<div class="field">
+											<label class="field__label" for="var-color-<?= (int)$vIndex ?>">Цвет</label>
+											<input class="input<?= isset($rowErr['color_name']) ? ' input--error' : '' ?>"
+												id="var-color-<?= (int)$vIndex ?>" type="text" name="variant_color[]"
+												value="<?= e($variant['color_name']) ?>" maxlength="64"
+												placeholder="Например: Тёмно-зелёный"
+												<?= isset($rowErr['color_name']) ? 'aria-invalid="true" aria-describedby="var-color-err-' . (int)$vIndex . '"' : '' ?>>
+											<?php if (isset($rowErr['color_name'])): ?>
+												<span class="field__error" id="var-color-err-<?= (int)$vIndex ?>" role="alert"><?= e($rowErr['color_name']) ?></span>
+											<?php endif; ?>
+										</div>
+
+										<div class="field">
+											<label class="field__label" for="var-hex-<?= (int)$vIndex ?>">Цвет HEX</label>
+											<input class="input input--mono<?= isset($rowErr['color_hex']) ? ' input--error' : '' ?>"
+												id="var-hex-<?= (int)$vIndex ?>" type="text" name="variant_color_hex[]"
+												value="<?= e($variant['color_hex']) ?>" maxlength="7"
+												placeholder="#2F4838"
+												<?= isset($rowErr['color_hex']) ? 'aria-invalid="true" aria-describedby="var-hex-err-' . (int)$vIndex . '"' : '' ?>>
+											<?php if (isset($rowErr['color_hex'])): ?>
+												<span class="field__error" id="var-hex-err-<?= (int)$vIndex ?>" role="alert"><?= e($rowErr['color_hex']) ?></span>
+											<?php endif; ?>
+										</div>
+									</div>
+
+									<div class="admin-field-grid admin-field-grid--three">
+										<div class="field">
+											<label class="field__label" for="var-sku-<?= (int)$vIndex ?>">Артикул</label>
+											<input class="input input--mono<?= isset($rowErr['sku']) ? ' input--error' : '' ?>"
+												id="var-sku-<?= (int)$vIndex ?>" type="text" name="variant_sku[]"
+												value="<?= e($variant['sku']) ?>" maxlength="64"
+												placeholder="NW-TRV65-65-GR"
+												<?= isset($rowErr['sku']) ? 'aria-invalid="true" aria-describedby="var-sku-err-' . (int)$vIndex . '"' : '' ?>>
+											<?php if (isset($rowErr['sku'])): ?>
+												<span class="field__error" id="var-sku-err-<?= (int)$vIndex ?>" role="alert"><?= e($rowErr['sku']) ?></span>
+											<?php endif; ?>
+										</div>
+
+										<div class="field">
+											<label class="field__label" for="var-price-<?= (int)$vIndex ?>">Цена, ₽</label>
+											<input class="input tabular-nums<?= isset($rowErr['price']) ? ' input--error' : '' ?>"
+												id="var-price-<?= (int)$vIndex ?>" type="number" name="variant_price[]"
+												value="<?= e($variant['price']) ?>" min="1"
+												<?= isset($rowErr['price']) ? 'aria-invalid="true" aria-describedby="var-price-err-' . (int)$vIndex . '"' : '' ?>>
+											<?php if (isset($rowErr['price'])): ?>
+												<span class="field__error" id="var-price-err-<?= (int)$vIndex ?>" role="alert"><?= e($rowErr['price']) ?></span>
+											<?php endif; ?>
+										</div>
+
+										<div class="field">
+											<label class="field__label" for="var-old-price-<?= (int)$vIndex ?>">Старая цена, ₽</label>
+											<input class="input tabular-nums<?= isset($rowErr['old_price']) ? ' input--error' : '' ?>"
+												id="var-old-price-<?= (int)$vIndex ?>" type="number" name="variant_old_price[]"
+												value="<?= e($variant['old_price']) ?>" min="1"
+												<?= isset($rowErr['old_price']) ? 'aria-invalid="true" aria-describedby="var-old-price-err-' . (int)$vIndex . '"' : '' ?>>
+											<?php if (isset($rowErr['old_price'])): ?>
+												<span class="field__error" id="var-old-price-err-<?= (int)$vIndex ?>" role="alert"><?= e($rowErr['old_price']) ?></span>
+											<?php endif; ?>
+										</div>
+									</div>
+
+									<div class="admin-field-grid admin-field-grid--three">
+										<div class="field">
+											<label class="field__label" for="var-weight-<?= (int)$vIndex ?>">Вес, г</label>
+											<input class="input tabular-nums<?= isset($rowErr['weight_g']) ? ' input--error' : '' ?>"
+												id="var-weight-<?= (int)$vIndex ?>" type="number" name="variant_weight[]"
+												value="<?= e($variant['weight_g']) ?>" min="1"
+												<?= isset($rowErr['weight_g']) ? 'aria-invalid="true" aria-describedby="var-weight-err-' . (int)$vIndex . '"' : '' ?>>
+											<?php if (isset($rowErr['weight_g'])): ?>
+												<span class="field__error" id="var-weight-err-<?= (int)$vIndex ?>" role="alert"><?= e($rowErr['weight_g']) ?></span>
+											<?php endif; ?>
+										</div>
+
+										<div class="field">
+											<label class="field__label" for="var-volume-<?= (int)$vIndex ?>">Объём, л</label>
+											<input class="input tabular-nums<?= isset($rowErr['volume_l']) ? ' input--error' : '' ?>"
+												id="var-volume-<?= (int)$vIndex ?>" type="number" name="variant_volume[]"
+												value="<?= e($variant['volume_l']) ?>" min="1"
+												<?= isset($rowErr['volume_l']) ? 'aria-invalid="true" aria-describedby="var-volume-err-' . (int)$vIndex . '"' : '' ?>>
+											<?php if (isset($rowErr['volume_l'])): ?>
+												<span class="field__error" id="var-volume-err-<?= (int)$vIndex ?>" role="alert"><?= e($rowErr['volume_l']) ?></span>
+											<?php endif; ?>
+										</div>
+
+										<div class="field">
+											<label class="field__label" for="var-active-<?= (int)$vIndex ?>">Статус</label>
+											<span class="select">
+												<select class="input<?= isset($rowErr['is_active']) ? ' input--error' : '' ?>"
+													id="var-active-<?= (int)$vIndex ?>" name="variant_active[]">
+													<option value="1"<?= (string)$variant['is_active'] === '1' ? ' selected' : '' ?>>Активен</option>
+													<option value="0"<?= (string)$variant['is_active'] === '0' ? ' selected' : '' ?>>Отключён</option>
+												</select>
+											</span>
+											<?php if (isset($rowErr['is_active'])): ?>
+												<span class="field__error" role="alert"><?= e($rowErr['is_active']) ?></span>
+											<?php endif; ?>
+										</div>
+									</div>
+
+									<div class="admin-variant-row__footer">
+										<button class="btn btn--danger btn--sm" type="button" data-variant-remove>Удалить</button>
+									</div>
+								</div>
+							<?php endforeach; ?>
+						</div>
+
+						<template id="variant-row-template">
+							<div class="admin-variant-row" data-variant-row>
+								<input type="hidden" name="variant_id[]" value="">
+
+								<div class="admin-field-grid admin-field-grid--three">
+									<div class="field">
+										<label class="field__label" data-var-label="size">Объём / Размер</label>
+										<input class="input" data-var-input="size" type="text" name="variant_size[]" maxlength="64" placeholder="Например: 65 л или 42">
+									</div>
+
+									<div class="field">
+										<label class="field__label" data-var-label="color">Цвет</label>
+										<input class="input" data-var-input="color" type="text" name="variant_color[]" maxlength="64" placeholder="Например: Тёмно-зелёный">
+									</div>
+
+									<div class="field">
+										<label class="field__label" data-var-label="hex">Цвет HEX</label>
+										<input class="input input--mono" data-var-input="hex" type="text" name="variant_color_hex[]" maxlength="7" placeholder="#2F4838">
+									</div>
+								</div>
+
+								<div class="admin-field-grid admin-field-grid--three">
+									<div class="field">
+										<label class="field__label" data-var-label="sku">Артикул</label>
+										<input class="input input--mono" data-var-input="sku" type="text" name="variant_sku[]" maxlength="64" placeholder="NW-TRV65-65-GR">
+									</div>
+
+									<div class="field">
+										<label class="field__label" data-var-label="price">Цена, ₽</label>
+										<input class="input tabular-nums" data-var-input="price" type="number" name="variant_price[]" min="1">
+									</div>
+
+									<div class="field">
+										<label class="field__label" data-var-label="old_price">Старая цена, ₽</label>
+										<input class="input tabular-nums" data-var-input="old_price" type="number" name="variant_old_price[]" min="1">
+									</div>
+								</div>
+
+								<div class="admin-field-grid admin-field-grid--three">
+									<div class="field">
+										<label class="field__label" data-var-label="weight">Вес, г</label>
+										<input class="input tabular-nums" data-var-input="weight" type="number" name="variant_weight[]" min="1">
+									</div>
+
+									<div class="field">
+										<label class="field__label" data-var-label="volume">Объём, л</label>
+										<input class="input tabular-nums" data-var-input="volume" type="number" name="variant_volume[]" min="1">
+									</div>
+
+									<div class="field">
+										<label class="field__label" data-var-label="active">Статус</label>
+										<span class="select">
+											<select class="input" data-var-input="active" name="variant_active[]">
+												<option value="1" selected>Активен</option>
+												<option value="0">Отключён</option>
+											</select>
+										</span>
+									</div>
+								</div>
+
+								<div class="admin-variant-row__footer">
+									<button class="btn btn--danger btn--sm" type="button" data-variant-remove>Удалить</button>
+								</div>
+							</div>
+						</template>
+					</section>
+
 					<section class="admin-panel" aria-labelledby="form-gallery-heading">
 						<h2 class="admin-panel__title" id="form-gallery-heading">Фотографии товара</h2>
 
@@ -293,7 +492,20 @@ $actionUrl   = $isEdit
 								<input class="input tabular-nums<?= isset($errors['price']) ? ' input--error' : '' ?>"
 									id="product-price" type="number" name="price" min="1" required
 									value="<?= e($input['price']) ?>"
-									<?= isset($errors['price']) ? 'aria-invalid="true" aria-describedby="product-price-error"' : '' ?>>
+									<?php
+									$priceDescribedBy = [];
+									if (isset($errors['price'])) {
+										$priceDescribedBy[] = 'product-price-error';
+									}
+									if ($hasActiveVariants) {
+										$priceDescribedBy[] = 'product-price-hint';
+									}
+									?>
+									<?= isset($errors['price']) ? 'aria-invalid="true"' : '' ?>
+									<?= $priceDescribedBy !== [] ? 'aria-describedby="' . e(implode(' ', $priceDescribedBy)) . '"' : '' ?>>
+								<?php if ($hasActiveVariants): ?>
+									<span class="field__hint" id="product-price-hint">Считается по вариантам (минимальная активная цена).</span>
+								<?php endif; ?>
 								<?php if (isset($errors['price'])): ?>
 									<span class="field__error" id="product-price-error" role="alert"><?= e($errors['price']) ?></span>
 								<?php endif; ?>

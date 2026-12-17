@@ -25,6 +25,7 @@ $queryFilters = [
     'category_id' => $activeCategoryId,
     'price_max'   => $filters['price_max'],
     'weight_max'  => $filters['weight_max'],
+    'volume_max'  => $filters['volume_max'],
     'seasons'     => $filters['seasons'],
     'purposes'    => $filters['purposes'],
     'sort'        => $filters['sort'],

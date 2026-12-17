@@ -54,18 +54,23 @@ $headingTagName = ($cardHeadingTag ?? 'h2') === 'h3' ? 'h3' : 'h2';
 	</div>
 
 	<div class="product-card__footer">
+		<?php $hasVariants = !empty($product['has_variants']); ?>
 		<div class="product-card__prices">
-			<span class="product-card__price"><?= e(formatPrice((int)$product['price'])) ?></span>
+			<span class="product-card__price"><?= $hasVariants ? 'от ' : '' ?><?= e(formatPrice((int)$product['price'])) ?></span>
 			<?php if ($product['old_price'] !== null && (int)$product['old_price'] > (int)$product['price']): ?>
 				<span class="product-card__old-price"><?= e(formatPrice((int)$product['old_price'])) ?></span>
 			<?php endif; ?>
 		</div>
-		<form method="post" action="<?= HOST ?>cart/add">
-			<?= csrfField() ?>
-			<input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>">
-			<input type="hidden" name="quantity" value="1">
-			<input type="hidden" name="return_to" value="<?= e($returnTo) ?>">
-			<button class="btn btn--dark btn--full" type="submit">В корзину</button>
-		</form>
+		<?php if ($hasVariants): ?>
+			<a class="btn btn--dark btn--full" href="<?= e($productUrl) ?>">Выбрать</a>
+		<?php else: ?>
+			<form method="post" action="<?= HOST ?>cart/add">
+				<?= csrfField() ?>
+				<input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>">
+				<input type="hidden" name="quantity" value="1">
+				<input type="hidden" name="return_to" value="<?= e($returnTo) ?>">
+				<button class="btn btn--dark btn--full" type="submit">В корзину</button>
+			</form>
+		<?php endif; ?>
 	</div>
 </article>

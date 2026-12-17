@@ -1,17 +1,16 @@
 /*
-Интерактивность страницы товара (prototypes/product.html):
+Интерактивность страницы товара NORDWAY:
 — переключение миниатюр галереи и синхронизация фото в модальном окне зума;
-— выбор объёма/размера (обновляет цену, старую цену и артикул);
-— выбор цвета (обновляет подпись цвета и артикул);
-— оформление заказа в 1 клик.
+— выбор варианта товара по объёму/размеру и цвету из JSON ([data-product-variants])
+  с живым обновлением цены, старой цены, скидки, артикула, веса, объёма и variant_id;
+— оформление заказа в 1 клик (для прототипа).
 */
 
 import { notify } from './notify.js';
 
 export function initProductPage() {
 	initGallery();
-	initVolumeSelector();
-	initColorSelector();
+	initVariantSelector();
 	initOneClickForm();
 }
 
@@ -47,66 +46,163 @@ function initGallery() {
 	});
 }
 
-function initVolumeSelector() {
-	const buttons = Array.from(document.querySelectorAll('[data-variant-volume]'));
-	if (!buttons.length) {
+function initVariantSelector() {
+	const jsonScript = document.querySelector('[data-product-variants]');
+	if (!jsonScript) {
 		return;
 	}
 
+	let variants = [];
+	try {
+		variants = JSON.parse(jsonScript.textContent || '[]');
+	} catch (err) {
+		console.error('Failed to parse product variants JSON:', err);
+		return;
+	}
+
+	if (!Array.isArray(variants) || variants.length === 0) {
+		return;
+	}
+
+	const sizeButtons = Array.from(document.querySelectorAll('[data-variant-size]'));
+	const colorButtons = Array.from(document.querySelectorAll('[data-variant-color]'));
+	const variantInput = document.querySelector('[data-product-variant-id]');
 	const priceEl = document.querySelector('[data-product-price]');
 	const oldPriceEl = document.querySelector('[data-product-old-price]');
+	const discountEl = document.querySelector('[data-product-discount]');
 	const skuEl = document.querySelector('[data-product-sku]');
+	const skuSpecEl = document.querySelector('[data-product-sku-spec]');
 	const weightSpecEl = document.querySelector('[data-product-weight-spec]');
+	const weightRowEl = document.querySelector('[data-product-weight-spec-row]');
 	const volumeSpecEl = document.querySelector('[data-product-volume-spec]');
-
-	buttons.forEach((button) => {
-		button.addEventListener('click', () => {
-			buttons.forEach((item) => {
-				const isCurrent = item === button;
-				item.classList.toggle('is-active', isCurrent);
-				item.setAttribute('aria-pressed', String(isCurrent));
-			});
-
-			if (priceEl && button.dataset.price) {
-				priceEl.textContent = button.dataset.price;
-			}
-			if (oldPriceEl && button.dataset.oldPrice) {
-				oldPriceEl.textContent = button.dataset.oldPrice;
-			}
-			if (skuEl && button.dataset.sku) {
-				skuEl.textContent = button.dataset.sku;
-			}
-			if (weightSpecEl && button.dataset.weight) {
-				weightSpecEl.textContent = button.dataset.weight;
-			}
-			if (volumeSpecEl && button.dataset.variantVolume) {
-				volumeSpecEl.textContent = button.dataset.variantVolume;
-			}
-		});
-	});
-}
-
-function initColorSelector() {
-	const buttons = Array.from(document.querySelectorAll('[data-variant-color]'));
-	if (!buttons.length) {
-		return;
-	}
-
+	const volumeRowEl = document.querySelector('[data-product-volume-spec-row]');
 	const colorNameEl = document.querySelector('[data-product-color-name]');
 
-	buttons.forEach((button) => {
-		button.addEventListener('click', () => {
-			buttons.forEach((item) => {
-				const isCurrent = item === button;
-				item.classList.toggle('is-active', isCurrent);
-				item.setAttribute('aria-pressed', String(isCurrent));
-			});
+	const hasSizes = sizeButtons.length > 0;
+	const hasColors = colorButtons.length > 0;
 
-			if (colorNameEl && button.dataset.variantColor) {
-				colorNameEl.textContent = button.dataset.variantColor;
+	let selectedSize = hasSizes ? String(variants[0].size_label || '') : '';
+	let selectedColor = hasColors ? String(variants[0].color_name || '') : '';
+
+	const findVariant = (size, color) => variants.find((v) => {
+		const sizeOk = !hasSizes || String(v.size_label || '') === size;
+		const colorOk = !hasColors || String(v.color_name || '') === color;
+		return sizeOk && colorOk;
+	});
+
+	const applyVariant = (variant) => {
+		if (!variant) {
+			return;
+		}
+
+		if (variantInput) {
+			variantInput.value = String(variant.id);
+		}
+		if (priceEl) {
+			priceEl.textContent = variant.price_formatted || '';
+		}
+		if (oldPriceEl) {
+			if (variant.old_price_formatted) {
+				oldPriceEl.textContent = variant.old_price_formatted;
+				oldPriceEl.removeAttribute('hidden');
+			} else {
+				oldPriceEl.textContent = '';
+				oldPriceEl.setAttribute('hidden', '');
+			}
+		}
+		if (discountEl) {
+			if (variant.discount_percent > 0) {
+				discountEl.textContent = `-${variant.discount_percent}%`;
+				discountEl.removeAttribute('hidden');
+			} else {
+				discountEl.textContent = '';
+				discountEl.setAttribute('hidden', '');
+			}
+		}
+		if (skuEl) {
+			skuEl.textContent = variant.sku || '';
+		}
+		if (skuSpecEl) {
+			skuSpecEl.textContent = variant.sku || '';
+		}
+		if (weightSpecEl) {
+			weightSpecEl.textContent = variant.weight_formatted || '—';
+		}
+		if (weightRowEl) {
+			weightRowEl.textContent = variant.weight_formatted || '—';
+		}
+		if (volumeSpecEl) {
+			volumeSpecEl.textContent = variant.volume_formatted || '—';
+		}
+		if (volumeRowEl) {
+			volumeRowEl.textContent = variant.volume_formatted || '—';
+		}
+		if (colorNameEl) {
+			colorNameEl.textContent = variant.color_name || '';
+		}
+	};
+
+	const syncControls = () => {
+		sizeButtons.forEach((btn) => {
+			const sizeVal = btn.dataset.variantSize || '';
+			const isActive = sizeVal === selectedSize;
+			btn.classList.toggle('is-active', isActive);
+			btn.setAttribute('aria-pressed', String(isActive));
+		});
+
+		colorButtons.forEach((btn) => {
+			const colorVal = btn.dataset.variantColor || '';
+			const isAvailable = Boolean(findVariant(selectedSize, colorVal));
+			const isActive = isAvailable && colorVal === selectedColor;
+
+			btn.classList.toggle('is-active', isActive);
+			btn.setAttribute('aria-pressed', String(isActive));
+			btn.setAttribute('aria-disabled', String(!isAvailable));
+		});
+	};
+
+	sizeButtons.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			if (btn.getAttribute('aria-disabled') === 'true') {
+				return;
+			}
+			const nextSize = btn.dataset.variantSize || '';
+			selectedSize = nextSize;
+
+			let match = findVariant(selectedSize, selectedColor);
+			if (!match && hasColors) {
+				match = variants.find((v) => String(v.size_label || '') === selectedSize);
+				if (match) {
+					selectedColor = String(match.color_name || '');
+				}
+			}
+
+			if (match) {
+				syncControls();
+				applyVariant(match);
 			}
 		});
 	});
+
+	colorButtons.forEach((btn) => {
+		btn.addEventListener('click', () => {
+			if (btn.getAttribute('aria-disabled') === 'true') {
+				return;
+			}
+			const nextColor = btn.dataset.variantColor || '';
+			const match = findVariant(selectedSize, nextColor);
+			if (!match) {
+				return;
+			}
+
+			selectedColor = nextColor;
+			syncControls();
+			applyVariant(match);
+		});
+	});
+
+	syncControls();
+	applyVariant(variants[0]);
 }
 
 function initOneClickForm() {

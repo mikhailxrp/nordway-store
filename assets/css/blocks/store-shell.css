@@ -30,6 +30,7 @@
 	position: sticky;
 	top: 0;
 	z-index: 60;
+	view-transition-name: store-header;
 	border: 0;
 	border-bottom: 1px solid var(--store-header-border);
 	border-radius: 0;
@@ -43,7 +44,8 @@
 	padding: var(--space-2) 0;
 }
 
-.store-header--page .store-header__bar[hidden] {
+.store-header--page .store-header__bar[hidden],
+.is-bar-hidden .store-header--page .store-header__bar {
 	display: none;
 }
 

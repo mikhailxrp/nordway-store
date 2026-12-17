@@ -84,7 +84,7 @@ return function (PDO $pdo): void {
 |---|---|---|
 | Схема | `database/migrations/*.sql` | `php migrate.php` или `/migrate.php?key=КЛЮЧ` |
 | Первый админ | `database/migrations/2026_09_20_000100_seed_initial_admin.php` | там же, один раз и только если `users` пуста |
-| Демо-контент | `database/seeds/demo-posts.php`, `database/seeds/demo-pages.php`, `database/seeds/demo-catalog.php`, `database/seeds/demo-planner.php` | только вручную: `php bin/seed.php` |
+| Демо-контент | `database/seeds/demo-posts.php`, `database/seeds/demo-pages.php`, `database/seeds/demo-catalog.php`, `database/seeds/demo-variants.php`, `database/seeds/demo-planner.php` | только вручную: `php bin/seed.php` |
 
 Демо-сид автоматически не запускается нигде — иначе демо-записи блога
 и страниц появились бы на боевом сайте при первом же запросе к нему. Скрипт
@@ -155,6 +155,32 @@ PHP с расширением GD; без него каталог пропуск�
 | `updated_at` | TEXT NOT NULL | |
 
 Индексы: `idx_products_category (category_id)`, `idx_products_published (is_published)`, `idx_products_featured (is_featured, is_published)`
+
+---
+
+### `product_variants` — варианты (модификации) товаров
+
+Конкретные сочетания «объём/размер × цвет» товара со своим артикулом, ценой и характеристиками. Любое из двух измерений может быть пустым (только размеры или только цвета), но не оба одновременно. Если у товара есть активные варианты, `products.price` и `products.old_price` синхронизируются с минимальной ценой активного варианта.
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `product_id` | INTEGER NOT NULL → `products(id)` ON DELETE CASCADE | Товар |
+| `size_label` | TEXT NOT NULL DEFAULT '' | Объём или размер («65 л», «42», «M») |
+| `color_name` | TEXT NOT NULL DEFAULT '' | Название цвета («Тёмно-зелёный») |
+| `color_hex` | TEXT NOT NULL DEFAULT '' | Цвет образца в формате `#RRGGBB` или пусто |
+| `sku` | TEXT NOT NULL UNIQUE | Уникальный артикул варианта (не пересекается с `products.sku`) |
+| `price` | INTEGER NOT NULL | Цена варианта в рублях |
+| `old_price` | INTEGER NULL | Старая цена варианта (должна быть выше `price`) |
+| `weight_g` | INTEGER NULL | Вес варианта в граммах |
+| `volume_l` | INTEGER NULL | Объём варианта в литрах |
+| `is_active` | INTEGER NOT NULL DEFAULT 1 | `1` — доступен на витрине, `0` — отключён (`CHECK IN (0, 1)`) |
+| `sort_order` | INTEGER NOT NULL DEFAULT 0 | Порядок вывода в карточке товара |
+| `created_at` | TEXT NOT NULL | Дата создания (UTC) |
+| `updated_at` | TEXT NOT NULL | Дата последнего обновления (UTC) |
+
+Ограничение уникальности: `UNIQUE (product_id, size_label, color_name)`.
+Индексы: `idx_product_variants_product_active (product_id, is_active, sort_order)`
 
 ---
 
@@ -256,13 +282,15 @@ PHP с расширением GD; без него каталог пропуск�
 | `id` | INTEGER PK | |
 | `order_id` | INTEGER NOT NULL → `orders(id)` ON DELETE CASCADE | Заказ |
 | `product_id` | INTEGER NULL → `products(id)` ON DELETE SET NULL | Товар в каталоге (`NULL`, если товар удалён) |
+| `variant_id` | INTEGER NULL → `product_variants(id)` ON DELETE SET NULL | Вариант товара (`NULL`, если товар без вариантов или вариант удалён) |
+| `variant_label` | TEXT NOT NULL DEFAULT '' | Подпись варианта на момент заказа («65 л / Графит») |
 | `name` | TEXT NOT NULL | Название товара на момент заказа |
-| `sku` | TEXT NOT NULL | Артикул товара на момент заказа |
+| `sku` | TEXT NOT NULL | Артикул товара или варианта на момент заказа |
 | `price` | INTEGER NOT NULL | Цена за единицу в рублях на момент заказа |
 | `quantity` | INTEGER NOT NULL | Количество (1–10) |
-| `weight_g` | INTEGER NULL | Вес единицы товара в граммах |
+| `weight_g` | INTEGER NULL | Вес единицы товара или варианта в граммах |
 
-Индексы: `idx_order_items_order (order_id)`
+Индексы: `idx_order_items_order (order_id)`, `idx_order_items_variant (variant_id)`
 
 ---
 
@@ -404,6 +432,7 @@ PHP с расширением GD; без него каталог пропуск�
 ```
 categories 1 ── n products        products.category_id      → categories.id  ON DELETE RESTRICT
 files      1 ── n categories      categories.image_file_id  → files.id       ON DELETE SET NULL
+products   1 ── n product_variants product_variants.product_id → products.id    ON DELETE CASCADE
 products   1 ── n product_images   product_images.product_id   → products.id    ON DELETE CASCADE
 files      1 ── n product_images   product_images.file_id      → files.id       ON DELETE SET NULL
 products   1 ── n product_seasons  product_seasons.product_id  → products.id    ON DELETE CASCADE
@@ -411,6 +440,7 @@ products   1 ── n product_purposes product_purposes.product_id → products.
 categories 1 ── n planner_rules    planner_rules.category_id   → categories.id  ON DELETE CASCADE
 orders     1 ── n order_items     order_items.order_id      → orders.id      ON DELETE CASCADE
 products   1 ── n order_items     order_items.product_id    → products.id    ON DELETE SET NULL
+product_variants 1 ── n order_items order_items.variant_id  → product_variants.id ON DELETE SET NULL
 files      1 ── n posts           posts.cover_file_id       → files.id       ON DELETE SET NULL
 files      1 ── n pages           pages.cover_file_id       → files.id       ON DELETE SET NULL
 users      1 ── n files           files.uploaded_by         → users.id       ON DELETE SET NULL

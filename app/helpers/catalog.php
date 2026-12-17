@@ -56,6 +56,19 @@ function buildCatalogSliders(array $bounds, array $filters = []): array
     $maxWeight  = $bounds['max_weight_g'] ?? null;
     $weightStep = ($maxWeight !== null && $maxWeight <= 1000) ? 50 : 100;
 
+    $minVolume    = $bounds['min_volume_l'] ?? null;
+    $maxVolume    = $bounds['max_volume_l'] ?? null;
+    $volumeSlider = null;
+    if ($minVolume !== null && $maxVolume !== null && $maxVolume > $minVolume) {
+        $volumeStep   = $maxVolume <= 20 ? 1 : 5;
+        $volumeSlider = buildCatalogSlider(
+            $minVolume,
+            $maxVolume,
+            $volumeStep,
+            isset($filters['volume_max']) ? (int)$filters['volume_max'] : null
+        );
+    }
+
     return [
         'price' => buildCatalogSlider(
             $minPrice,
@@ -69,6 +82,7 @@ function buildCatalogSliders(array $bounds, array $filters = []): array
             $weightStep,
             isset($filters['weight_max']) ? (int)$filters['weight_max'] : null
         ),
+        'volume' => $volumeSlider,
     ];
 }
 
@@ -96,6 +110,16 @@ function parseCatalogFilters(array $query, array $bounds): array
         if ($parsedWeight > 0) {
             if ($sliders['weight'] === null || $parsedWeight < $sliders['weight']['max']) {
                 $weightMax = $parsedWeight;
+            }
+        }
+    }
+
+    $volumeMax = null;
+    if (isset($query['volume_max']) && is_scalar($query['volume_max'])) {
+        $parsedVolume = (int)$query['volume_max'];
+        if ($parsedVolume > 0) {
+            if ($sliders['volume'] === null || $parsedVolume < $sliders['volume']['max']) {
+                $volumeMax = $parsedVolume;
             }
         }
     }
@@ -155,6 +179,7 @@ function parseCatalogFilters(array $query, array $bounds): array
     return [
         'price_max'  => $priceMax,
         'weight_max' => $weightMax,
+        'volume_max' => $volumeMax,
         'seasons'    => $seasons,
         'purposes'   => $purposes,
         'sort'       => $sort,
@@ -166,6 +191,7 @@ function hasActiveCatalogFilters(array $filters): bool
 {
     return $filters['price_max'] !== null
         || $filters['weight_max'] !== null
+        || $filters['volume_max'] !== null
         || !empty($filters['seasons'])
         || !empty($filters['purposes']);
 }
@@ -184,6 +210,10 @@ function buildCatalogQuery(array $filters, ?int $page = null): string
 
     if (!empty($filters['weight_max'])) {
         $pairs[] = 'weight_max=' . (int)$filters['weight_max'];
+    }
+
+    if (!empty($filters['volume_max'])) {
+        $pairs[] = 'volume_max=' . (int)$filters['volume_max'];
     }
 
     foreach ($filters['seasons'] ?? [] as $season) {
@@ -239,6 +269,17 @@ function buildCatalogChips(string $categorySlug, array $filters): array
         $next               = $filters;
         $next['weight_max'] = null;
         $label              = 'Вес до ' . number_format((int)$filters['weight_max'], 0, '', ' ') . ' г';
+        $chips[]            = [
+            'label'      => $label,
+            'aria_label' => 'Сбросить фильтр: ' . $label,
+            'url'        => buildCatalogUrl($categorySlug, $next),
+        ];
+    }
+
+    if ($filters['volume_max'] !== null) {
+        $next               = $filters;
+        $next['volume_max'] = null;
+        $label              = 'Объём до ' . (int)$filters['volume_max'] . ' л';
         $chips[]            = [
             'label'      => $label,
             'aria_label' => 'Сбросить фильтр: ' . $label,

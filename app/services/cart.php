@@ -2,12 +2,42 @@
 
 /*
 Сервис корзины покупателя. Вся работа с $_SESSION['cart'] сосредоточена здесь.
-В сессии хранится только [product_id => quantity]; актуальные цены, названия
-и изображения при каждом показе загружаются из таблицы products.
+В сессии хранится только ["productId:variantId" => quantity] (variantId = 0 для
+товаров без вариантов); актуальные цены, названия, артикулы, подписи вариантов,
+вес и изображения при каждом показе загружаются из БД.
 */
 
 if (!defined('CART_MAX_ITEM_QTY')) {
     define('CART_MAX_ITEM_QTY', 10);
+}
+
+function makeCartKey(int $productId, int $variantId = 0): string
+{
+    return $productId . ':' . max(0, $variantId);
+}
+
+function parseCartKey(int|string $key): ?array
+{
+    $raw = trim((string)$key);
+
+    if (preg_match('/^(\d+):(\d+)$/', $raw, $matches)) {
+        $productId = (int)$matches[1];
+        $variantId = (int)$matches[2];
+        if ($productId > 0) {
+            return ['product_id' => $productId, 'variant_id' => $variantId];
+        }
+
+        return null;
+    }
+
+    if (preg_match('/^\d+$/', $raw)) {
+        $productId = (int)$raw;
+        if ($productId > 0) {
+            return ['product_id' => $productId, 'variant_id' => 0];
+        }
+    }
+
+    return null;
 }
 
 function getCartRaw(): array
@@ -18,13 +48,16 @@ function getCartRaw(): array
     }
 
     $cart = [];
-    foreach ($raw as $productId => $quantity) {
-        $id  = (int)$productId;
-        $qty = (int)$quantity;
+    foreach ($raw as $key => $quantity) {
+        $parsed = parseCartKey($key);
+        $qty    = (int)$quantity;
 
-        if ($id > 0 && $qty > 0) {
-            $cart[$id] = min(CART_MAX_ITEM_QTY, $qty);
+        if ($parsed === null || $qty <= 0) {
+            continue;
         }
+
+        $normalizedKey        = makeCartKey($parsed['product_id'], $parsed['variant_id']);
+        $cart[$normalizedKey] = min(CART_MAX_ITEM_QTY, ($cart[$normalizedKey] ?? 0) + $qty);
     }
 
     return $cart;
@@ -35,40 +68,45 @@ function getCartTotalCount(): int
     return array_sum(getCartRaw());
 }
 
-function addCartItem(int $productId, int $quantity): int
+function addCartItem(int $productId, int $quantity, int $variantId = 0): int
 {
     $cart       = getCartRaw();
-    $currentQty = $cart[$productId] ?? 0;
+    $key        = makeCartKey($productId, $variantId);
+    $currentQty = $cart[$key] ?? 0;
     $addQty     = max(1, min(CART_MAX_ITEM_QTY, $quantity));
     $newQty     = min(CART_MAX_ITEM_QTY, $currentQty + $addQty);
 
-    $cart[$productId] = $newQty;
+    $cart[$key]       = $newQty;
     $_SESSION['cart'] = $cart;
 
     return $newQty;
 }
 
-function updateCartItem(int $productId, int $quantity): bool
+function updateCartItem(int $productId, int $quantity, int $variantId = 0): bool
 {
     $cart = getCartRaw();
-    if (!isset($cart[$productId])) {
+    $key  = makeCartKey($productId, $variantId);
+
+    if (!isset($cart[$key])) {
         return false;
     }
 
-    $cart[$productId] = max(1, min(CART_MAX_ITEM_QTY, $quantity));
+    $cart[$key]       = max(1, min(CART_MAX_ITEM_QTY, $quantity));
     $_SESSION['cart'] = $cart;
 
     return true;
 }
 
-function removeCartItem(int $productId): bool
+function removeCartItem(int $productId, int $variantId = 0): bool
 {
     $cart = getCartRaw();
-    if (!isset($cart[$productId])) {
+    $key  = makeCartKey($productId, $variantId);
+
+    if (!isset($cart[$key])) {
         return false;
     }
 
-    unset($cart[$productId]);
+    unset($cart[$key]);
 
     if ($cart === []) {
         unset($_SESSION['cart']);
@@ -86,11 +124,13 @@ function clearCart(): void
 
 /*
 Собирает актуальный состав корзины по данным из БД.
-Товары, снятые с публикации или удалённые, молча убираются из сессии.
+Снятые с публикации или удалённые товары, а также отключённые/удалённые варианты
+молча убираются из сессии.
 */
 function getCartDetails(): array
 {
     require_once ROOT . 'app/models/products.php';
+    require_once ROOT . 'app/models/product-variants.php';
     require_once ROOT . 'app/services/images.php';
 
     $cart = getCartRaw();
@@ -104,7 +144,22 @@ function getCartDetails(): array
         ];
     }
 
-    $productsById = getPublishedProductsByIds(array_keys($cart));
+    $productIds = [];
+    $variantIds = [];
+
+    foreach (array_keys($cart) as $cartKey) {
+        $parsed = parseCartKey($cartKey);
+        if ($parsed === null) {
+            continue;
+        }
+        $productIds[] = $parsed['product_id'];
+        if ($parsed['variant_id'] > 0) {
+            $variantIds[] = $parsed['variant_id'];
+        }
+    }
+
+    $productsById = getPublishedProductsByIds($productIds);
+    $variantsById = getActiveProductVariantsByIds($variantIds);
 
     $items        = [];
     $cleanedCart  = [];
@@ -113,19 +168,55 @@ function getCartDetails(): array
     $totalWeightG = 0;
     $hasWeight    = false;
 
-    foreach ($cart as $productId => $quantity) {
+    foreach ($cart as $cartKey => $quantity) {
+        $parsed = parseCartKey($cartKey);
+        if ($parsed === null) {
+            continue;
+        }
+
+        $productId = $parsed['product_id'];
+        $variantId = $parsed['variant_id'];
+
         if (!isset($productsById[$productId])) {
             continue;
         }
 
-        $product   = $productsById[$productId];
-        $price     = (int)$product['price'];
-        $lineTotal = $price * $quantity;
-        $weightG   = $product['weight_g'] !== null ? (int)$product['weight_g'] : null;
+        $product            = $productsById[$productId];
+        $productHasVariants = !empty($product['has_variants']);
 
-        $cleanedCart[$productId] = $quantity;
-        $itemsCount             += $quantity;
-        $itemsTotal             += $lineTotal;
+        if ($variantId > 0) {
+            if (!isset($variantsById[$variantId])) {
+                continue;
+            }
+            $variant = $variantsById[$variantId];
+            if ((int)$variant['product_id'] !== $productId) {
+                continue;
+            }
+
+            $sku          = (string)$variant['sku'];
+            $price        = (int)$variant['price'];
+            $oldPrice     = $variant['old_price'] !== null ? (int)$variant['old_price'] : null;
+            $weightG      = $variant['weight_g'] !== null
+                ? (int)$variant['weight_g']
+                : ($product['weight_g'] !== null ? (int)$product['weight_g'] : null);
+            $variantLabel = formatVariantLabel((string)$variant['size_label'], (string)$variant['color_name']);
+        } else {
+            if ($productHasVariants) {
+                continue;
+            }
+
+            $sku          = (string)$product['sku'];
+            $price        = (int)$product['price'];
+            $oldPrice     = $product['old_price'] !== null ? (int)$product['old_price'] : null;
+            $weightG      = $product['weight_g'] !== null ? (int)$product['weight_g'] : null;
+            $variantLabel = '';
+        }
+
+        $lineTotal = $price * $quantity;
+
+        $cleanedCart[$cartKey] = $quantity;
+        $itemsCount           += $quantity;
+        $itemsTotal           += $lineTotal;
 
         if ($weightG !== null && $weightG > 0) {
             $totalWeightG += $weightG * $quantity;
@@ -133,12 +224,15 @@ function getCartDetails(): array
         }
 
         $items[] = [
+            'cart_key'      => $cartKey,
             'product_id'    => $productId,
+            'variant_id'    => $variantId,
+            'variant_label' => $variantLabel,
             'name'          => (string)$product['name'],
             'slug'          => (string)$product['slug'],
-            'sku'           => (string)$product['sku'],
+            'sku'           => $sku,
             'price'         => $price,
-            'old_price'     => $product['old_price'] !== null ? (int)$product['old_price'] : null,
+            'old_price'     => $oldPrice,
             'weight_g'      => $weightG,
             'quantity'      => $quantity,
             'line_total'    => $lineTotal,

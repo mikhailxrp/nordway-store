@@ -6,6 +6,7 @@
 */
 
 require_once ROOT . 'config/catalog.php';
+require_once ROOT . 'app/models/product-variants.php';
 
 function getAllProducts(): array
 {
@@ -22,7 +23,12 @@ function getAllProducts(): array
                     WHERE product_images.product_id = products.id
                     ORDER BY product_images.sort_order ASC, product_images.id ASC
                     LIMIT 1
-                ) AS cover_variants
+                ) AS cover_variants,
+                (
+                    SELECT COUNT(*)
+                    FROM product_variants
+                    WHERE product_variants.product_id = products.id
+                ) AS variants_count
          FROM products
          INNER JOIN categories ON categories.id = products.category_id
          ORDER BY products.created_at DESC, products.id DESC'
@@ -55,7 +61,13 @@ function getPublishedProducts(?int $categoryId = null): array
                     WHERE product_images.product_id = products.id
                     ORDER BY product_images.sort_order ASC, product_images.id ASC
                     LIMIT 1
-                ) AS cover_variants
+                ) AS cover_variants,
+                EXISTS (
+                    SELECT 1
+                    FROM product_variants
+                    WHERE product_variants.product_id = products.id
+                      AND product_variants.is_active = 1
+                ) AS has_variants
          FROM products
          INNER JOIN categories ON categories.id = products.category_id
          ' . $where . '
@@ -91,6 +103,12 @@ function buildPublishedProductsFilter(array $filters): array
     if ($weightMax > 0) {
         $conditions[]          = 'products.weight_g IS NOT NULL AND products.weight_g <= :weight_max';
         $params[':weight_max'] = ['value' => $weightMax, 'type' => PDO::PARAM_INT];
+    }
+
+    $volumeMax = isset($filters['volume_max']) ? (int)$filters['volume_max'] : 0;
+    if ($volumeMax > 0) {
+        $conditions[]          = 'products.volume_l IS NOT NULL AND products.volume_l <= :volume_max';
+        $params[':volume_max'] = ['value' => $volumeMax, 'type' => PDO::PARAM_INT];
     }
 
     $allowedSeasons = array_keys(PRODUCT_SEASONS);
@@ -166,7 +184,13 @@ function findPublishedProducts(array $filters, int $limit, int $offset): array
                     WHERE product_images.product_id = products.id
                     ORDER BY product_images.sort_order ASC, product_images.id ASC
                     LIMIT 1
-                ) AS cover_variants
+                ) AS cover_variants,
+                EXISTS (
+                    SELECT 1
+                    FROM product_variants
+                    WHERE product_variants.product_id = products.id
+                      AND product_variants.is_active = 1
+                ) AS has_variants
          FROM products
          INNER JOIN categories ON categories.id = products.category_id
          ' . $filter['where'] . '
@@ -220,7 +244,9 @@ function getPublishedPriceWeightBounds(?int $categoryId = null): array
         'SELECT MIN(price) AS min_price,
                 MAX(price) AS max_price,
                 MIN(weight_g) AS min_weight_g,
-                MAX(weight_g) AS max_weight_g
+                MAX(weight_g) AS max_weight_g,
+                MIN(volume_l) AS min_volume_l,
+                MAX(volume_l) AS max_volume_l
          FROM products
          ' . $where
     );
@@ -238,6 +264,8 @@ function getPublishedPriceWeightBounds(?int $categoryId = null): array
             'max_price'    => null,
             'min_weight_g' => null,
             'max_weight_g' => null,
+            'min_volume_l' => null,
+            'max_volume_l' => null,
         ];
     }
 
@@ -246,6 +274,8 @@ function getPublishedPriceWeightBounds(?int $categoryId = null): array
         'max_price'    => $row['max_price'] !== null ? (int)$row['max_price'] : null,
         'min_weight_g' => $row['min_weight_g'] !== null ? (int)$row['min_weight_g'] : null,
         'max_weight_g' => $row['max_weight_g'] !== null ? (int)$row['max_weight_g'] : null,
+        'min_volume_l' => $row['min_volume_l'] !== null ? (int)$row['min_volume_l'] : null,
+        'max_volume_l' => $row['max_volume_l'] !== null ? (int)$row['max_volume_l'] : null,
     ];
 }
 
@@ -265,7 +295,13 @@ function getFeaturedProducts(int $limit = 4): array
                            WHERE product_images.product_id = products.id
                            ORDER BY product_images.sort_order ASC, product_images.id ASC
                            LIMIT 1
-                       ) AS cover_variants
+                       ) AS cover_variants,
+                       EXISTS (
+                           SELECT 1
+                           FROM product_variants
+                           WHERE product_variants.product_id = products.id
+                             AND product_variants.is_active = 1
+                       ) AS has_variants
                 FROM products
                 INNER JOIN categories ON categories.id = products.category_id';
 
@@ -405,7 +441,13 @@ function getPublishedProductsByIds(array $ids): array
                     WHERE product_images.product_id = products.id
                     ORDER BY product_images.sort_order ASC, product_images.id ASC
                     LIMIT 1
-                ) AS cover_variants
+                ) AS cover_variants,
+                EXISTS (
+                    SELECT 1
+                    FROM product_variants
+                    WHERE product_variants.product_id = products.id
+                      AND product_variants.is_active = 1
+                ) AS has_variants
          FROM products
          WHERE products.is_published = 1
            AND products.id IN (' . implode(', ', $placeholders) . ')'
@@ -442,14 +484,31 @@ function isProductSlugTaken(string $slug, int $excludeId = 0): bool
     return $existing !== false && (int)$existing['id'] !== $excludeId;
 }
 
-function isProductSkuTaken(string $sku, int $excludeId = 0): bool
+function isProductSkuTaken(string $sku, int $excludeId = 0, bool $excludeOwnVariants = false): bool
 {
     $existing = getProductBySku($sku);
 
-    return $existing !== false && (int)$existing['id'] !== $excludeId;
+    if ($existing !== false && (int)$existing['id'] !== $excludeId) {
+        return true;
+    }
+
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'SELECT 1
+         FROM product_variants
+         WHERE sku = :sku
+           AND (:exclude_own = 0 OR product_id != :exclude_id)
+         LIMIT 1'
+    );
+    $stmt->bindValue(':sku', $sku);
+    $stmt->bindValue(':exclude_own', ($excludeOwnVariants && $excludeId > 0) ? 1 : 0, PDO::PARAM_INT);
+    $stmt->bindValue(':exclude_id', $excludeId, PDO::PARAM_INT);
+    $stmt->execute();
+
+    return $stmt->fetchColumn() !== false;
 }
 
-function createProduct(array $data, array $seasons = [], array $purposes = []): int
+function createProduct(array $data, array $seasons = [], array $purposes = [], ?array $variants = null): int
 {
     $pdo                = getDB();
     $startedTransaction = !$pdo->inTransaction();
@@ -477,6 +536,10 @@ function createProduct(array $data, array $seasons = [], array $purposes = []): 
         $productId = (int)$pdo->lastInsertId();
         saveProductAttributes($productId, $seasons, $purposes);
 
+        if ($variants !== null) {
+            saveProductVariants($productId, $variants);
+        }
+
         if ($startedTransaction) {
             $pdo->commit();
         }
@@ -490,8 +553,13 @@ function createProduct(array $data, array $seasons = [], array $purposes = []): 
     }
 }
 
-function updateProduct(int $id, array $data, ?array $seasons = null, ?array $purposes = null): void
-{
+function updateProduct(
+    int $id,
+    array $data,
+    ?array $seasons = null,
+    ?array $purposes = null,
+    ?array $variants = null
+): void {
     $pdo                = getDB();
     $startedTransaction = !$pdo->inTransaction();
 
@@ -527,6 +595,10 @@ function updateProduct(int $id, array $data, ?array $seasons = null, ?array $pur
 
         if ($seasons !== null || $purposes !== null) {
             saveProductAttributes($id, $seasons ?? [], $purposes ?? []);
+        }
+
+        if ($variants !== null) {
+            saveProductVariants($id, $variants);
         }
 
         if ($startedTransaction) {

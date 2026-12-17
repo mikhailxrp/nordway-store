@@ -104,27 +104,75 @@ $primaryImage    = $images[0] ?? null;
 					<div>
 						<h1 class="product-buy-box__title"><?= e($product['name']) ?></h1>
 						<div class="product-buy-box__meta">
-							<span class="data">Артикул: <span data-product-sku><?= e($product['sku']) ?></span></span>
+							<span class="data">Артикул: <span data-product-sku><?= e($displaySku) ?></span></span>
 						</div>
 					</div>
 
 					<div class="product-buy-box__price-row">
-						<span class="product-buy-box__price"><?= e(formatPrice((int)$product['price'])) ?></span>
-						<?php if ($product['old_price'] !== null && (int)$product['old_price'] > (int)$product['price']): ?>
-							<span class="product-buy-box__old-price"><?= e(formatPrice((int)$product['old_price'])) ?></span>
-							<?php if ($discountPercent > 0): ?>
-								<span class="badge badge--sale">-<?= (int)$discountPercent ?>%</span>
-							<?php endif; ?>
-						<?php endif; ?>
+						<span class="product-buy-box__price" data-product-price><?= e(formatPrice((int)$displayPrice)) ?></span>
+						<?php $hasDiscount = $displayOld !== null && (int)$displayOld > (int)$displayPrice; ?>
+						<span class="product-buy-box__old-price" data-product-old-price<?= !$hasDiscount ? ' hidden' : '' ?>><?= $hasDiscount ? e(formatPrice((int)$displayOld)) : '' ?></span>
+						<span class="badge badge--sale" data-product-discount<?= $discountPercent <= 0 ? ' hidden' : '' ?>><?= $discountPercent > 0 ? '-' . (int)$discountPercent . '%' : '' ?></span>
 					</div>
 
 					<?php if ($product['short_description'] !== ''): ?>
 						<p class="product-buy-box__lead"><?= nl2br(e($product['short_description'])) ?></p>
 					<?php endif; ?>
 
+					<?php if ($hasVariants && ($uniqueSizes !== [] || $uniqueColors !== [])): ?>
+						<div class="product-buy-box__controls-grid">
+							<?php if ($uniqueSizes !== []): ?>
+								<div class="product-buy-box__variant-group">
+									<span class="product-buy-box__variant-label"><?= e($sizeGroupLabel) ?></span>
+									<div class="size-badges" role="group" aria-label="Выбор: <?= e($sizeGroupLabel) ?>">
+										<?php foreach ($uniqueSizes as $sizeOption): ?>
+											<?php $isSelectedSize = $sizeOption === $defaultSize; ?>
+											<button class="size-badges__item<?= $isSelectedSize ? ' is-active' : '' ?>"
+												type="button"
+												aria-pressed="<?= $isSelectedSize ? 'true' : 'false' ?>"
+												data-variant-size="<?= e($sizeOption) ?>">
+												<?= e($sizeOption) ?>
+											</button>
+										<?php endforeach; ?>
+									</div>
+								</div>
+							<?php endif; ?>
+
+							<?php if ($uniqueColors !== []): ?>
+								<div class="product-buy-box__variant-group">
+									<span class="product-buy-box__variant-label">Цвет: <span class="product-buy-box__variant-value" data-product-color-name><?= e($defaultColor) ?></span></span>
+									<div class="swatch-thumbs" role="group" aria-label="Выбор цвета">
+										<?php foreach ($uniqueColors as $colorOption): ?>
+											<?php
+											$isSelectedColor  = $colorOption['name'] === $defaultColor;
+											$isAvailableColor = isset($availableColorsForDefaultSize[$colorOption['name']]);
+											$previewClass     = 'swatch-thumbs__preview swatch-thumbs__preview--custom'
+												. (!empty($colorOption['is_light']) ? ' swatch-thumbs__preview--light' : '');
+											?>
+											<button class="swatch-thumbs__item<?= $isSelectedColor ? ' is-active' : '' ?>"
+												type="button"
+												aria-pressed="<?= $isSelectedColor ? 'true' : 'false' ?>"
+												aria-disabled="<?= $isAvailableColor ? 'false' : 'true' ?>"
+												data-variant-color="<?= e($colorOption['name']) ?>"
+												aria-label="Цвет: <?= e($colorOption['name']) ?>">
+												<span class="<?= e($previewClass) ?>"<?= $colorOption['hex'] !== '' ? ' style="--swatch-color: ' . e($colorOption['hex']) . '"' : '' ?>>
+													<?= e($colorOption['name']) ?>
+												</span>
+											</button>
+										<?php endforeach; ?>
+									</div>
+								</div>
+							<?php endif; ?>
+						</div>
+						<script type="application/json" data-product-variants><?= $variantsJson ?></script>
+					<?php endif; ?>
+
 					<form class="product-buy-box__actions" method="post" action="<?= HOST ?>cart/add">
 						<?= csrfField() ?>
 						<input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>">
+						<?php if ($defaultVariant !== null): ?>
+							<input type="hidden" name="variant_id" value="<?= (int)$defaultVariant['id'] ?>" data-product-variant-id>
+						<?php endif; ?>
 						<input type="hidden" name="return_to" value="/product/<?= e($product['slug']) ?>">
 
 						<div class="counter-input" data-counter>
@@ -173,7 +221,7 @@ $primaryImage    = $images[0] ?? null;
 									</svg>
 								<?php endif; ?>
 								<span class="spec-tiles__label"><?= e($tile['label']) ?></span>
-								<span class="spec-tiles__value"><?= e($tile['value']) ?></span>
+								<span class="spec-tiles__value"<?= $tile['data_attr'] !== '' ? ' ' . e($tile['data_attr']) : '' ?>><?= e($tile['value']) ?></span>
 							</div>
 						<?php endforeach; ?>
 					</div>
@@ -209,7 +257,7 @@ $primaryImage    = $images[0] ?? null;
 							<?php foreach ($specRows as $row): ?>
 								<div class="product-specs-dl__row">
 									<dt class="product-specs-dl__term"><?= e($row['term']) ?></dt>
-									<dd class="product-specs-dl__value"><?= e($row['value']) ?></dd>
+									<dd class="product-specs-dl__value"<?= $row['data_attr'] !== '' ? ' ' . e($row['data_attr']) : '' ?>><?= e($row['value']) ?></dd>
 								</div>
 							<?php endforeach; ?>
 						</dl>

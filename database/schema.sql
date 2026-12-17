@@ -50,9 +50,11 @@ CREATE TABLE order_items (
     price      INTEGER NOT NULL,
     quantity   INTEGER NOT NULL,
     weight_g   INTEGER
-);
+    , variant_id INTEGER REFERENCES product_variants(id) ON DELETE SET NULL, variant_label TEXT NOT NULL DEFAULT '');
 
 CREATE INDEX idx_order_items_order ON order_items(order_id);
+
+CREATE INDEX idx_order_items_variant ON order_items(variant_id);
 
 CREATE TABLE orders (
     id               INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -157,6 +159,26 @@ CREATE TABLE product_seasons (
 );
 
 CREATE INDEX idx_product_seasons_season ON product_seasons(season);
+
+CREATE TABLE product_variants (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    size_label TEXT    NOT NULL DEFAULT '',
+    color_name TEXT    NOT NULL DEFAULT '',
+    color_hex  TEXT    NOT NULL DEFAULT '',
+    sku        TEXT    NOT NULL UNIQUE,
+    price      INTEGER NOT NULL,
+    old_price  INTEGER,
+    weight_g   INTEGER,
+    volume_l   INTEGER,
+    is_active  INTEGER NOT NULL DEFAULT 1 CHECK (is_active IN (0, 1)),
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT    NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT    NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (product_id, size_label, color_name)
+);
+
+CREATE INDEX idx_product_variants_product_active ON product_variants(product_id, is_active, sort_order);
 
 CREATE TABLE products (
     id                INTEGER PRIMARY KEY AUTOINCREMENT,

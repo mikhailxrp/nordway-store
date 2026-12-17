@@ -8,6 +8,7 @@ $pageTitle       = ($isCategory ? $activeCategory['name'] . ' — Каталог
 $pageDescription = $subtitle;
 $priceSlider     = $sliders['price'] ?? null;
 $weightSlider    = $sliders['weight'] ?? null;
+$volumeSlider    = $sliders['volume'] ?? null;
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -135,6 +136,28 @@ $weightSlider    = $sliders['weight'] ?? null;
 										data-filter-weight
 										data-range-output="filter-weight-output"
 										data-range-unit="г">
+								</div>
+							<?php endif; ?>
+						</div>
+
+						<div class="catalog-filters__group" data-catalog-volume-group<?= $volumeSlider === null ? ' hidden' : '' ?>>
+							<?php if ($volumeSlider !== null): ?>
+								<div class="range-field">
+									<div class="range-field__head">
+										<label class="catalog-filters__heading" for="filter-volume">Объём до</label>
+										<span class="range-field__value" id="filter-volume-output"><?= (int)$volumeSlider['value'] ?> л</span>
+									</div>
+									<input class="range-slider"
+										id="filter-volume"
+										type="range"
+										name="volume_max"
+										min="<?= (int)$volumeSlider['min'] ?>"
+										max="<?= (int)$volumeSlider['max'] ?>"
+										step="<?= (int)$volumeSlider['step'] ?>"
+										value="<?= (int)$volumeSlider['value'] ?>"
+										data-filter-volume
+										data-range-output="filter-volume-output"
+										data-range-unit="л">
 								</div>
 							<?php endif; ?>
 						</div>

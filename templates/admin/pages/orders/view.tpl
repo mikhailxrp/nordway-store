@@ -77,6 +77,9 @@ $pageTitle = 'Заказ ' . $order['number'] . ' — Панель управл�
 											<?php else: ?>
 												<span><?= e((string)$item['name']) ?></span>
 											<?php endif; ?>
+											<?php if ((string)($item['variant_label'] ?? '') !== ''): ?>
+												<div class="text-small"><?= e((string)$item['variant_label']) ?></div>
+											<?php endif; ?>
 										</td>
 										<td class="data admin-cell-nowrap admin-order-items-table__sku"><?= e((string)$item['sku']) ?></td>
 										<td class="tabular-nums admin-cell-nowrap admin-order-items-table__meta" data-label="Цена"><?= e(formatPrice((int)$item['price'])) ?></td>

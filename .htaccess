@@ -39,17 +39,17 @@ RewriteRule ^(.*)$ index.php [QSA,L]
 
 # Caching for static assets
 <IfModule mod_headers.c>
-    # JS/CSS: всегда ревалидировать по ETag (304, если не изменился).
-    # Гарантирует свежесть ES-модулей (assets/js/modules/*), которые
-    # ?v= на точке входа main.js не бустит.
+    # JS/CSS: короткий кэш в браузере, чтобы переходы по ссылкам не делали
+    # десятки синхронных 304-запросов на каждый @import, а F5 / Ctrl+R
+    # по-прежнему ревалидировал файлы по ETag.
     <FilesMatch "\.(js|css)$">
-        Header set Cache-Control "no-cache"
+        Header always set Cache-Control "public, max-age=60, stale-while-revalidate=300"
     </FilesMatch>
 
     # Изображения и шрифты меняются редко и обычно с новым именем —
     # кэшируем на 30 дней.
     <FilesMatch "\.(jpe?g|png|gif|webp|svg|ico|woff2?|ttf|eot)$">
-        Header set Cache-Control "public, max-age=2592000"
+        Header always set Cache-Control "public, max-age=2592000"
     </FilesMatch>
 </IfModule>
 

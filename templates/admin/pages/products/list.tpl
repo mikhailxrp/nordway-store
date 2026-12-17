@@ -88,7 +88,12 @@ $totalCount = count($products);
 												<a class="admin-product-cell__title" href="<?= HOST ?>admin/products/<?= (int)$product['id'] ?>/edit">
 													<?= e($product['name']) ?>
 												</a>
-												<span class="admin-product-cell__sku"><?= e($product['sku']) ?></span>
+												<div class="admin-product-cell__meta">
+													<span class="admin-product-cell__sku"><?= e($product['sku']) ?></span>
+													<?php if ((int)$product['variants_count'] > 0): ?>
+														<span class="badge badge--sm"><?= (int)$product['variants_count'] ?> <?= e(pluralRu((int)$product['variants_count'], 'вариант', 'варианта', 'вариантов')) ?></span>
+													<?php endif; ?>
+												</div>
 											</div>
 										</div>
 									</td>

@@ -3,28 +3,32 @@ $pageTitle       = 'NORDWAY — Туристическое снаряжение 
 $pageDescription = 'Интернет-магазин туристического снаряжения NORDWAY: рюкзаки, палатки, обувь, одежда и спальные системы для походов и экспедиций.';
 $activities      = [
 	[
-		'title' => 'Треккинг',
-		'desc'  => 'Маршруты на несколько дней и больше',
-		'img'   => 'assets/img/home/activity-trekking.webp',
-		'alt'   => 'Пеший треккинг по горной долине',
+		'trip_type' => 'trekking',
+		'title'     => 'Треккинг',
+		'desc'      => 'Маршруты на несколько дней и больше',
+		'img'       => 'assets/img/home/activity-trekking.webp',
+		'alt'       => 'Пеший треккинг по горной долине',
 	],
 	[
-		'title' => 'Кемпинг',
-		'desc'  => 'Комфортный отдых на природе',
-		'img'   => 'assets/img/home/activity-camping.webp',
-		'alt'   => 'Кемпинг у лесного озера на закате',
+		'trip_type' => 'camping',
+		'title'     => 'Кемпинг',
+		'desc'      => 'Комфортный отдых на природе',
+		'img'       => 'assets/img/home/activity-camping.webp',
+		'alt'       => 'Кемпинг у лесного озера на закате',
 	],
 	[
-		'title' => 'Горные походы',
-		'desc'  => 'Высота, характер и настоящий вызов',
-		'img'   => 'assets/img/home/activity-mountains.webp',
-		'alt'   => 'Высокогорный снежный хребет',
+		'trip_type' => 'mountain',
+		'title'     => 'Горные походы',
+		'desc'      => 'Высота, характер и настоящий вызов',
+		'img'       => 'assets/img/home/activity-mountains.webp',
+		'alt'       => 'Высокогорный снежный хребет',
 	],
 	[
-		'title' => 'Автопутешествия',
-		'desc'  => 'Свобода маршрута и новые горизонты',
-		'img'   => 'assets/img/home/activity-overland.webp',
-		'alt'   => 'Внедорожник с экспедиционным багажником в горах',
+		'trip_type' => 'roadtrip',
+		'title'     => 'Автопутешествия',
+		'desc'      => 'Свобода маршрута и новые горизонты',
+		'img'       => 'assets/img/home/activity-overland.webp',
+		'alt'       => 'Внедорожник с экспедиционным багажником в горах',
 	],
 ];
 ?>
@@ -162,7 +166,7 @@ $activities      = [
 
 				<div class="home-activities">
 					<?php foreach ($activities as $activity): ?>
-						<a class="activity-card" href="<?= HOST ?>catalog">
+						<a class="activity-card" href="<?= HOST ?>planner?trip_type=<?= e($activity['trip_type']) ?>">
 							<img class="activity-card__img" src="<?= asset($activity['img']) ?>" alt="<?= e($activity['alt']) ?>" width="320" height="380" loading="lazy">
 							<div class="activity-card__overlay" aria-hidden="true"></div>
 							<div class="activity-card__footer">
@@ -208,6 +212,88 @@ $activities      = [
 				</div>
 			</section>
 		<?php endif; ?>
+
+		<section class="store-section store-section--compact-top" aria-labelledby="planner-widget-heading">
+			<div class="container">
+				<div class="planner-widget planner-widget--photo">
+					<img class="planner-widget__bg" src="<?= asset('assets/img/home/planner-banner.webp') ?>" alt="Горная долина на закате — фон планировщика экипировки" width="1280" height="420" loading="lazy">
+					<div class="planner-widget__overlay" aria-hidden="true"></div>
+
+					<div class="planner-widget__copy">
+						<h2 class="planner-widget__title" id="planner-widget-heading">Большое путешествие начинается со сборов</h2>
+						<p class="planner-widget__subtitle">Умный подбор экипировки под ваш маршрут, сезон и бюджет. Расскажите о планах — мы соберём оптимальный комплект с расчётом веса.</p>
+					</div>
+
+					<form class="planner-widget__form" action="<?= HOST ?>planner" method="get">
+						<div class="field">
+							<label class="planner-widget__field-label" for="home-trip-type">Тип путешествия</label>
+							<span class="select select--with-icon">
+								<svg class="select__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+									<path d="M3 20l7-12 4 6 3-4 4 10H3z"></path>
+								</svg>
+								<select class="input" id="home-trip-type" name="trip_type">
+									<?php foreach ($plannerTripTypes as $tripKey => $tripLabel): ?>
+										<option value="<?= e($tripKey) ?>"<?= $tripKey === $plannerDefaultTrip ? ' selected' : '' ?>><?= e($tripLabel) ?></option>
+									<?php endforeach; ?>
+								</select>
+							</span>
+						</div>
+
+						<div class="field">
+							<label class="planner-widget__field-label" for="home-season">Сезон</label>
+							<span class="select select--with-icon">
+								<svg class="select__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+									<circle cx="12" cy="12" r="4"></circle>
+									<path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3"></path>
+								</svg>
+								<select class="input" id="home-season" name="season">
+									<?php foreach ($plannerSeasons as $seasonKey => $seasonLabel): ?>
+										<option value="<?= e($seasonKey) ?>"<?= $seasonKey === $plannerDefaultSeason ? ' selected' : '' ?>><?= e($seasonLabel) ?></option>
+									<?php endforeach; ?>
+								</select>
+							</span>
+						</div>
+
+						<div class="field">
+							<label class="planner-widget__field-label" for="home-duration">Длительность</label>
+							<span class="select select--with-icon">
+								<svg class="select__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+									<rect x="3" y="5" width="18" height="16" rx="2"></rect>
+									<path d="M16 3v4M8 3v4M3 10h18"></path>
+								</svg>
+								<select class="input" id="home-duration" name="duration">
+									<?php foreach ($plannerDurations as $daysValue => $daysLabel): ?>
+										<option value="<?= (int)$daysValue ?>"<?= (int)$daysValue === (int)$plannerDefaultDays ? ' selected' : '' ?>><?= e($daysLabel) ?></option>
+									<?php endforeach; ?>
+								</select>
+							</span>
+						</div>
+
+						<div class="field">
+							<label class="planner-widget__field-label" for="home-budget">Бюджет</label>
+							<span class="select select--with-icon">
+								<svg class="select__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+									<rect x="2" y="6" width="20" height="12" rx="2"></rect>
+									<circle cx="12" cy="12" r="2.5"></circle>
+								</svg>
+								<select class="input" id="home-budget" name="budget">
+									<?php foreach ($plannerBudgets as $budgetValue => $budgetLabel): ?>
+										<option value="<?= (int)$budgetValue ?>"<?= (int)$budgetValue === (int)$plannerDefaultBudget ? ' selected' : '' ?>><?= e($budgetLabel) ?></option>
+									<?php endforeach; ?>
+								</select>
+							</span>
+						</div>
+
+						<button class="btn btn--primary btn--lg planner-widget__submit" type="submit">
+							<span>Собрать экипировку</span>
+							<svg class="btn__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+								<path d="M5 12h14M13 6l6 6-6 6"></path>
+							</svg>
+						</button>
+					</form>
+				</div>
+			</div>
+		</section>
 	</main>
 
 	<?php include ROOT . 'templates/partials/footer.tpl'; ?>

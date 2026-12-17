@@ -77,6 +77,9 @@ $hasWeight       = !empty($cart['has_weight']);
 										<h2 class="cart-item__title">
 											<a class="cart-item__title-link" href="<?= e($productUrl) ?>"><?= e($item['name']) ?></a>
 										</h2>
+										<?php if ($item['variant_label'] !== ''): ?>
+											<div class="text-small"><?= e($item['variant_label']) ?></div>
+										<?php endif; ?>
 										<div class="cart-item__meta">
 											<span class="data"><?= e($item['sku']) ?></span>
 											<span><?= e(formatPrice((int)$item['price'])) ?> / шт.</span>
@@ -89,6 +92,7 @@ $hasWeight       = !empty($cart['has_weight']);
 									<form class="cart-item__qty" method="post" action="<?= HOST ?>cart/update">
 										<?= csrfField() ?>
 										<input type="hidden" name="product_id" value="<?= (int)$item['product_id'] ?>">
+										<input type="hidden" name="variant_id" value="<?= (int)$item['variant_id'] ?>">
 										<div class="counter-input">
 											<button class="counter-input__btn"
 												type="submit"
@@ -109,6 +113,7 @@ $hasWeight       = !empty($cart['has_weight']);
 									<form class="cart-item__remove" method="post" action="<?= HOST ?>cart/remove">
 										<?= csrfField() ?>
 										<input type="hidden" name="product_id" value="<?= (int)$item['product_id'] ?>">
+										<input type="hidden" name="variant_id" value="<?= (int)$item['variant_id'] ?>">
 										<button class="btn btn--ghost btn--icon" type="submit" aria-label="Удалить «<?= e($item['name']) ?>» из корзины">
 											<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
 												<path d="M18 6L6 18M6 6l12 12"></path>

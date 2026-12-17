@@ -5,6 +5,7 @@
 Принимает запрос → зовёт модели категорий и товаров → готовит данные для шаблона.
 */
 
+require_once ROOT . 'config/catalog.php';
 require_once ROOT . 'app/models/categories.php';
 require_once ROOT . 'app/models/products.php';
 require_once ROOT . 'app/services/images.php';
@@ -49,7 +50,27 @@ foreach ($featuredProducts as &$product) {
 }
 unset($product);
 
+$plannerDurations = [
+    3  => 'Выходные (2–3 дня)',
+    7  => 'До 7 дней',
+    14 => 'Экспедиция (8–14 дней)',
+];
+
+$plannerBudgets = [
+    50000  => 'До 50 000 ₽',
+    80000  => 'До 80 000 ₽',
+    120000 => 'До 120 000 ₽',
+];
+
 renderTemplate('pages/home.tpl', [
-    'categories'       => $categories,
-    'featuredProducts' => $featuredProducts,
+    'categories'           => $categories,
+    'featuredProducts'     => $featuredProducts,
+    'plannerTripTypes'     => PRODUCT_PURPOSES,
+    'plannerSeasons'       => PRODUCT_SEASONS,
+    'plannerDurations'     => $plannerDurations,
+    'plannerBudgets'       => $plannerBudgets,
+    'plannerDefaultTrip'   => PLANNER_DEFAULT_TRIP_TYPE,
+    'plannerDefaultSeason' => PLANNER_DEFAULT_SEASON,
+    'plannerDefaultDays'   => PLANNER_DURATION_DEFAULT,
+    'plannerDefaultBudget' => PLANNER_BUDGET_DEFAULT,
 ]);

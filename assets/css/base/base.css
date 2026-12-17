@@ -1,7 +1,18 @@
+@view-transition {
+	navigation: auto;
+}
+
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: 180ms;
+	animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 html {
 	color-scheme: light;
 	-webkit-text-size-adjust: 100%;
 	scroll-behavior: smooth;
+	scrollbar-gutter: stable;
 }
 
 html.dark-mode {
@@ -156,6 +167,10 @@ code {
 }
 
 @media (prefers-reduced-motion: reduce) {
+	@view-transition {
+		navigation: none;
+	}
+
 	*,
 	*::before,
 	*::after {

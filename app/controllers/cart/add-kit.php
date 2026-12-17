@@ -1,6 +1,7 @@
 <?php
 
 require_once ROOT . 'app/models/products.php';
+require_once ROOT . 'app/models/product-variants.php';
 require_once ROOT . 'app/services/cart.php';
 
 if (!isPost() || !verifyCsrfToken($_POST['_csrf'] ?? '')) {
@@ -31,6 +32,7 @@ if ($requestedIds === []) {
 }
 
 $publishedProducts = getPublishedProductsByIds($requestedIds);
+$firstVariants     = getFirstActiveVariantsByProductIds($requestedIds);
 $addedCount        = 0;
 
 foreach ($requestedIds as $productId) {
@@ -38,7 +40,8 @@ foreach ($requestedIds as $productId) {
         continue;
     }
 
-    addCartItem($productId, 1);
+    $variantId = isset($firstVariants[$productId]) ? (int)$firstVariants[$productId]['id'] : 0;
+    addCartItem($productId, 1, $variantId);
     $addedCount++;
 }
 
