@@ -24,6 +24,7 @@ base → layouts → blocks → sections → utils.
 @import "./blocks/table.css";
 @import "./blocks/modal.css";
 @import "./blocks/alert.css";
+@import "./blocks/flash-stack.css";
 @import "./blocks/nav.css";
 @import "./blocks/ds-layout.css";
 @import "./blocks/ds-sidebar.css";
@@ -71,6 +72,7 @@ base → layouts → blocks → sections → utils.
 @import "./sections/cart.css";
 @import "./sections/compare.css";
 @import "./sections/planner.css";
+@import "./sections/account.css";
 @import "./sections/auth.css";
 @import "./sections/backups.css";
 @import "./sections/logs.css";

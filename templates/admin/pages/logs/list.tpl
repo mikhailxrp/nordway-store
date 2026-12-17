@@ -24,12 +24,10 @@ $severityWords = [
 		<section class="section">
 			<div class="container">
 
-				<?php if ($success !== null): ?>
-					<p class="alert alert--success"><?= e($success) ?></p>
-				<?php endif; ?>
-				<?php if ($error !== null): ?>
-					<p class="alert alert--danger"><?= e($error) ?></p>
-				<?php endif; ?>
+				<?php
+				$flashItems = ['success' => $success, 'error' => $error];
+				include ROOT . 'templates/admin/components/flash-stack.tpl';
+				?>
 
 				<div class="section__head">
 					<div>

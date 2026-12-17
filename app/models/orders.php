@@ -123,15 +123,18 @@ function createOrder(array $orderData, array $cartQuantities): array
         $deliveryPrice = (int)$deliveryConfig['price'];
         $total         = $itemsTotal + $deliveryPrice;
         $tempNumber    = 'TMP-' . bin2hex(random_bytes(8));
+        $userId        = isset($orderData['user_id']) && (int)$orderData['user_id'] > 0
+            ? (int)$orderData['user_id']
+            : null;
 
         $orderStmt = $pdo->prepare(
             'INSERT INTO orders (
-                number, customer_name, phone, email,
+                number, user_id, customer_name, phone, email,
                 delivery_method, delivery_address, payment_method, comment,
                 status, items_total, delivery_price, total,
                 created_at, updated_at
              ) VALUES (
-                :number, :customer_name, :phone, :email,
+                :number, :user_id, :customer_name, :phone, :email,
                 :delivery_method, :delivery_address, :payment_method, :comment,
                 :status, :items_total, :delivery_price, :total,
                 datetime(\'now\'), datetime(\'now\')
@@ -139,6 +142,7 @@ function createOrder(array $orderData, array $cartQuantities): array
         );
 
         $orderStmt->bindValue(':number', $tempNumber);
+        $orderStmt->bindValue(':user_id', $userId, $userId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $orderStmt->bindValue(':customer_name', (string)$orderData['customer_name']);
         $orderStmt->bindValue(':phone', (string)$orderData['phone']);
         $orderStmt->bindValue(':email', (string)$orderData['email']);
@@ -234,6 +238,41 @@ function getOrderById(int $id): array|false
     return $stmt->fetch(PDO::FETCH_ASSOC);
 }
 
+function getOrdersByUserId(int $userId): array
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'SELECT orders.id, orders.number, orders.status,
+                orders.items_total, orders.delivery_price, orders.total,
+                orders.created_at, orders.updated_at,
+                (
+                    SELECT COALESCE(SUM(order_items.quantity), 0)
+                    FROM order_items
+                    WHERE order_items.order_id = orders.id
+                ) AS items_count
+         FROM orders
+         WHERE orders.user_id = :user_id
+         ORDER BY orders.created_at DESC, orders.id DESC'
+    );
+    $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+    $stmt->execute();
+
+    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+}
+
+function getUserOrderByNumber(int $userId, string $number): array|false
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'SELECT * FROM orders WHERE user_id = :user_id AND number = :number LIMIT 1'
+    );
+    $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+    $stmt->bindValue(':number', $number);
+    $stmt->execute();
+
+    return $stmt->fetch(PDO::FETCH_ASSOC);
+}
+
 function getOrderItems(int $orderId): array
 {
     $pdo  = getDB();
@@ -243,7 +282,15 @@ function getOrderItems(int $orderId): array
                 order_items.name, order_items.sku, order_items.price,
                 order_items.quantity, order_items.weight_g,
                 products.slug AS product_slug,
-                products.is_published AS product_is_published
+                products.is_published AS product_is_published,
+                (
+                    SELECT files.variants
+                    FROM product_images
+                    INNER JOIN files ON files.id = product_images.file_id
+                    WHERE product_images.product_id = order_items.product_id
+                    ORDER BY product_images.sort_order ASC, product_images.id ASC
+                    LIMIT 1
+                ) AS cover_variants
          FROM order_items
          LEFT JOIN products ON products.id = order_items.product_id
          WHERE order_items.order_id = :order_id
@@ -267,4 +314,27 @@ function updateOrderStatus(int $id, string $status): void
     $stmt->bindValue(':status', $status);
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
+}
+
+/*
+Сводка по заказам покупателя для карточки в кабинете:
+число заказов и сумма без отменённых.
+*/
+function getUserOrderStats(int $userId): array
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare(
+        'SELECT COUNT(*) AS orders_count,
+                COALESCE(SUM(CASE WHEN status <> \'cancelled\' THEN total ELSE 0 END), 0) AS total_spent
+         FROM orders
+         WHERE user_id = :user_id'
+    );
+    $stmt->bindValue(':user_id', $userId, PDO::PARAM_INT);
+    $stmt->execute();
+    $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+
+    return [
+        'orders_count' => (int)($row['orders_count'] ?? 0),
+        'total_spent'  => (int)($row['total_spent'] ?? 0),
+    ];
 }

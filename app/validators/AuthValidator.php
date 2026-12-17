@@ -1,7 +1,7 @@
 <?php
 
 /*
-Валидаторы форм входа, сброса и смены пароля.
+Валидаторы форм входа, регистрации, профиля, сброса и смены пароля.
 Требование к паролю одно — не короче PASSWORD_MIN_LENGTH символов.
 */
 
@@ -13,6 +13,61 @@ function validateLoginData(array $data): array
 
     if ((string)($data['password'] ?? '') === '') {
         $errors['password'] = 'Введите пароль';
+    }
+
+    return $errors;
+}
+
+function validateRegisterData(array $data): array
+{
+    $errors = [];
+
+    $name = trim((string)($data['name'] ?? ''));
+    if ($name === '') {
+        $errors['name'] = 'Введите ваше имя';
+    } elseif (mb_strlen($name) > 100) {
+        $errors['name'] = 'Имя не должно быть длиннее 100 символов';
+    }
+
+    $email = mb_strtolower(trim((string)($data['email'] ?? '')));
+    $errors += validateEmailField($email);
+    if (!isset($errors['email']) && mb_strlen($email) > 255) {
+        $errors['email'] = 'Email не должен быть длиннее 255 символов';
+    }
+
+    $errors += validateNewPasswordData($data);
+
+    if (empty($data['consent'])) {
+        $errors['consent'] = 'Необходимо согласие на обработку персональных данных';
+    }
+
+    return $errors;
+}
+
+function validateProfileData(array $data): array
+{
+    $errors = [];
+
+    $name = trim((string)($data['name'] ?? ''));
+    if ($name === '') {
+        $errors['name'] = 'Введите ваше имя';
+    } elseif (mb_strlen($name) > 100) {
+        $errors['name'] = 'Имя не должно быть длиннее 100 символов';
+    }
+
+    $phone = trim((string)($data['phone'] ?? ''));
+    if ($phone !== '') {
+        $phoneCleaned = (string)preg_replace('/[\s()\-+]+/', '', $phone);
+        if (mb_strlen($phone) > 30 || !preg_match('/^\d{10,15}$/', $phoneCleaned)) {
+            $errors['phone'] = 'Введите корректный номер телефона (от 10 до 15 цифр)';
+        }
+    }
+
+    // Тот же предел, что у адреса в заказе (OrderValidator), — иначе
+    // сохранённый адрес не прошёл бы при оформлении.
+    $deliveryAddress = trim((string)($data['delivery_address'] ?? ''));
+    if (mb_strlen($deliveryAddress) > 300) {
+        $errors['delivery_address'] = 'Адрес не должен быть длиннее 300 символов';
     }
 
     return $errors;
@@ -41,7 +96,7 @@ function validateNewPasswordData(array $data): array
 }
 
 /*
-Смена пароля в админке: плюс текущий пароль. Верен ли он —
+Смена пароля в кабинете и админке: плюс текущий пароль. Верен ли он —
 проверяет контроллер через сервис, валидатор в БД не ходит.
 */
 function validatePasswordChangeData(array $data): array

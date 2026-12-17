@@ -32,12 +32,10 @@ $passwordHint = $hasPendingPassword
 		<section class="section">
 			<div class="container container--narrow">
 
-				<?php if ($success !== null): ?>
-					<p class="alert alert--success"><?= e($success) ?></p>
-				<?php endif; ?>
-				<?php if ($danger !== null): ?>
-					<p class="alert alert--danger"><?= e($danger) ?></p>
-				<?php endif; ?>
+				<?php
+				$flashItems = ['success' => $success, 'error' => $danger];
+				include ROOT . 'templates/admin/components/flash-stack.tpl';
+				?>
 
 				<h1 class="section__title">Почта</h1>
 				<p class="section__lede">

@@ -1,16 +1,15 @@
 <?php
 
 /*
-Вход. Ошибка неверной пары всегда одна и та же — по ней нельзя
-понять, существует ли email. После 5 неудач за 15 минут
-пара email + IP блокируется (app/services/login.php).
+Единый вход для покупателей и администратора. Роль определяется только по БД.
+После 5 неудач за 15 минут пара email + IP блокируется (app/services/login.php).
 */
 
 require ROOT . 'app/services/login.php';
 require ROOT . 'app/validators/AuthValidator.php';
 
 if (isLoggedIn()) {
-    redirectTo('admin');
+    redirectTo(isAdmin() ? 'admin' : 'account');
 }
 
 $errors = [];
@@ -21,7 +20,7 @@ if (isPost()) {
         abort404();
     }
 
-    $input    = ['email' => mb_strtolower(trim($_POST['email'] ?? ''))];
+    $input    = ['email' => mb_strtolower(trim((string)($_POST['email'] ?? '')))];
     $password = (string)($_POST['password'] ?? '');
     $clientIp = (string)($_SERVER['REMOTE_ADDR'] ?? '');
 
@@ -37,15 +36,14 @@ if (isPost()) {
 
         if ($user !== false) {
             loginUser($user);
-            redirectTo(pullAuthReturnPath('admin'));
+            redirectTo(pullAuthReturnPath(isAdmin() ? 'admin' : 'account'));
         }
 
         $errors['form'] = 'Неверный email или пароль';
     }
 }
 
-renderTemplate('admin/pages/auth/login.tpl', [
-    'input'   => $input,
-    'errors'  => $errors,
-    'success' => getFlash('success'),
+renderTemplate('pages/auth/login.tpl', [
+    'input'  => $input,
+    'errors' => $errors,
 ]);

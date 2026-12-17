@@ -16,7 +16,7 @@ if (isPost()) {
         abort404();
     }
 
-    $input  = ['email' => mb_strtolower(trim($_POST['email'] ?? ''))];
+    $input  = ['email' => mb_strtolower(trim((string)($_POST['email'] ?? '')))];
     $errors = validateForgotPasswordData($input);
 
     if (empty($errors)) {
@@ -28,7 +28,7 @@ if (isPost()) {
     }
 }
 
-renderTemplate('admin/pages/auth/forgot-password.tpl', [
+renderTemplate('pages/auth/forgot-password.tpl', [
     'input'  => $input,
     'errors' => $errors,
     'sent'   => getFlash('sent'),

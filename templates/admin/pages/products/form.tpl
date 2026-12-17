@@ -17,14 +17,10 @@ $actionUrl   = $isEdit
 	<?php include ROOT . 'templates/admin/partials/header.tpl'; ?>
 
 	<main class="admin-main">
-		<?php if ($success !== null): ?>
-			<div class="alert alert--success" role="status" data-alert data-alert-auto-dismiss="5000">
-				<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
-					<path d="M20 6L9 17l-5-5"></path>
-				</svg>
-				<div class="alert__content"><?= e($success) ?></div>
-			</div>
-		<?php endif; ?>
+		<?php
+		$flashItems = ['success' => $success];
+		include ROOT . 'templates/admin/components/flash-stack.tpl';
+		?>
 
 		<?php if (empty($categories)): ?>
 			<div class="alert alert--warning" role="alert">

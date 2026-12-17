@@ -1,8 +1,7 @@
 <?php
 
 /*
-Выход. Только POST с CSRF — иначе выйти «за» админа можно было бы
-картинкой с чужого сайта.
+Выход из аккаунта для обеих ролей. Только POST с CSRF.
 */
 
 if (!isPost() || !verifyCsrfToken($_POST['_csrf'] ?? '')) {
@@ -11,5 +10,5 @@ if (!isPost() || !verifyCsrfToken($_POST['_csrf'] ?? '')) {
 
 logoutUser();
 
-setFlash('success', 'Вы вышли из админки');
-redirectTo('login');
+setFlash('success', 'Вы вышли из аккаунта');
+redirectTo('');

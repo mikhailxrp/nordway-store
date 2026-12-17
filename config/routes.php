@@ -32,11 +32,15 @@ $routes = [
     'blog'            => ROOT . 'app/controllers/blog/index.php',
     'pages'           => ROOT . 'app/controllers/pages/index.php',
 
-    // Вход и восстановление доступа.
+    // Вход, регистрация и восстановление доступа.
     'login'           => ROOT . 'app/controllers/auth/login.php',
+    'register'        => ROOT . 'app/controllers/auth/register.php',
     'logout'          => ROOT . 'app/controllers/auth/logout.php',
     'forgot-password' => ROOT . 'app/controllers/auth/forgot-password.php',
     'reset-password'  => ROOT . 'app/controllers/auth/reset-password.php',
+
+    // Личный кабинет покупателя. Защита — первой строкой его под-роутера.
+    'account'         => ROOT . 'app/controllers/account/index.php',
 
     // Админка. Защита — первой строкой её под-роутера.
     'admin'           => ROOT . 'app/controllers/admin/index.php',

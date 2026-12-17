@@ -8,8 +8,17 @@
 
 export function initStoreNav() {
 	initAnnouncementBar();
-	initNavDropdowns();
-	initSearchPanel();
+	const closeDropdowns = initNavDropdowns();
+	const closeSearch = initSearchPanel(closeDropdowns);
+
+	if (closeDropdowns && closeSearch) {
+		document.querySelectorAll('[data-dropdown-toggle]').forEach((btn) => {
+			btn.addEventListener('click', () => {
+				closeSearch();
+			});
+		});
+	}
+
 	initMobileNav();
 }
 
@@ -36,15 +45,23 @@ function initAnnouncementBar() {
 function initNavDropdowns() {
 	const triggers = Array.from(document.querySelectorAll('[data-dropdown-toggle]'));
 	if (!triggers.length) {
-		return;
+		return null;
 	}
 
-	const closeAll = () => {
+	const closeAll = (restoreFocus = false) => {
 		triggers.forEach((btn) => {
+			const wasExpanded = btn.getAttribute('aria-expanded') === 'true';
+			const item = btn.closest('[data-dropdown]');
+			const focusInside = item && item.contains(document.activeElement);
+
 			btn.setAttribute('aria-expanded', 'false');
 			const menu = document.getElementById(btn.getAttribute('aria-controls') || '');
 			if (menu) {
 				menu.setAttribute('hidden', '');
+			}
+
+			if (restoreFocus && wasExpanded && focusInside) {
+				btn.focus();
 			}
 		});
 	};
@@ -73,16 +90,18 @@ function initNavDropdowns() {
 
 	document.addEventListener('keydown', (event) => {
 		if (event.key === 'Escape') {
-			closeAll();
+			closeAll(true);
 		}
 	});
+
+	return closeAll;
 }
 
-function initSearchPanel() {
+function initSearchPanel(onOpen) {
 	const toggle = document.querySelector('[data-search-toggle]');
 	const panel = document.querySelector('[data-search-panel]');
 	if (!toggle || !panel) {
-		return;
+		return null;
 	}
 
 	const input = panel.querySelector('input[type="search"]');
@@ -91,6 +110,9 @@ function initSearchPanel() {
 	const setOpen = (isOpen) => {
 		toggle.setAttribute('aria-expanded', String(isOpen));
 		if (isOpen) {
+			if (typeof onOpen === 'function') {
+				onOpen();
+			}
 			panel.removeAttribute('hidden');
 			if (input) {
 				input.focus();
@@ -118,6 +140,12 @@ function initSearchPanel() {
 			toggle.focus();
 		}
 	});
+
+	return () => {
+		if (!panel.hasAttribute('hidden')) {
+			setOpen(false);
+		}
+	};
 }
 
 const DRAWER_TRANSITION_MS = 340;

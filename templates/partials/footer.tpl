@@ -1,3 +1,8 @@
+<?php
+$footerCategories   = getStoreNavCategories();
+$footerAccountUrl   = (isLoggedIn() && !isAdmin()) ? HOST . 'account' : HOST . 'login';
+$footerAccountLabel = (isLoggedIn() && !isAdmin()) ? 'Личный кабинет' : 'Вход';
+?>
 <footer class="store-footer store-footer--page">
 	<div class="container">
 		<div class="store-footer__grid">
@@ -15,21 +20,53 @@
 			<div>
 				<h2 class="store-footer__col-title">Каталог</h2>
 				<ul class="store-footer__list">
-					<li><a class="store-footer__link" href="<?= HOST ?>catalog">Весь каталог</a></li>
+					<?php if (!empty($footerCategories)): ?>
+						<?php foreach ($footerCategories as $footerCategory): ?>
+							<li>
+								<a class="store-footer__link" href="<?= HOST ?>catalog/<?= e((string)$footerCategory['slug']) ?>">
+									<?= e((string)$footerCategory['name']) ?>
+								</a>
+							</li>
+						<?php endforeach; ?>
+					<?php else: ?>
+						<li><a class="store-footer__link" href="<?= HOST ?>catalog">Весь каталог</a></li>
+					<?php endif; ?>
 				</ul>
 			</div>
 
 			<div>
-				<h2 class="store-footer__col-title">Магазин</h2>
+				<h2 class="store-footer__col-title">Экипировка</h2>
 				<ul class="store-footer__list">
-					<li><a class="store-footer__link" href="<?= HOST ?>">Главная</a></li>
-					<li><a class="store-footer__link" href="<?= HOST ?><?= isAdmin() ? 'admin' : 'login' ?>">Панель управления</a></li>
+					<li><a class="store-footer__link" href="<?= HOST ?>planner">Подбор экипировки</a></li>
+					<li><a class="store-footer__link" href="<?= HOST ?>compare">Сравнение товаров</a></li>
+					<li><a class="store-footer__link" href="<?= HOST ?>catalog?sort=new">Новинки</a></li>
+				</ul>
+			</div>
+
+			<div>
+				<h2 class="store-footer__col-title">Покупателям</h2>
+				<ul class="store-footer__list">
+					<li><a class="store-footer__link" href="<?= e($footerAccountUrl) ?>"><?= e($footerAccountLabel) ?></a></li>
+					<li><a class="store-footer__link" href="<?= HOST ?>cart">Корзина</a></li>
+					<li><a class="store-footer__link" href="<?= HOST ?>pages/delivery">Доставка и оплата</a></li>
+					<li><a class="store-footer__link" href="<?= HOST ?>pages/warranty">Гарантия и возврат</a></li>
+				</ul>
+			</div>
+
+			<div>
+				<h2 class="store-footer__col-title">О компании</h2>
+				<ul class="store-footer__list">
+					<li><a class="store-footer__link" href="<?= HOST ?>pages/about">О NORDWAY</a></li>
 				</ul>
 			</div>
 		</div>
 
 		<div class="store-footer__bottom">
 			<span>© <?= date('Y') ?> NORDWAY. Все права защищены.</span>
+			<div class="store-footer__legal">
+				<a class="store-footer__link" href="<?= HOST ?>pages/privacy-policy">Политика конфиденциальности</a>
+				<a class="store-footer__link" href="<?= HOST ?>pages/terms-of-use">Пользовательское соглашение</a>
+			</div>
 		</div>
 	</div>
 </footer>

@@ -138,11 +138,23 @@ value="<?= e($input['title'] ?? '') ?>"
 ```
 
 ### Flash-сообщение
+
+Сообщения после действия (`setFlash()` → редирект → `getFlash()`) выводятся
+только через компонент плавающего слоя: поверх страницы в правом нижнем углу,
+без сдвига содержимого. Свою разметку `.alert` для flash не писать.
+
 ```php
-<?php if ($success !== null): ?>
-	<p class="alert alert--success" role="status"><?= e($success) ?></p>
-<?php endif; ?>
+<?php
+$flashItems = ['success' => $success, 'error' => $error];
+include ROOT . 'templates/admin/components/flash-stack.tpl'; // в админке
+// include ROOT . 'templates/components/flash-stack.tpl';    // на витрине
+?>
 ```
+
+Ключи — `success` и `error`; пустые значения (`null`) пропускаются. На витрине
+шапка (`templates/partials/header.tpl`) уже выводит `success` и `error`, отдельно
+подключать не нужно. Ошибки валидации полей сюда не относятся — они остаются
+у полей формы.
 
 ### Поле формы с ошибкой
 ```php

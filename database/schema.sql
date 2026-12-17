@@ -73,11 +73,13 @@ CREATE TABLE orders (
     total            INTEGER NOT NULL,
     created_at       TEXT    NOT NULL DEFAULT (datetime('now')),
     updated_at       TEXT    NOT NULL DEFAULT (datetime('now'))
-);
+    , user_id INTEGER REFERENCES users(id) ON DELETE SET NULL);
 
 CREATE INDEX idx_orders_created_at ON orders(created_at);
 
 CREATE INDEX idx_orders_status ON orders(status);
+
+CREATE INDEX idx_orders_user ON orders(user_id);
 
 CREATE TABLE pages (
     id            INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -225,5 +227,5 @@ CREATE TABLE users (
     role          TEXT    NOT NULL DEFAULT 'admin' CHECK (role IN ('admin', 'user')),
     created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
     updated_at    TEXT    NOT NULL DEFAULT (datetime('now'))
-);
+    , name TEXT NOT NULL DEFAULT '', phone TEXT NOT NULL DEFAULT '', delivery_address TEXT NOT NULL DEFAULT '');
 

@@ -26,9 +26,10 @@ $draftCount = $totalCount - $publishedCount;
 		<section class="section">
 			<div class="container">
 
-				<?php if ($success !== null): ?>
-					<p class="alert alert--success"><?= e($success) ?></p>
-				<?php endif; ?>
+				<?php
+				$flashItems = ['success' => $success];
+				include ROOT . 'templates/admin/components/flash-stack.tpl';
+				?>
 
 				<div class="section__head">
 					<div>

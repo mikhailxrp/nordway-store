@@ -8,6 +8,7 @@
 Защита роута вызывается первой строкой контроллера или под-роутера:
 
     requireAdmin();
+    requireCustomer();
 */
 
 function loginUser(array $user): void
@@ -19,6 +20,7 @@ function loginUser(array $user): void
         'user_id' => (int)$user['id'],
         'email'   => (string)$user['email'],
         'role'    => (string)$user['role'],
+        'name'    => (string)($user['name'] ?? ''),
     ];
 }
 
@@ -38,6 +40,11 @@ function isAdmin(): bool
     return isLoggedIn() && ($_SESSION['auth']['role'] ?? '') === 'admin';
 }
 
+function isCustomer(): bool
+{
+    return isLoggedIn() && ($_SESSION['auth']['role'] ?? '') === 'user';
+}
+
 function currentUserId(): int
 {
     return (int)($_SESSION['auth']['user_id'] ?? 0);
@@ -48,6 +55,11 @@ function currentUserEmail(): string
     return (string)($_SESSION['auth']['email'] ?? '');
 }
 
+function currentUserName(): string
+{
+    return (string)($_SESSION['auth']['name'] ?? '');
+}
+
 /*
 После смены email адрес в сессии обновляется — иначе шапка
 и currentUserEmail() показывали бы прежний до следующего входа.
@@ -56,6 +68,13 @@ function setCurrentUserEmail(string $email): void
 {
     if (isLoggedIn()) {
         $_SESSION['auth']['email'] = $email;
+    }
+}
+
+function setCurrentUserName(string $name): void
+{
+    if (isLoggedIn()) {
+        $_SESSION['auth']['name'] = $name;
     }
 }
 
@@ -84,10 +103,23 @@ function requireAdmin(): void
     }
 }
 
+function requireCustomer(): void
+{
+    requireAuth();
+
+    if (isAdmin()) {
+        redirectTo('admin');
+    }
+
+    if (!isCustomer()) {
+        abort404();
+    }
+}
+
 /*
 Куда вести после входа. Берётся только внутренний путь, сохранённый
 requireAuth(): внешний адрес сюда попасть не может, redirectTo()
-всё равно подставляет HOST спереди.
+всё равно подставляет HOST спереди. Роли не путаются.
 */
 function pullAuthReturnPath(string $default): string
 {
@@ -95,6 +127,14 @@ function pullAuthReturnPath(string $default): string
     unset($_SESSION['auth_return_to']);
 
     if ($path === '' || !preg_match('#^[a-z0-9/_-]+$#i', $path)) {
+        return $default;
+    }
+
+    if (($path === 'admin' || str_starts_with($path, 'admin/')) && !isAdmin()) {
+        return $default;
+    }
+
+    if (($path === 'account' || str_starts_with($path, 'account/')) && isAdmin()) {
         return $default;
     }
 

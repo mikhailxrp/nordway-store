@@ -1,8 +1,6 @@
-# Вход администратора и восстановление пароля
+# Единый вход, регистрация, выход и восстановление пароля
 
-Общий модуль стартового шаблона: вход главного администратора, выход,
-сброс пароля по ссылке из письма, смена пароля и смена email в админке.
-Остаётся в проекте, когда референс-раздел `blog` удаляется.
+Единый сценарий аутентификации для покупателей (`users.role = 'user'`) и администратора (`users.role = 'admin'`): вход, регистрация покупателей, выход, сброс пароля по ссылке из письма, а также смена пароля и email администратора в админке.
 
 ---
 
@@ -10,11 +8,11 @@
 
 | Кто | Что может |
 |---|---|
-| Гость | Главная, публичные записи `/blog/{slug}`, страницы входа и восстановления |
-| Администратор (`users.role = 'admin'`) | Всё, что под `/admin`: управление записями, файловый менеджер, смена пароля и email |
+| Гость | Страницы `/login`, `/register`, `/forgot-password`, `/reset-password/{token}`; при попытке открыть `/admin` или `/account` перенаправляется на `/login` с сохранением адреса возврата |
+| Покупатель (`users.role = 'user'`) | Вход и автоматический редирект в `/account`; доступ к личному кабинету (`.docs/product/logic/customer-account.md`); попытка открыть `/admin` отдаёт 404 |
+| Администратор (`users.role = 'admin'`) | Вход и автоматический редирект в `/admin`; всё, что под `/admin`: управление каталогом, заказами, планировщиком, контентом, файлами, бэкапами, смена пароля и email |
 
-Регистрации нет. Первый администратор создаётся автоматически (см. ниже).
-Колонка `role` допускает и `user` — задел на проекты с обычными пользователями.
+Первый администратор создаётся автоматически миграцией (см. ниже). При регистрации на `/register` роль всегда задаётся сервером как `'user'`.
 
 ---
 
@@ -22,19 +20,15 @@
 
 | URL | Метод | Контроллер | Доступ |
 |---|---|---|---|
-| `/login` | GET, POST | `app/controllers/auth/login.php` | Гость; вошедшего сразу ведёт в `/admin` |
-| `/logout` | POST | `app/controllers/auth/logout.php` | Любой; GET → 404 |
+| `/login` | GET, POST | `app/controllers/auth/login.php` | Гость; вошедшего сразу ведёт в `/admin` (`admin`) или `/account` (`user`) |
+| `/register` | GET, POST | `app/controllers/auth/register.php` | Гость; вошедшего ведёт в `/admin` или `/account` |
+| `/logout` | POST | `app/controllers/auth/logout.php` | Любой с валидным CSRF; GET → 404; редирект на главную `/` |
 | `/forgot-password` | GET, POST | `app/controllers/auth/forgot-password.php` | Любой |
 | `/reset-password/{token}` | GET, POST | `app/controllers/auth/reset-password.php` | Любой с действующей ссылкой |
-| `/admin` | GET | `app/controllers/admin/blog/list.php` | Админ |
-| `/admin/blog/create`, `/admin/blog/{id}/edit`, `/admin/blog/{id}/delete` | GET, POST | `app/controllers/admin/blog/*` | Админ |
-| `/admin/files`, `/admin/files/{id}`, `/admin/files/check` и их POST-действия | GET, POST | `app/controllers/admin/files/*` (`.docs/product/logic/file-manager.md`) | Админ |
 | `/admin/password` | GET, POST | `app/controllers/admin/password.php` | Админ |
 | `/admin/email` | GET, POST | `app/controllers/admin/email.php` | Админ |
-| `/admin/smtp` | GET, POST | `app/controllers/admin/smtp.php` (`.docs/product/logic/mail-settings.md`) | Админ |
 
-Защита стоит одна, первой строкой под-роутера `app/controllers/admin/index.php`:
-`requireAdmin()`. Всё, что подключается ниже, уже защищено.
+Защита админки стоит первой строкой под-роутера `app/controllers/admin/index.php`: `requireAdmin()`. Защита личного кабинета — первой строкой `app/controllers/account/index.php`: `requireCustomer()`.
 
 ---
 
@@ -46,30 +40,21 @@
    при накатывании (`php migrate.php`) вставляет админа с `password_hash()`
    от пароля из константы — но только если в `users` нет ни одной записи.
 3. Дальше пароль живёт только в БД. Правка констант на существующего
-   админа не влияет. Миграция выполняется один раз: очистка таблицы `users`
-   админа не вернёт. Чтобы пересоздать его из констант в dev — удалить
-   `database/database.sqlite` и накатить миграции заново.
+   админа не влияет.
 
 **Дефолтный пароль меняется сразу после первого входа на боевом сайте** —
 `/admin/password`, шаг 8 чеклиста выкладки (`.docs/app/deployment.md`).
-`123456` одинаков у всех установок шаблона и стоит первым в словарях для
-перебора; единственная защита до смены — лимит попыток входа
-(`login_attempts`, 5 попыток за 15 минут). Менять константу в
-`config/app.php` для этого не нужно и бесполезно: на созданного админа
-она уже не действует.
 
 ---
 
-## Сценарий: вход
+## Сценарий: единый вход (`/login`)
 
-1. Гость нажимает «Войти» в шапке сайта или открывает любой адрес под `/admin`.
-   Во втором случае `requireAuth()` запоминает путь в `$_SESSION['auth_return_to']`
-   и ведёт на `/login`.
-2. Вводит email и пароль. Email приводится к нижнему регистру.
+1. Гость нажимает иконку профиля в шапке сайта («Войти» → `/login`), ссылку «Вход» в подвале или открывает закрытый URL (`/admin` или `/account`). В последнем случае `requireAuth()` запоминает путь в `$_SESSION['auth_return_to']` и ведёт на `/login`.
+2. Пользователь вводит email и пароль. Email приводится к нижнему регистру.
 3. Валидатор `validateLoginData()`: email не пустой и корректный, пароль не пустой.
 4. Проверка блокировки `isLoginLocked()`: если для пары email + IP за последние
    15 минут было 5 и больше неудачных попыток — отказ с сообщением
-   «Слишком много неудачных попыток…», пароль даже не проверяется.
+   «Слишком много неудачных попыток…», пароль не проверяется.
 5. `attemptLogin()` сверяет пароль через `password_verify()`.
    - Неверно → запись в `login_attempts`, сообщение «Неверный email или пароль».
      Текст одинаковый для несуществующего email и неверного пароля; хеш
@@ -77,15 +62,23 @@
      наличие адреса.
    - Верно → попытки этой пары email + IP удаляются.
 6. `loginUser()` делает `session_regenerate_id(true)` и кладёт в сессию
-   `auth = {user_id, email, role}`.
-7. Редирект на сохранённый путь (только внутренний, из символов `a-z0-9/_-`)
-   или на `/admin`.
+   `auth = {user_id, email, role, name}`.
+7. Роль определяется только по найденному пользователю. `pullAuthReturnPath()` возвращает сохранённый внутренний путь (`a-z0-9/_-`), но не пускает покупателя на `admin/…` и администратора на `account/…`:
+   - `admin` → сохранённый путь или `/admin`;
+   - `user` → сохранённый путь (кроме `admin/…`) или `/account`.
 
-## Сценарий: выход
+## Сценарий: регистрация покупателя (`/register`)
 
-Кнопка «Выйти» в шапке — POST-форма с CSRF на `/logout`. `logoutUser()`
-удаляет `auth` из сессии и меняет её ID. Редирект на `/login`
-с сообщением «Вы вышли из админки».
+1. На `/login` есть ссылка «Зарегистрироваться» → `/register`.
+2. Поля формы: имя, email, пароль, повтор пароля, чекбокс согласия на обработку персональных данных (ссылка на `/pages/data-consent`).
+3. `validateRegisterData()` проверяет имя (не пустое, до 100 символов), формат и длину email (до 255 символов), пароль (`≥ 4` символов) и совпадение повтора, наличие согласия.
+4. `isUserEmailTaken()` проверяет уникальность email: если адрес уже занят, форма возвращает ошибку «Этот email уже зарегистрирован» и ссылки «Войти» и «Восстановить пароль».
+5. При ошибках введённые имя, email и отметка согласия сохраняются в форме (пароли очищаются).
+6. При успехе `createUser()` создаёт запись с ролью `'user'` (роль задаётся только сервером), `loginUser()` сразу авторизует покупателя и перенаправляет в `/account` с flash-сообщением.
+
+## Сценарий: выход (`POST /logout`)
+
+Кнопка «Выйти» в личном кабинете или в топбаре админки — POST-форма с CSRF на `/logout`. `logoutUser()` удаляет `auth` из сессии и меняет её ID. Редирект на главную `/` с flash-сообщением «Вы вышли из аккаунта».
 
 ---
 
@@ -95,76 +88,28 @@
 2. Вводится email, `validateForgotPasswordData()` проверяет формат.
 3. `requestPasswordReset()`:
    - адреса в базе нет → ничего не происходит;
-   - пользователю за последний час уже отправлено 3 письма → ничего
-     не происходит (защита от рассылки на чужой адрес);
-   - иначе все прежние неиспользованные ссылки гасятся, генерируется токен
-     `bin2hex(random_bytes(32))`, в `password_resets` пишется его SHA-256
-     и срок `now + 60 минут`, письмо уходит через `sendMail()`.
-4. Ответ всегда одинаковый: «Если адрес … зарегистрирован, на него ушло письмо…».
-   По нему нельзя узнать, есть ли адрес в системе.
+   - пользователю за последний час уже отправлено 3 письма → ничего не происходит (защита от рассылки на чужой адрес);
+   - иначе все прежние неиспользованные ссылки гасятся, генерируется токен `bin2hex(random_bytes(32))`, в `password_resets` пишется его SHA-256 и срок `now + 60 минут`, письмо уходит через `sendMail()`.
+4. Ответ всегда одинаковый: «Если адрес … зарегистрирован, на него ушло письмо…». По нему нельзя узнать, есть ли адрес в системе.
 
-Письмо — простой текст: ссылка `siteUrl() . 'reset-password/' . $token`,
-срок действия, фраза «если вы не запрашивали — удалите письмо».
+## Сценарий: новый пароль по ссылке (`/reset-password/{token}`)
 
-## Сценарий: новый пароль по ссылке
+1. `findPasswordResetByToken()` проверяет формат токена (64 hex-символа) и ищет по хешу действующую запись: не использована и не истекла.
+2. Ссылка недействительна → страница «Ссылка не работает» с кнопкой «Запросить новую ссылку».
+3. Ссылка действует → форма: новый пароль и повтор (`validateNewPasswordData()`).
+4. `completePasswordReset()` → `changeUserPassword()`: новый хеш и отмена всех неиспользованных ссылок пользователя, включая текущую.
+5. `loginUser()` сразу авторизует пользователя и переводит по роли: `admin` → `/admin`, `user` → `/account`.
 
-1. `/reset-password/{token}`: `findPasswordResetByToken()` проверяет формат токена
-   (64 hex-символа) и ищет по хешу действующую запись: не использована
-   и не истекла.
-2. Ссылка недействительна → страница «Ссылка не работает» с кнопкой
-   «Запросить новую ссылку». Не 404: человек пришёл из письма и должен
-   понять, что делать.
-3. Ссылка действует → форма: новый пароль и повтор.
-4. `validateNewPasswordData()`: не короче 4 символов, повтор совпадает.
-5. `completePasswordReset()` → `changeUserPassword()`: новый хеш и отмена
-   всех неиспользованных ссылок пользователя, включая текущую.
-6. `loginUser()` — админ сразу входит, редирект на `/admin`
-   с сообщением «Пароль изменён. Вы вошли в админку».
-7. Повторное открытие той же ссылки → «Ссылка не работает».
+## Сценарий: смена пароля и email в админке
 
-## Сценарий: смена пароля в админке
-
-1. Пункт «Пароль» в шапке админки → `/admin/password`.
-2. Поля: текущий пароль, новый, повтор нового.
-3. `validatePasswordChangeData()`: текущий не пустой, новый ≥ 4 символов,
-   повтор совпадает. Затем `checkUserPassword()` сверяет текущий с БД —
-   неверный даёт ошибку у поля «Текущий пароль».
-4. `changeUserPassword()` (ссылки сброса из старых писем гаснут),
-   `session_regenerate_id(true)`, редирект на `/admin` с «Пароль изменён».
-
-## Сценарий: смена email в админке
-
-Email — единственный канал восстановления доступа, поэтому смена
-подтверждается паролем, а прежний адрес получает уведомление.
-
-1. Пункт «Email» в шапке админки → `/admin/email`. В поле подставлен
-   текущий адрес.
-2. Поля: новый email, текущий пароль.
-3. Адрес приводится к нижнему регистру и обрезается по краям.
-4. `validateEmailChangeData()`: email не пустой и корректный, пароль не пустой.
-   Затем контроллер:
-   - адрес совпадает с текущим → «Это и есть текущий адрес»;
-   - `isEmailTakenByOtherUser()` → «Этот адрес уже занят»
-     (колонка `users.email` — `UNIQUE`);
-   - `checkUserPassword()` не сошёлся → «Текущий пароль указан неверно».
-5. `changeUserEmail()`: новый адрес в `users`, `invalidateUserPasswordResets()`
-   (ссылки из старых писем уходили на прежний адрес и больше не работают),
-   письмо-уведомление на **прежний** адрес.
-6. `setCurrentUserEmail()` обновляет email в сессии — шапка показывает новый
-   адрес сразу, без перелогина. Редирект на `/admin` с «Email изменён.
-   Вход теперь по адресу …».
-
-Письмо на прежний адрес — простой текст: что адрес изменён, прежний и новый
-значения, что делать, если смену затеял не владелец. Ошибка SMTP смену
-не отменяет: адрес в базе уже новый, причина — в логах.
+1. `/admin/password` — текущий пароль, новый, повтор (`validatePasswordChangeData()`, `checkUserPassword()`, `changeUserPassword()`, `session_regenerate_id(true)`), редирект на `/admin`.
+2. `/admin/email` — новый email, текущий пароль (`validateEmailChangeData()`, `isEmailTakenByOtherUser()`, `checkUserPassword()`, `changeUserEmail()`, `setCurrentUserEmail()`), уведомление на прежний адрес, редирект на `/admin`.
 
 ---
 
 ## Требования к паролю
 
-Одно: не короче `PASSWORD_MIN_LENGTH` = 4 символов
-(`app/validators/AuthValidator.php`). Хранится только `password_hash()`
-с `PASSWORD_DEFAULT`.
+Одно: не короче `PASSWORD_MIN_LENGTH` = 4 символов (`app/validators/AuthValidator.php`). Хранится только `password_hash()` с `PASSWORD_DEFAULT`.
 
 ---
 
@@ -172,7 +117,7 @@ Email — единственный канал восстановления до�
 
 | Таблица | Зачем |
 |---|---|
-| `users` | email, хеш пароля, роль |
+| `users` | email, хеш пароля, роль (`admin` \| `user`), `name`, `phone` |
 | `password_resets` | хеш токена, срок, отметка использования |
 | `login_attempts` | неудачные входы для блокировки; записи старше суток чистятся при каждой новой неудаче |
 
@@ -184,13 +129,14 @@ Email — единственный канал восстановления до�
 
 | Слой | Файлы |
 |---|---|
-| Ядро | `app/core/auth.php` — сессия: `loginUser`, `logoutUser`, `isLoggedIn`, `isAdmin`, `currentUserId`, `currentUserEmail`, `setCurrentUserEmail`, `requireAuth`, `requireAdmin`, `pullAuthReturnPath` |
+| Ядро | `app/core/auth.php` — сессия: `loginUser`, `logoutUser`, `isLoggedIn`, `isAdmin`, `isCustomer`, `currentUserId`, `currentUserEmail`, `currentUserName`, `setCurrentUserEmail`, `setCurrentUserName`, `requireAuth`, `requireAdmin`, `requireCustomer`, `pullAuthReturnPath` |
 | Сервисы | `app/services/login.php`, `password.php`, `password-reset.php`, `email-change.php`, `mail.php`, `smtp-transport.php` |
 | Модели | `app/models/users.php`, `password_resets.php`, `login_attempts.php` |
 | Валидатор | `app/validators/AuthValidator.php` |
-| Шаблоны | `templates/admin/pages/auth/{login,forgot-password,reset-password}.tpl`, `templates/admin/pages/{password,email}.tpl`, `templates/admin/components/password-field.tpl`, `templates/admin/partials/*` |
+| Контроллеры | `app/controllers/auth/{login,register,logout,forgot-password,reset-password}.php`, `app/controllers/admin/{password,email}.php` |
+| Шаблоны | `templates/pages/auth/{login,register,forgot-password,reset-password}.tpl`, `templates/admin/pages/{password,email}.tpl`, `templates/admin/components/password-field.tpl` |
 | JS | `assets/js/modules/password-toggle.js` — кнопка «показать пароль» |
-| CSS | `assets/css/blocks/password-field.css`, `assets/css/sections/auth.css` |
+| CSS | `assets/css/blocks/password-field.css`, `assets/css/blocks/nav.css` (`.auth-card`), `assets/css/sections/account.css` |
 
 ---
 
@@ -206,21 +152,7 @@ Email — единственный канал восстановления до�
 | Отправитель | Раздел `/admin/smtp`, поле «Адрес отправителя» | `noreply@example.com` |
 | Отправка по SMTP | Раздел `/admin/smtp`, выключатель (`.docs/product/logic/mail-settings.md`) | выключена — только лог |
 
-- **`SITE_URL` в продакшене задаётся явно** — в `config/local.php` сервера
-  (файл не в git, у каждого окружения свой). `HOST` строится из заголовка
-  `Host` запроса. Если `SITE_URL` не задан, злоумышленник может запросить
-  сброс с подменённым `Host` — и админу придёт письмо со ссылкой на чужой домен
-  с настоящим токеном.
-- **Доставка письма.** Письмо всегда пишется в `storage/mail-log/` — ссылку
-  можно открыть оттуда. По SMTP (Gmail, локально — Mailpit) оно уходит, только
-  если включён транспорт, см. `.docs/integrations/smtp.md`. Ошибка SMTP
-  пользователю не показывается: ответ формы тот же, причина — в логах.
-- Блокировка считается по паре email + IP: перебор одного пароля с разных IP
-  или разных email с одного IP она не останавливает.
-- «Запомнить меня» нет — вход живёт, пока жива сессия PHP.
-- Сессионная cookie: `HttpOnly`, `SameSite=Lax`, `Secure` при HTTPS,
-  `session.use_strict_mode = 1` (`config/app.php`).
-- Смена пароля не завершает другие активные сессии этого админа.
-- Смена email не подтверждается письмом на новый адрес: опечатка в нём
-  оставит админа без канала восстановления — пароль будет знать только он сам.
-  Прежний адрес узнаёт о смене из уведомления.
+- **`SITE_URL` в продакшене задаётся явно** — в `config/local.php` сервера.
+- **Доставка письма.** Письмо всегда пишется в `storage/mail-log/`.
+- Блокировка считается по паре email + IP.
+- Сессионная cookie: `HttpOnly`, `SameSite=Lax`, `Secure` при HTTPS, `session.use_strict_mode = 1` (`config/app.php`).

@@ -1,0 +1,62 @@
+/*
+Плавающий слой flash-уведомлений (.flash-stack) — витрина и админка.
+Сообщения после действия (PRG) выводятся поверх страницы в правом нижнем
+углу, как .toast-stack: появление и закрытие не сдвигают содержимое.
+Разметка — templates/components/flash-stack.tpl и
+templates/admin/components/flash-stack.tpl, закрытие — ui-controls.js.
+*/
+
+.flash-stack {
+	position: fixed;
+	right: var(--space-5);
+	bottom: var(--space-5);
+	z-index: 110;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+	width: min(420px, calc(100vw - 2 * var(--space-5)));
+	pointer-events: none;
+
+	@media (max-width: 479px) {
+		right: var(--space-3);
+		bottom: var(--space-3);
+		width: calc(100vw - 2 * var(--space-3));
+	}
+}
+
+.flash-stack[hidden] {
+	display: none;
+}
+
+.flash-stack .alert {
+	margin-bottom: 0;
+	box-shadow: var(--shadow-lg);
+	pointer-events: auto;
+	animation: flash-stack-in 280ms ease-out backwards;
+}
+
+.flash-stack .alert:nth-child(2) {
+	animation-delay: 80ms;
+}
+
+.flash-stack .alert.is-dismissing {
+	transform: translateY(8px);
+}
+
+@keyframes flash-stack-in {
+	from {
+		opacity: 0;
+		transform: translateY(12px);
+	}
+
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.flash-stack .alert {
+		animation: none;
+	}
+}

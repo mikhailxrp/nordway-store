@@ -249,12 +249,13 @@ PHP с расширением GD; без него каталог пропуск�
 
 ### `orders` — заказы покупателей
 
-Заказы, оформленные покупателями без регистрации через `/checkout`. Суммы фиксируются в рублях на сервере по актуальным ценам товаров и тарифам доставки из `config/shop.php`.
+Заказы, оформленные покупателями (как без регистрации, так и из аккаунта) через `/checkout`. Суммы фиксируются в рублях на сервере по актуальным ценам товаров и тарифам доставки из `config/shop.php`.
 
 | Колонка | Тип | Описание |
 |---|---|---|
 | `id` | INTEGER PK | |
 | `number` | TEXT NOT NULL UNIQUE | Человекочитаемый номер заказа формата `NW-{ГГММДД}-{id, 5 цифр}` |
+| `user_id` | INTEGER NULL → `users(id)` ON DELETE SET NULL | Аккаунт покупателя (`NULL` для гостевых заказов) |
 | `customer_name` | TEXT NOT NULL | Имя покупателя (до 100 символов) |
 | `phone` | TEXT NOT NULL | Телефон покупателя |
 | `email` | TEXT NOT NULL | Email покупателя |
@@ -269,7 +270,7 @@ PHP с расширением GD; без него каталог пропуск�
 | `created_at` | TEXT NOT NULL | Дата создания (UTC) |
 | `updated_at` | TEXT NOT NULL | Дата последнего обновления (UTC) |
 
-Индексы: `idx_orders_status (status)`, `idx_orders_created_at (created_at)`
+Индексы: `idx_orders_status (status)`, `idx_orders_created_at (created_at)`, `idx_orders_user (user_id)`
 
 ---
 
@@ -376,6 +377,9 @@ PHP с расширением GD; без него каталог пропуск�
 | `email` | TEXT NOT NULL UNIQUE | В нижнем регистре |
 | `password_hash` | TEXT NOT NULL | `password_hash()`, `PASSWORD_DEFAULT` |
 | `role` | TEXT NOT NULL DEFAULT 'admin' | `admin` \| `user` |
+| `name` | TEXT NOT NULL DEFAULT '' | Имя пользователя |
+| `phone` | TEXT NOT NULL DEFAULT '' | Телефон пользователя |
+| `delivery_address` | TEXT NOT NULL DEFAULT '' | Адрес доставки покупателя (до 300 символов); подставляется в `/checkout`. Миграция `2026_12_18_110000_add_delivery_address_to_users.sql` |
 | `created_at` | TEXT NOT NULL | |
 | `updated_at` | TEXT NOT NULL | |
 
@@ -438,6 +442,7 @@ files      1 ── n product_images   product_images.file_id      → files.id 
 products   1 ── n product_seasons  product_seasons.product_id  → products.id    ON DELETE CASCADE
 products   1 ── n product_purposes product_purposes.product_id → products.id    ON DELETE CASCADE
 categories 1 ── n planner_rules    planner_rules.category_id   → categories.id  ON DELETE CASCADE
+users      1 ── n orders           orders.user_id              → users.id       ON DELETE SET NULL
 orders     1 ── n order_items     order_items.order_id      → orders.id      ON DELETE CASCADE
 products   1 ── n order_items     order_items.product_id    → products.id    ON DELETE SET NULL
 product_variants 1 ── n order_items order_items.variant_id  → product_variants.id ON DELETE SET NULL

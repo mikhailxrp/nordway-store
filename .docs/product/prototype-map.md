@@ -31,11 +31,15 @@
 - → `product.html` (и `#delivery`) — карточки бестселлеров, мобильное меню, ссылки в подвале
 - → `admin/login.html` — ссылка «Панель управления» в подвале
 
-**Отличия реализации (Phase 3, Phase 6, Phase 7, `/`):**
+**Отличия реализации (Phase 3, Phase 6, Phase 7, Phase 8, `/`):**
 - Секции «Готовые комплекты» (`.home-kits`), «Туристический журнал» (`.home-journal`) и подписка (`.newsletter-strip`) не выводятся (вынесены за пределы базового функционала).
 - Форма `.planner-widget__form` отправляет GET на `/planner` с именами полей планировщика `trip_type`, `season`, `duration`, `budget` (вместо `trip`/`days` прототипа) и значениями из `config/catalog.php` (`roadtrip` вместо `overland`); 4 карточки `.activity-card` ведут на `/planner?trip_type=trekking|camping|mountain|roadtrip`.
 - В секции бестселлеров для товаров с активными вариантами выводится цена «от N ₽» и ссылка «Выбрать» в карточку товара; на каждой карточке доступна кнопка сравнения (`.product-card__icon-btn`, POST `/compare/add` / `/compare/remove`).
-- В шапке подключены панель быстрого поиска (`.store-header__search-panel` → `GET /catalog?q=…`) и иконка сравнения со счётчиком (на `≤ 479px` — пункт «Сравнение» в `.mobile-nav`).
+- Общие шапка (`templates/partials/header.tpl`) и подвал (`templates/partials/footer.tpl`) в Phase 8:
+  - в шапке два дропдауна (`[data-dropdown]`): «Каталог» (Весь каталог + 6 категорий из БД со счётчиками опубликованных товаров) и «Экипировка» (Умный планировщик, Подбор по маршруту → `/#activities`, Сравнение); ссылки «Журнал», «Готовые комплекты» и «Админка» не выводятся;
+  - в блоке действий шапки: поиск (`.store-header__search-panel`), тема, сравнение со счётчиком, иконка профиля (SVG из `prototypes/ui/app-components.html`, `site_header`: гость → `/login`, покупатель → `/account`, админ → `/admin`), корзина, бургер;
+  - в мобильном меню (`.mobile-nav`): Главная, Каталог, Умный планировщик, Сравнение, Корзина, Вход/Личный кабинет/Панель управления, внизу — кнопка «Переключить тему» и CTA «Собрать экипировку» → `/planner`;
+  - в подвале: бренд и слоган (без соцсетей VK/TG/YT), 4 колонки ссылок («Каталог», «Экипировка», «Покупателям», «О компании») и нижние юридические ссылки (`/pages/privacy-policy`, `/pages/terms-of-use`); ссылки «Панель управления» в подвале нет.
 
 ---
 
@@ -156,9 +160,16 @@
 
 ---
 
+### Единый вход, регистрация, восстановление пароля и личный кабинет (Phase 8)
+
+- **`/login`, `/register`, `/forgot-password`, `/reset-password/{token}`**: перенесены в публичную часть (`templates/pages/auth/*.tpl`), используют двухколоночный split-screen макет из `prototypes/admin/login.html` (`.admin-auth-page`, `.admin-auth-visual` с `hero-camp.webp` на `≥ 900px`, `.admin-auth-main`, `.admin-auth-box`, `.auth-card`), адаптированный универсально для покупателей и администратора (без нефункционального чекбокса «Запомнить на этом устройстве» и ссылки «Дизайн-система», без `data-admin-login-form`, с переходом на витрину «Вернуться на витрину магазина» и ссылками входа/регистрации/восстановления).
+- **`/account`, `/account/orders/{number}`, `/account/profile`, `/account/password`**: без отдельного прототипа — собираются из компонентов дизайн-системы (`.avatar`, `.table.account-orders-table`, `.empty-state`, `.cart-item.account-order-item`, `.order-summary`, `.card`, `.badge`, `.catalog-planner-cta`) и секционных стилей `assets/css/sections/account.css`: общая карточка покупателя `.account-pass` (`templates/components/account-pass.tpl`) вместо горизонтальных вкладок, блок готовности к быстрому заказу `.account-route` на `/account/profile`.
+
+---
+
 ## Страницы админки
 
-### Вход в админ-панель — `prototypes/admin/login.html`
+### Вход в админ-панель — `prototypes/admin/login.html` (в реализации используется как универсальный split-screen макет для `/login`, `/register`, `/forgot-password`, `/reset-password`)
 
 **Назначение:** аутентификация администратора магазина NORDWAY.
 
@@ -270,7 +281,7 @@
 - **Доменные компоненты приложения** (`blocks/app-components.css`) — `.product-gallery`, `.product-buy-box`, `.spec-tiles`, `.planner-widget`, `.planner-form`, `.kit-config`, `.kit-checklist`, `.catalog-filters`, `.reviews-summary`, `.review-card`, `.cart-item`, `.order-summary`, `.newsletter-banner`, `.comparison-table`; используется в `home.html`, `catalog.html`, `product.html`, `planner.html` и `ui/app-components.html`.
 - **Таблицы** (`blocks/table.css`) — базовая таблица `.table` и обёртка `.table-scroll`; используется в `admin/dashboard.html`, `admin/products.html` и системных разделах админки.
 - **Модальные окна** (`blocks/modal.css`) — `.modal-backdrop` и `.modal` (`--sm`, `--md`, `--lg`, `--full`) с плавной анимацией и размытием фона; используется в `product.html` (зум фото, быстрый заказ), `planner.html` (подбор альтернативы) и `ui/general.html`.
-- **Уведомления и тосты** (`blocks/alert.css`) — `.alert` (`--success`, `--warning`, `--error`, `--info`) и `.toast-stack`/`.toast`; используется в `planner.html`, `admin/login.html`, во всех интерактивных действиях через `notify.js` и в `ui/general.html`.
+- **Уведомления и тосты** (`blocks/alert.css`) — `.alert` (`--success`, `--warning`, `--error`, `--info`) и `.toast-stack`/`.toast`; flash-уведомления после действий выводятся плавающим слоем `.flash-stack` (`blocks/flash-stack.css`, компоненты `templates/components/flash-stack.tpl` и `templates/admin/components/flash-stack.tpl`); используется в `planner.html`, `admin/login.html`, во всех интерактивных действиях через `notify.js` и в `ui/general.html`.
 - **Поле пароля с «глазиком»** (`blocks/password-field.css`) — `.password-field`, `.password-field__input`, `.password-field__toggle`, `.password-field__icon`; используется в `admin/login.html` и системной авторизации админки.
 - **Витрина дизайн-системы** (`blocks/ds-layout.css`, `blocks/ds-sidebar.css`, `blocks/ds-showcase.css`) — каркас и сайдбар страниц `prototypes/ui/*`.
 
@@ -287,6 +298,7 @@
 - `product.css` — секции `prototypes/product.html` (`.product-hero`, `.series-banner--photo`, `.product-details-grid`, `.product-specs-dl`, `.product-delivery-grid`)
 - `planner.css` — секции `prototypes/planner.html` (`.planner-workspace`, `.planner-pill`, `.kit-config__legend`, `.kit-config__item--media`, `.alt-picker-list`)
 - `compare.css` — секция страницы сравнения `/compare` (`.compare-page`, `.compare-head`, `.compare-board`, `.compare-table`, `.compare-product`) и активные состояния кнопок сравнения на карточках и в `.product-buy-box__secondary-row`
+- `account.css` — доработки auth-форм в split-screen макете (`.auth-card__bottom`, `.auth-card__back-link`) и секции личного кабинета покупателя (`.account-layout`, `.account-pass`, `.account-main`, `.account-route`, `.account-panel`, `.account-profile-form`, `.account-facts`, `.account-orders-table`, `.account-order-layout`, `.account-form-card`)
 
 ---
 

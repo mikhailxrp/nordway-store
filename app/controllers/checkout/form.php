@@ -3,6 +3,7 @@
 require_once ROOT . 'config/shop.php';
 require_once ROOT . 'app/services/cart.php';
 require_once ROOT . 'app/models/orders.php';
+require_once ROOT . 'app/models/users.php';
 require_once ROOT . 'app/validators/OrderValidator.php';
 
 $cart = getCartDetails();
@@ -11,13 +12,15 @@ if (empty($cart['items'])) {
     redirectTo('cart');
 }
 
+$customer = isCustomer() ? getUserById(currentUserId()) : false;
+
 $errors = [];
 $input  = [
-    'customer_name'    => '',
-    'phone'            => '',
-    'email'            => '',
+    'customer_name'    => $customer !== false ? (string)$customer['name'] : '',
+    'phone'            => $customer !== false ? (string)$customer['phone'] : '',
+    'email'            => $customer !== false ? (string)$customer['email'] : '',
     'delivery_method'  => 'pickup',
-    'delivery_address' => '',
+    'delivery_address' => $customer !== false ? (string)$customer['delivery_address'] : '',
     'payment_method'   => 'on_delivery',
     'comment'          => '',
 ];
@@ -44,6 +47,9 @@ if (isPost()) {
         $orderPayload   = $input;
         if (empty($deliveryConfig['needs_address'])) {
             $orderPayload['delivery_address'] = '';
+        }
+        if ($customer !== false) {
+            $orderPayload['user_id'] = (int)$customer['id'];
         }
 
         $cartQuantities = [];

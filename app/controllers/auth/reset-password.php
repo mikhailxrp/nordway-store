@@ -3,7 +3,7 @@
 /*
 Новый пароль по ссылке из письма: /reset-password/{token}.
 Недействительная ссылка — не 404, а понятное объяснение
-и путь к новой ссылке.
+и путь к новой ссылке. Работает для обеих ролей.
 */
 
 require ROOT . 'app/services/password-reset.php';
@@ -30,12 +30,17 @@ if ($passwordReset !== false && isPost()) {
         requireFound($user);
 
         loginUser($user);
-        setFlash('success', 'Пароль изменён. Вы вошли в админку');
-        redirectTo('admin');
+        if (isAdmin()) {
+            setFlash('success', 'Пароль изменён. Вы вошли в панель управления');
+            redirectTo('admin');
+        }
+
+        setFlash('success', 'Пароль изменён. Вы вошли в личный кабинет');
+        redirectTo('account');
     }
 }
 
-renderTemplate('admin/pages/auth/reset-password.tpl', [
+renderTemplate('pages/auth/reset-password.tpl', [
     'isValidLink' => $passwordReset !== false,
     'resetToken'  => $resetToken,
     'errors'      => $errors,

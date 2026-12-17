@@ -17,9 +17,10 @@ $isUsed    = !empty($usages);
 		<section class="section">
 			<div class="container">
 
-				<?php if ($error !== null): ?>
-					<p class="alert alert--danger"><?= e($error) ?></p>
-				<?php endif; ?>
+				<?php
+				$flashItems = ['error' => $error];
+				include ROOT . 'templates/admin/components/flash-stack.tpl';
+				?>
 
 				<a class="back-link" href="<?= HOST ?>admin/files">Все файлы</a>
 

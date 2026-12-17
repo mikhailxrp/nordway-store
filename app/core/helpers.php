@@ -293,3 +293,4 @@ function isPostTooLarge(): bool
 }
 
 require ROOT . 'app/helpers/mail-logger.php';
+require ROOT . 'app/helpers/store-layout.php';

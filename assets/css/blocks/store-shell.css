@@ -124,6 +124,7 @@
 
 .store-header__nav-trigger:hover,
 .store-header__nav-trigger[aria-expanded="true"],
+.store-header__nav-trigger.is-current,
 .store-header__nav-link[aria-current="page"] {
 	color: var(--color-accent-text);
 }
@@ -170,6 +171,10 @@
 	font-weight: var(--weight-medium);
 	color: var(--color-text);
 	transition: background-color var(--transition-fast), color var(--transition-fast);
+
+	@media (pointer: coarse) {
+		min-height: 44px;
+	}
 }
 
 .store-header__dropdown-link:hover {
@@ -193,6 +198,11 @@
 		min-width: 36px;
 		width: 36px;
 	}
+}
+
+.store-header__icon-action[aria-current="page"] {
+	color: var(--color-accent-text);
+	background-color: var(--color-surface-muted);
 }
 
 .store-header__burger {
