@@ -11,6 +11,7 @@ $cartCount            = getCartTotalCount();
 $compareCount         = getCompareCount();
 $navCategories        = getStoreNavCategories();
 $totalPublishedCount  = getStorePublishedProductsCount();
+$hasAvailableKits     = hasStoreAvailableKits();
 $profileLink          = getProfileLink();
 $headerSearchQuery    = isset($searchQuery) && is_string($searchQuery)
 	? $searchQuery
@@ -81,6 +82,11 @@ $flashError           = getFlash('error');
 							<a class="store-header__dropdown-link" href="<?= HOST ?>planner">
 								<span>Умный планировщик</span>
 							</a>
+							<?php if ($hasAvailableKits): ?>
+								<a class="store-header__dropdown-link" href="<?= HOST ?>#expert-kits">
+									<span>Готовые комплекты</span>
+								</a>
+							<?php endif; ?>
 							<a class="store-header__dropdown-link" href="<?= HOST ?>#activities">
 								<span>Подбор по маршруту</span>
 							</a>
@@ -195,6 +201,9 @@ $flashError           = getFlash('error');
 				<li><a class="mobile-nav__link" href="<?= HOST ?>"<?= $publicSection === '' ? ' aria-current="page"' : '' ?>>Главная</a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>catalog"<?= $isCatalogNav ? ' aria-current="page"' : '' ?>>Каталог</a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>planner"<?= $publicSection === 'planner' ? ' aria-current="page"' : '' ?>>Умный планировщик</a></li>
+				<?php if ($hasAvailableKits): ?>
+					<li><a class="mobile-nav__link" href="<?= HOST ?>#expert-kits">Готовые комплекты</a></li>
+				<?php endif; ?>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>journal"<?= $publicSection === 'journal' ? ' aria-current="page"' : '' ?>>Журнал</a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>compare"<?= $publicSection === 'compare' ? ' aria-current="page"' : '' ?>>Сравнение<?= $compareCount > 0 ? ' (' . (int)$compareCount . ')' : '' ?></a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>cart"<?= $publicSection === 'cart' ? ' aria-current="page"' : '' ?>>Корзина<?= $cartCount > 0 ? ' (' . (int)$cartCount . ')' : '' ?></a></li>

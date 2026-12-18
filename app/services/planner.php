@@ -9,6 +9,7 @@ SQL-запросов здесь нет — данные загружаются �
 
 require_once ROOT . 'config/catalog.php';
 require_once ROOT . 'app/models/planner.php';
+require_once ROOT . 'app/models/product-variants.php';
 require_once ROOT . 'app/services/images.php';
 require_once ROOT . 'app/services/cart.php';
 
@@ -136,6 +137,38 @@ function formatPlannerProductMeta(array $product): string
     return implode(' / ', $parts);
 }
 
+/*
+Подставляет цену и вес первого активного варианта товара (того же, который
+POST /cart/add-kit кладёт в корзину). Если вес у варианта не задан, остаётся
+вес самого товара. Используется для обычного подбора, готовых комплектов и альтернатив.
+*/
+function applyFirstActiveVariants(array $products): array
+{
+    if ($products === []) {
+        return [];
+    }
+
+    $productIds       = array_map(static fn(array $row): int => (int)$row['id'], $products);
+    $variantsByProdId = getFirstActiveVariantsByProductIds($productIds);
+
+    foreach ($products as &$product) {
+        $productId = (int)$product['id'];
+        if (!isset($variantsByProdId[$productId])) {
+            continue;
+        }
+
+        $variant          = $variantsByProdId[$productId];
+        $product['price'] = (int)$variant['price'];
+
+        if ($variant['weight_g'] !== null && (int)$variant['weight_g'] > 0) {
+            $product['weight_g'] = (int)$variant['weight_g'];
+        }
+    }
+    unset($product);
+
+    return $products;
+}
+
 function preparePlannerProduct(array $product): array
 {
     $thumb    = getImageVariant($product['cover_variants'] ?? null, 'thumb');
@@ -175,6 +208,9 @@ function buildPlannerKit(array $params): array
 
     if ($requiredCategories === []) {
         return [
+            'mode'               => 'rules',
+            'preset_kit'         => null,
+            'has_unpublished'    => false,
             'has_rules'          => false,
             'slots'              => [],
             'missing_categories' => [],
@@ -232,7 +268,7 @@ function buildPlannerKit(array $params): array
             continue;
         }
 
-        $candidates = array_map('preparePlannerProduct', $rawCandidates);
+        $candidates = array_map('preparePlannerProduct', applyFirstActiveVariants($rawCandidates));
         $primary    = $candidates[0];
 
         $selectedIds[] = $primary['id'];
@@ -245,11 +281,20 @@ function buildPlannerKit(array $params): array
         }
 
         $slots[] = [
+            'slot_key'      => (string)$categoryId,
             'category_id'   => $categoryId,
             'category_name' => $categoryName,
             'category_slug' => $categorySlug,
             'catalog_url'   => $catalogUrl,
             'is_missing'    => false,
+            'items'         => [
+                [
+                    'item_key'   => (string)$categoryId,
+                    'primary'    => $primary,
+                    'candidates' => $candidates,
+                    'has_alts'   => count($candidates) > 1,
+                ],
+            ],
             'primary'       => $primary,
             'candidates'    => $candidates,
             'has_alts'      => count($candidates) > 1,
@@ -260,6 +305,9 @@ function buildPlannerKit(array $params): array
     $isOverBudget = $buyTotal > $budget;
 
     return [
+        'mode'               => 'rules',
+        'preset_kit'         => null,
+        'has_unpublished'    => false,
         'has_rules'          => true,
         'slots'              => $slots,
         'missing_categories' => $missingCategories,
@@ -277,5 +325,126 @@ function buildPlannerKit(array $params): array
         'chips'              => buildPlannerChips($params),
         'title'              => buildPlannerKitTitle($params),
         'return_path'        => buildPlannerQueryPath($params),
+    ];
+}
+
+/*
+Сборка комплекта планировщика из готового экспертного комплекта (?kit={slug}).
+Позиции берутся из kit_products (только опубликованные), сгруппированные по категориям;
+в одной категории может быть несколько позиций. Альтернативы — getPlannerCandidates()
+плюс исходный товар позиции, чтобы к нему можно было вернуться.
+*/
+function buildPresetPlannerKit(array $kitRecord, array $params): array
+{
+    require_once ROOT . 'app/models/kits.php';
+
+    $kitId            = (int)$kitRecord['id'];
+    $rawProducts      = applyFirstActiveVariants(getKitPublishedProducts($kitId));
+    $unpublishedCount = countKitUnpublishedProducts($kitId);
+    $budget           = (int)$params['budget'];
+    $candidateLimit   = 1 + PLANNER_ALTERNATIVES_LIMIT;
+
+    $grouped          = [];
+    $candidatesByCat  = [];
+    $selectedIds      = [];
+    $buyTotal         = 0;
+    $buyCount         = 0;
+    $totalWeightG     = 0;
+    $hasWeight        = false;
+
+    foreach ($rawProducts as $index => $rawProduct) {
+        $categoryId   = (int)$rawProduct['category_id'];
+        $categoryName = (string)$rawProduct['category_name'];
+        $categorySlug = (string)$rawProduct['category_slug'];
+
+        if (!isset($candidatesByCat[$categoryId])) {
+            $catRaw = getPlannerCandidates(
+                $categoryId,
+                $params['season'],
+                $params['trip_type'],
+                $candidateLimit
+            );
+            $candidatesByCat[$categoryId] = array_map('preparePlannerProduct', applyFirstActiveVariants($catRaw));
+        }
+
+        $primary = preparePlannerProduct($rawProduct);
+
+        // В список альтернатив включаем исходный товар комплекта, чтобы к нему можно было вернуться.
+        $itemCandidates = $candidatesByCat[$categoryId];
+        $hasPrimaryInAlts = false;
+        foreach ($itemCandidates as $cand) {
+            if ($cand['id'] === $primary['id']) {
+                $hasPrimaryInAlts = true;
+                break;
+            }
+        }
+        if (!$hasPrimaryInAlts) {
+            array_unshift($itemCandidates, $primary);
+        }
+
+        $selectedIds[] = $primary['id'];
+        $buyTotal     += $primary['price'];
+        $buyCount++;
+
+        if ($primary['weight_num'] > 0) {
+            $totalWeightG += $primary['weight_num'];
+            $hasWeight     = true;
+        }
+
+        if (!isset($grouped[$categoryId])) {
+            $grouped[$categoryId] = [
+                'slot_key'      => (string)$categoryId,
+                'category_id'   => $categoryId,
+                'category_name' => $categoryName,
+                'category_slug' => $categorySlug,
+                'catalog_url'   => buildPlannerCategoryCatalogUrl($categorySlug, $params['season'], $params['trip_type']),
+                'is_missing'    => false,
+                'items'         => [],
+                'has_alts'      => false,
+            ];
+        }
+
+        $itemHasAlts = count($itemCandidates) > 1;
+        $grouped[$categoryId]['items'][] = [
+            'item_key'   => 'kit-' . $categoryId . '-' . $index,
+            'primary'    => $primary,
+            'candidates' => $itemCandidates,
+            'has_alts'   => $itemHasAlts,
+        ];
+        if ($itemHasAlts) {
+            $grouped[$categoryId]['has_alts'] = true;
+        }
+    }
+
+    $budgetDiff   = $budget - $buyTotal;
+    $isOverBudget = $buyTotal > $budget;
+
+    return [
+        'mode'               => 'kit',
+        'preset_kit'         => [
+            'id'          => $kitId,
+            'slug'        => (string)$kitRecord['slug'],
+            'title'       => (string)$kitRecord['title'],
+            'badge'       => (string)$kitRecord['badge'],
+            'description' => (string)$kitRecord['description'],
+        ],
+        'has_unpublished'    => $unpublishedCount > 0,
+        'has_rules'          => true,
+        'slots'              => array_values($grouped),
+        'missing_categories' => [],
+        'selected_ids'       => $selectedIds,
+        'summary'            => [
+            'buy_total'      => $buyTotal,
+            'buy_count'      => $buyCount,
+            'total_weight_g' => $totalWeightG,
+            'has_weight'     => $hasWeight,
+            'budget'         => $budget,
+            'budget_diff'    => $budgetDiff,
+            'over_budget_by' => $isOverBudget ? ($buyTotal - $budget) : 0,
+            'is_over_budget' => $isOverBudget,
+        ],
+        'chips'              => buildPlannerChips($params),
+        'title'              => 'Готовый комплект: ' . (string)$kitRecord['title'],
+        'return_path'        => '/planner?kit=' . rawurlencode((string)$kitRecord['slug']),
     ];
 }

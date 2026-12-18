@@ -31,6 +31,20 @@ function getStorePublishedProductsCount(): int
     return $total;
 }
 
+function hasStoreAvailableKits(): bool
+{
+    static $hasKits = null;
+
+    if ($hasKits !== null) {
+        return $hasKits;
+    }
+
+    require_once ROOT . 'app/models/kits.php';
+    $hasKits = hasAvailableKits();
+
+    return $hasKits;
+}
+
 function getProfileLink(): array
 {
     if (isAdmin()) {

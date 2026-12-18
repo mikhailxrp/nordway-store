@@ -11,6 +11,7 @@
 
 require_once ROOT . 'config/journal.php';
 require ROOT . 'app/models/posts.php';
+require_once ROOT . 'app/models/kits.php';
 require ROOT . 'app/validators/PostValidator.php';
 require_once ROOT . 'app/validators/ImageValidator.php';
 require_once ROOT . 'app/services/images.php';
@@ -18,6 +19,7 @@ require_once ROOT . 'app/services/images.php';
 $post = getPostById($postId);
 requireFound($post);
 
+$allKits     = getAllKits();
 $errors      = [];
 $coverNotice = '';
 $input       = [
@@ -28,6 +30,7 @@ $input       = [
     'status'      => (string)$post['status'],
     'rubric'      => (string)$post['rubric'],
     'trip_type'   => (string)$post['trip_type'],
+    'kit_id'      => isset($post['kit_id']) && (int)$post['kit_id'] > 0 ? (int)$post['kit_id'] : null,
     'position'    => (int)$post['position'],
     'product_ids' => getPostProductIds($postId),
 ];
@@ -40,6 +43,7 @@ if (isPostTooLarge()) {
     }
 
     $rawProductIds = isset($_POST['product_ids']) && is_array($_POST['product_ids']) ? $_POST['product_ids'] : [];
+    $rawKitId      = trim((string)($_POST['kit_id'] ?? ''));
 
     $input = [
         'title'       => trim((string)($_POST['title'] ?? '')),
@@ -49,6 +53,7 @@ if (isPostTooLarge()) {
         'status'      => trim((string)($_POST['status'] ?? 'draft')),
         'rubric'      => trim((string)($_POST['rubric'] ?? '')),
         'trip_type'   => trim((string)($_POST['trip_type'] ?? '')),
+        'kit_id'      => $rawKitId !== '' ? (int)$rawKitId : null,
         'position'    => (int)($_POST['position'] ?? 1),
         'product_ids' => array_map('intval', $rawProductIds),
     ];
@@ -56,7 +61,10 @@ if (isPostTooLarge()) {
     $coverUpload = $_FILES['cover'] ?? [];
     $hasCover    = !isImageUploadEmpty($coverUpload);
     $removeCover = isset($_POST['cover_remove']);
-    $errors      = validatePostData($input + ['known_product_ids' => filterExistingProductIds($input['product_ids'])]);
+    $errors      = validatePostData($input + [
+        'known_product_ids' => filterExistingProductIds($input['product_ids']),
+        'known_kit_ids'     => array_map('intval', array_column($allKits, 'id')),
+    ]);
 
     if ($hasCover) {
         $coverErrors = validateImageUpload($coverUpload, 'post_cover');
@@ -89,6 +97,7 @@ if (isPostTooLarge()) {
             'status'    => $input['status'],
             'rubric'    => $input['rubric'],
             'trip_type' => $input['trip_type'],
+            'kit_id'    => $input['kit_id'],
             'position'  => $input['position'],
         ], $input['product_ids']);
 
@@ -120,6 +129,7 @@ renderTemplate('admin/pages/blog/form.tpl', [
     'coverNotice'   => $coverNotice,
     'rubrics'       => POST_RUBRICS,
     'tripTypes'     => PRODUCT_PURPOSES,
+    'kits'          => $allKits,
     'productGroups' => getProductsForPostPicker(),
     'success'       => getFlash('success'),
 ]);

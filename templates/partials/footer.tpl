@@ -1,5 +1,6 @@
 <?php
 $footerCategories   = getStoreNavCategories();
+$footerHasKits      = hasStoreAvailableKits();
 $footerAccountUrl   = (isLoggedIn() && !isAdmin()) ? HOST . 'account' : HOST . 'login';
 $footerAccountLabel = (isLoggedIn() && !isAdmin()) ? 'Личный кабинет' : 'Вход';
 ?>
@@ -38,6 +39,9 @@ $footerAccountLabel = (isLoggedIn() && !isAdmin()) ? 'Личный кабине�
 				<h2 class="store-footer__col-title">Экипировка</h2>
 				<ul class="store-footer__list">
 					<li><a class="store-footer__link" href="<?= HOST ?>planner">Подбор экипировки</a></li>
+					<?php if ($footerHasKits): ?>
+						<li><a class="store-footer__link" href="<?= HOST ?>#expert-kits">Готовые комплекты</a></li>
+					<?php endif; ?>
 					<li><a class="store-footer__link" href="<?= HOST ?>compare">Сравнение товаров</a></li>
 					<li><a class="store-footer__link" href="<?= HOST ?>catalog?sort=new">Новинки</a></li>
 				</ul>

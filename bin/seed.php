@@ -42,6 +42,7 @@ require ROOT . 'app/models/categories.php';
 require_once ROOT . 'app/models/products.php';
 require_once ROOT . 'app/models/product-variants.php';
 require ROOT . 'app/models/planner.php';
+require_once ROOT . 'app/models/kits.php';
 require ROOT . 'config/images.php';
 require ROOT . 'app/core/error-logger.php';
 require ROOT . 'app/services/images.php';
@@ -110,6 +111,10 @@ if (!seedDemoPlanner()) {
 }
 
 if (!seedDemoJournal()) {
+    $failed = true;
+}
+
+if (!seedDemoKits()) {
     $failed = true;
 }
 
@@ -457,6 +462,125 @@ function seedDemoJournal(): bool
     }
 
     echo "  Удалено служебных: {$removed}, добавлено: {$added}, пропущено: {$skipped}.\n\n";
+
+    return true;
+}
+
+/*
+Демо-комплекты: 3 готовых комплекта с обложками из assets/img/home/ и товарами
+по slug, затем привязка к статьям журнала (только если kit_id у статьи пуст).
+Если в таблице есть комплекты не из сида — сущность пропускается целиком.
+*/
+function seedDemoKits(): bool
+{
+    echo "Готовые комплекты:\n";
+
+    $rows      = require ROOT . 'database/seeds/demo-kits.php';
+    $seedSlugs = array_column($rows, 'slug');
+    $existing  = array_column(getAllKits(), 'slug');
+    $foreign   = array_diff($existing, $seedSlugs);
+
+    if ($foreign !== []) {
+        fwrite(STDERR, "  В таблице комплектов уже есть записи, созданные не сидом:\n");
+
+        foreach ($foreign as $slug) {
+            fwrite(STDERR, '    ' . $slug . "\n");
+        }
+
+        fwrite(STDERR, "  Пропущено целиком. Чужой контент сид не трогает.\n\n");
+        return false;
+    }
+
+    if (!extension_loaded('gd')) {
+        fwrite(STDERR, "  Для обложек комплектов нужно расширение GD. Запустите сид PHP с GD.\n\n");
+        return false;
+    }
+
+    $added   = 0;
+    $skipped = 0;
+
+    foreach ($rows as $row) {
+        if (in_array($row['slug'], $existing, true)) {
+            echo '  - пропущено: ', $row['slug'], "\n";
+            $skipped++;
+            continue;
+        }
+
+        $productIds = [];
+        foreach ($row['products'] as $productSlug) {
+            $product = getProductBySlug($productSlug);
+
+            if ($product === false) {
+                fwrite(STDERR, '  ! товар не найден, не привязан: ' . $productSlug . "\n");
+                continue;
+            }
+
+            $productIds[] = (int)$product['id'];
+        }
+
+        $kitId = createKit([
+            'slug'        => $row['slug'],
+            'title'       => $row['title'],
+            'badge'       => $row['badge'],
+            'description' => $row['description'],
+            'trip_type'   => $row['trip_type'],
+            'season'      => $row['season'],
+            'experience'  => $row['experience'],
+            'duration'    => $row['duration'],
+            'people'      => $row['people'],
+            'budget'      => $row['budget'],
+            'status'      => $row['status'],
+            'sort_order'  => $row['sort_order'],
+        ], $productIds);
+
+        if ($row['cover'] !== '') {
+            $coverFileId = importLocalImage(ROOT . 'assets/img/home/' . $row['cover'], 'kit_cover', 0);
+
+            if ($coverFileId === 0) {
+                fwrite(STDERR, '  Не удалось обработать обложку ' . $row['cover'] . " — подробности в storage/logs/\n\n");
+                return false;
+            }
+
+            setKitCover($kitId, $coverFileId);
+        }
+
+        echo '  + добавлено: ', $row['slug'], ' (товаров: ', count($productIds), ")\n";
+        $added++;
+    }
+
+    // Привязка комплектов к статьям — отдельным шагом, не трогая уже выбранный kit_id.
+    $linked      = 0;
+    $skippedLink = 0;
+
+    foreach ($rows as $row) {
+        $postSlug = (string)($row['post_slug'] ?? '');
+        if ($postSlug === '') {
+            continue;
+        }
+
+        $kit  = getKitBySlug($row['slug']);
+        $post = getPostBySlug($postSlug);
+
+        if ($kit === false) {
+            continue;
+        }
+
+        if ($post === false) {
+            fwrite(STDERR, '  ! статья не найдена, комплект не привязан: ' . $postSlug . "\n");
+            continue;
+        }
+
+        if ((int)($post['kit_id'] ?? 0) > 0) {
+            $skippedLink++;
+            continue;
+        }
+
+        setPostKit((int)$post['id'], (int)$kit['id']);
+        echo '  + привязан к статье: ', $row['slug'], ' -> ', $postSlug, "\n";
+        $linked++;
+    }
+
+    echo "  Комплекты — добавлено: {$added}, пропущено: {$skipped}; привязок к статьям: {$linked} (уже были: {$skippedLink}).\n\n";
 
     return true;
 }

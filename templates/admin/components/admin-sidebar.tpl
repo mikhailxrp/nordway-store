@@ -54,6 +54,15 @@
 				<span>Планировщик</span>
 			</span>
 		</a>
+		<a class="admin-sidebar__link" href="<?= HOST ?>admin/kits"<?= $adminSection === 'kits' ? ' aria-current="page"' : '' ?>>
+			<span class="admin-sidebar__link-main">
+				<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+					<rect x="4" y="6" width="16" height="14" rx="2"></rect>
+					<path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M4 11h16"></path>
+				</svg>
+				<span>Комплекты</span>
+			</span>
+		</a>
 		<a class="admin-sidebar__link" href="<?= HOST ?>admin/blog"<?= $adminSection === 'blog' ? ' aria-current="page"' : '' ?>>
 			<span class="admin-sidebar__link-main">
 				<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">

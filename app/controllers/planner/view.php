@@ -2,7 +2,8 @@
 
 /*
 Публичный планировщик экипировки:
-    /planner → форма параметров путешествия и подобранный комплект.
+    /planner              → подбор комплекта по правилам и GET-параметрам
+    /planner?kit={slug}   → готовый экспертный комплект с параметрами и составом из БД
 */
 
 if (isset($segments[1])) {
@@ -12,8 +13,27 @@ if (isset($segments[1])) {
 require_once ROOT . 'config/catalog.php';
 require_once ROOT . 'app/services/planner.php';
 
-$params = normalizePlannerParams($_GET);
-$kit    = buildPlannerKit($params);
+$kitSlug = isset($_GET['kit']) && is_string($_GET['kit']) ? trim($_GET['kit']) : '';
+
+if ($kitSlug !== '') {
+    require_once ROOT . 'app/models/kits.php';
+
+    $kitRecord = getAvailableKitBySlug($kitSlug);
+    requireFound($kitRecord);
+
+    $params = normalizePlannerParams([
+        'trip_type'  => (string)$kitRecord['trip_type'],
+        'season'     => (string)$kitRecord['season'],
+        'experience' => (string)$kitRecord['experience'],
+        'duration'   => (int)$kitRecord['duration'],
+        'people'     => (string)$kitRecord['people'],
+        'budget'     => (int)$kitRecord['budget'],
+    ]);
+    $kit = buildPresetPlannerKit($kitRecord, $params);
+} else {
+    $params = normalizePlannerParams($_GET);
+    $kit    = buildPlannerKit($params);
+}
 
 renderTemplate('pages/planner/view.tpl', [
     'params'         => $params,

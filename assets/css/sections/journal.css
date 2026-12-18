@@ -13,6 +13,10 @@
 	--journal-lead-media-bg: linear-gradient(135deg, #3c5244 0%, #202820 100%);
 	--journal-badge-gear-bg: var(--color-accent-active);
 	--journal-badge-gear-color: #ffffff;
+	--article-kit-bg: var(--color-surface);
+	--article-kit-side-bg: var(--color-surface-muted);
+	--article-kit-border: var(--card-border);
+	--article-kit-thumb-bg: var(--color-surface-muted);
 }
 
 .dark-mode {
@@ -556,6 +560,160 @@
 	font-size: var(--text-sm);
 	line-height: var(--leading-normal);
 	color: var(--color-text-secondary);
+}
+
+/* Блок «Готовый комплект по этому маршруту» под текстом статьи */
+
+.article-kit {
+	display: grid;
+	grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+	border: 1px solid var(--article-kit-border);
+	border-radius: var(--radius-xl);
+	background-color: var(--article-kit-bg);
+	overflow: hidden;
+
+	@media (max-width: 900px) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.article-kit__main {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+	padding: var(--space-6);
+
+	@media (max-width: 639px) {
+		padding: var(--space-5);
+	}
+}
+
+.article-kit__head {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.article-kit__caption {
+	margin: 0;
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold);
+	color: var(--color-accent-text);
+}
+
+.article-kit__title-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-2) var(--space-3);
+}
+
+.article-kit__title {
+	margin: 0;
+	font-size: var(--font-size-2xl);
+	line-height: 1.2;
+}
+
+.article-kit__desc {
+	margin: 0;
+	max-width: 60ch;
+	font-size: var(--text-sm);
+	line-height: var(--leading-normal);
+	color: var(--color-text-secondary);
+}
+
+.article-kit__params {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+}
+
+.article-kit__thumbs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-2);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.article-kit__thumb-link {
+	display: grid;
+	place-items: center;
+	width: 60px;
+	height: 60px;
+	overflow: hidden;
+	border: 1px solid var(--color-border-muted);
+	border-radius: var(--radius-md);
+	background-color: var(--article-kit-thumb-bg);
+	text-decoration: none;
+	color: var(--color-text-secondary);
+	transition: border-color var(--transition-fast);
+}
+
+.article-kit__thumb-link:hover {
+	border-color: var(--color-accent);
+}
+
+.article-kit__thumb-img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.article-kit__thumb-fallback {
+	font-family: var(--font-heading);
+	font-weight: var(--weight-bold);
+	font-size: var(--text-base);
+}
+
+.article-kit__side {
+	display: flex;
+	flex-direction: column;
+	justify-content: space-between;
+	gap: var(--space-5);
+	padding: var(--space-6);
+	border-left: 1px solid var(--color-border-muted);
+	background-color: var(--article-kit-side-bg);
+
+	@media (max-width: 900px) {
+		border-left: 0;
+		border-top: 1px solid var(--color-border-muted);
+		padding: var(--space-5);
+	}
+}
+
+.article-kit__metrics {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-1);
+}
+
+.article-kit__price {
+	font-family: var(--font-heading);
+	font-size: var(--font-size-2xl);
+	font-weight: var(--weight-extrabold);
+	font-variant-numeric: tabular-nums;
+	line-height: 1.15;
+}
+
+.article-kit__meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-1) var(--space-3);
+	font-size: var(--text-sm);
+	color: var(--color-text-secondary);
+	font-variant-numeric: tabular-nums;
+}
+
+.article-kit__actions {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.article-kit__cart-form {
+	margin: 0;
 }
 
 .article-more {

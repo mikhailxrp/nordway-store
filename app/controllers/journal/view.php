@@ -9,6 +9,7 @@ $postSlug задан под-роутером app/controllers/journal/index.php.
 
 require_once ROOT . 'config/journal.php';
 require_once ROOT . 'app/models/posts.php';
+require_once ROOT . 'app/services/kits.php';
 require_once ROOT . 'app/services/images.php';
 
 $post = getPublishedPostBySlug($postSlug);
@@ -28,6 +29,8 @@ $plannerUrl = array_key_exists($tripType, PRODUCT_PURPOSES)
     ? HOST . 'planner?trip_type=' . rawurlencode($tripType)
     : HOST . 'planner';
 
+$articleKit = getArticleKitCard(isset($post['kit_id']) ? (int)$post['kit_id'] : null);
+
 $relatedPosts = array_map(
     static fn(array $related): array => prepareJournalCard($related, 'card'),
     getRelatedJournalPosts((int)$post['id'], (string)$post['rubric'], 2)
@@ -39,5 +42,6 @@ renderTemplate('pages/journal/view.tpl', [
     'products'     => $products,
     'plannerUrl'   => $plannerUrl,
     'tripLabel'    => (string)(PRODUCT_PURPOSES[$tripType] ?? ''),
+    'articleKit'   => $articleKit,
     'relatedPosts' => $relatedPosts,
 ]);

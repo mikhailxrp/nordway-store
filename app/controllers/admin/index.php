@@ -54,6 +54,11 @@ if ($adminSection === 'planner') {
     return;
 }
 
+if ($adminSection === 'kits') {
+    require ROOT . 'app/controllers/admin/kits/index.php';
+    return;
+}
+
 if ($adminSection === 'blog') {
     require ROOT . 'app/controllers/admin/blog/index.php';
     return;

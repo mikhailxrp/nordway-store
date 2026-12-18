@@ -120,6 +120,78 @@ $pageDescription = (string)$article['excerpt'] !== '' ? (string)$article['excerp
 						</div>
 					</aside>
 				</div>
+
+				<?php if ($articleKit !== null): ?>
+					<section class="article-kit" aria-labelledby="article-kit-heading">
+						<div class="article-kit__main">
+							<div class="article-kit__head">
+								<p class="article-kit__caption" id="article-kit-heading">Готовый комплект по этому маршруту</p>
+								<div class="article-kit__title-row">
+									<h2 class="article-kit__title"><?= e($articleKit['title']) ?></h2>
+									<?php if ($articleKit['badge'] !== ''): ?>
+										<span class="badge badge--accent"><?= e($articleKit['badge']) ?></span>
+									<?php endif; ?>
+								</div>
+								<?php if ($articleKit['description'] !== ''): ?>
+									<p class="article-kit__desc"><?= e($articleKit['description']) ?></p>
+								<?php endif; ?>
+							</div>
+
+							<div class="article-kit__params" aria-label="Параметры комплекта">
+								<?php foreach ($articleKit['chips'] as $chip): ?>
+									<span class="badge badge--md"><?= e($chip) ?></span>
+								<?php endforeach; ?>
+							</div>
+
+							<?php if (!empty($articleKit['products'])): ?>
+								<ul class="article-kit__thumbs" aria-label="Товары в комплекте">
+									<?php foreach ($articleKit['products'] as $kitItem): ?>
+										<li class="article-kit__thumb-item">
+											<a class="article-kit__thumb-link" href="<?= e($kitItem['url']) ?>" title="<?= e($kitItem['name']) ?>">
+												<?php if ($kitItem['thumb'] !== null): ?>
+													<?php
+													$image         = $kitItem['thumb'];
+													$imageAlt      = $kitItem['name'];
+													$imageClass    = 'article-kit__thumb-img';
+													$imageSizes    = '60px';
+													$imagePriority = false;
+													include ROOT . 'templates/components/responsive-image.tpl';
+													?>
+												<?php else: ?>
+													<span class="article-kit__thumb-fallback"><?= e(mb_substr($kitItem['name'], 0, 1)) ?></span>
+												<?php endif; ?>
+											</a>
+										</li>
+									<?php endforeach; ?>
+								</ul>
+							<?php endif; ?>
+						</div>
+
+						<div class="article-kit__side">
+							<div class="article-kit__metrics">
+								<div class="article-kit__price"><?= e(formatPrice((int)$articleKit['total_price'])) ?></div>
+								<div class="article-kit__meta">
+									<span><?= e($articleKit['items_label']) ?></span>
+									<?php if ($articleKit['weight_label'] !== ''): ?>
+										<span>Общий вес <?= e($articleKit['weight_label']) ?></span>
+									<?php endif; ?>
+								</div>
+							</div>
+
+							<div class="article-kit__actions">
+								<form class="article-kit__cart-form" method="post" action="<?= HOST ?>cart/add-kit">
+									<?= csrfField() ?>
+									<input type="hidden" name="return_to" value="/journal/<?= e((string)$article['slug']) ?>">
+									<?php foreach ($articleKit['product_ids'] as $kitProductId): ?>
+										<input type="hidden" name="product_id[]" value="<?= (int)$kitProductId ?>">
+									<?php endforeach; ?>
+									<button class="btn btn--primary btn--full" type="submit">Добавить комплект в корзину</button>
+								</form>
+								<a class="btn btn--secondary btn--full" href="<?= e($articleKit['planner_url']) ?>">Открыть в планировщике</a>
+							</div>
+						</div>
+					</section>
+				<?php endif; ?>
 			</article>
 
 			<?php if ($relatedPosts !== []): ?>

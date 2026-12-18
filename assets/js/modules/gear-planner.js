@@ -175,7 +175,6 @@ export function initGearPlanner() {
 function populateAlternatives(itemsContainer, row, altList, altTitle) {
 	const slotId = row.dataset.slotId || '';
 	const slotName = row.dataset.slotName || '';
-	const currentProductId = row.dataset.productId || '';
 	const template = itemsContainer.querySelector(`template[data-slot-alternatives="${CSS.escape(slotId)}"]`);
 
 	altList.innerHTML = '';
@@ -190,14 +189,33 @@ function populateAlternatives(itemsContainer, row, altList, altTitle) {
 		return;
 	}
 
+	// Исключаем текущий товар этой позиции и все товары, уже стоящие в других позициях комплекта.
+	const usedProductIds = new Set(
+		Array.from(itemsContainer.querySelectorAll('[data-kit-item]'))
+			.filter((el) => !el.hasAttribute('hidden'))
+			.map((el) => el.dataset.productId || '')
+			.filter((id) => id !== '')
+	);
+
 	const fragment = template.content.cloneNode(true);
 	const candidates = Array.from(fragment.querySelectorAll('[data-alt-candidate]'));
+	let visibleCount = 0;
 
 	candidates.forEach((item) => {
-		if (item.dataset.productId === currentProductId) {
+		if (usedProductIds.has(item.dataset.productId || '')) {
 			item.remove();
+		} else {
+			visibleCount++;
 		}
 	});
+
+	if (visibleCount === 0) {
+		const emptyNote = document.createElement('p');
+		emptyNote.className = 'text-small';
+		emptyNote.textContent = 'Все подходящие модели этой категории уже выбраны в комплекте.';
+		altList.appendChild(emptyNote);
+		return;
+	}
 
 	altList.appendChild(fragment);
 }

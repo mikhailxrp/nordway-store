@@ -1,6 +1,12 @@
 <?php
-$pageTitle       = 'Умный планировщик экипировки — NORDWAY';
-$pageDescription = 'Подбор туристического комплекта NORDWAY под маршрут, сезон и бюджет с расчётом стоимости и веса.';
+$isKitMode       = ($kit['mode'] ?? 'rules') === 'kit' && !empty($kit['preset_kit']);
+$presetKit       = $isKitMode ? $kit['preset_kit'] : null;
+$pageTitle       = $isKitMode
+	? $presetKit['title'] . ' — Планировщик экипировки NORDWAY'
+	: 'Умный планировщик экипировки — NORDWAY';
+$pageDescription = $isKitMode && $presetKit['description'] !== ''
+	? (string)$presetKit['description']
+	: 'Подбор туристического комплекта NORDWAY под маршрут, сезон и бюджет с расчётом стоимости и веса.';
 $summary         = $kit['summary'];
 $hasAnyAlts      = false;
 foreach ($kit['slots'] as $slotCheck) {
@@ -167,6 +173,9 @@ foreach ($kit['slots'] as $slotCheck) {
 							</div>
 
 							<button class="btn btn--primary btn--full" type="submit">Пересчитать комплект</button>
+							<?php if ($isKitMode): ?>
+								<p class="planner-form__kit-note">Пересчёт соберёт новый комплект по правилам планировщика с выбранными параметрами вместо готового набора.</p>
+							<?php endif; ?>
 						</form>
 					</section>
 				</div>
@@ -174,7 +183,23 @@ foreach ($kit['slots'] as $slotCheck) {
 				<section class="planner-main-col" aria-labelledby="kit-config-heading">
 					<div class="kit-config" data-kit-config data-kit-budget="<?= (int)$summary['budget'] ?>">
 						<div class="kit-config__params-bar">
-							<h2 class="kit-config__heading" id="kit-config-heading"><?= e($kit['title']) ?></h2>
+							<div class="kit-config__head-row">
+								<div class="kit-config__title-group">
+									<?php if ($isKitMode && $presetKit['badge'] !== ''): ?>
+										<span class="badge badge--accent"><?= e($presetKit['badge']) ?></span>
+									<?php endif; ?>
+									<h2 class="kit-config__heading" id="kit-config-heading"><?= e($kit['title']) ?></h2>
+								</div>
+								<?php if ($isKitMode): ?>
+									<div class="kit-config__mode-links">
+										<a class="kit-config__mode-link" href="<?= HOST ?>#expert-kits">Другие комплекты</a>
+										<a class="kit-config__mode-link" href="<?= HOST ?>planner">Подобрать заново</a>
+									</div>
+								<?php endif; ?>
+							</div>
+							<?php if ($isKitMode && $presetKit['description'] !== ''): ?>
+								<p class="kit-config__lead"><?= e($presetKit['description']) ?></p>
+							<?php endif; ?>
 							<div class="kit-config__params-chips" data-kit-params-chips>
 								<?php foreach ($kit['chips'] as $chip): ?>
 									<span class="badge badge--md"><?= e($chip) ?></span>
@@ -190,6 +215,17 @@ foreach ($kit['slots'] as $slotCheck) {
 								</div>
 							</div>
 						<?php else: ?>
+							<?php if (!empty($kit['has_unpublished'])): ?>
+								<div class="alert alert--warning" role="alert">
+									<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+										<path d="M12 9v4M12 17h.01M10.3 3.9L1.8 18.5A2 2 0 0 0 3.5 21h17a2 2 0 0 0 1.7-2.5L13.7 3.9a2 2 0 0 0-3.4 0z"></path>
+									</svg>
+									<div class="alert__content">
+										<span class="alert__title">Часть позиций комплекта сейчас недоступна</span>
+										<span>В списке показаны только товары, которые есть в каталоге.</span>
+									</div>
+								</div>
+							<?php endif; ?>
 							<?php if (!empty($kit['missing_categories'])): ?>
 								<div class="alert alert--warning" role="alert" data-kit-missing-alert>
 									<svg class="alert__icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
@@ -243,8 +279,10 @@ foreach ($kit['slots'] as $slotCheck) {
 											<h3 class="kit-config__group-title"><?= e($slot['category_name']) ?></h3>
 											<?php if ($slot['is_missing']): ?>
 												<span class="badge badge--warning badge--sm">Нет подходящего товара</span>
-											<?php else: ?>
+											<?php elseif (!$isKitMode): ?>
 												<span class="badge badge--success badge--sm">Обязательная категория</span>
+											<?php elseif (count($slot['items']) > 1): ?>
+												<span class="badge badge--sm"><?= (int)count($slot['items']) ?> <?= e(pluralRu(count($slot['items']), 'позиция', 'позиции', 'позиций')) ?></span>
 											<?php endif; ?>
 										</div>
 
@@ -259,91 +297,93 @@ foreach ($kit['slots'] as $slotCheck) {
 												<a class="btn btn--primary btn--sm" href="<?= e($slot['catalog_url']) ?>">Подобрать в каталоге</a>
 											</div>
 										<?php else: ?>
-											<?php $item = $slot['primary']; ?>
-											<article class="kit-config__item kit-config__item--media"
-												data-kit-item
-												data-slot-id="<?= (int)$slot['category_id'] ?>"
-												data-slot-name="<?= e($slot['category_name']) ?>"
-												data-product-id="<?= (int)$item['id'] ?>"
-												data-price="<?= (int)$item['price'] ?>"
-												data-weight="<?= (int)$item['weight_num'] ?>">
-												<div class="kit-config__item-thumb-wrap" data-kit-item-thumb-wrap>
-													<?php if ($item['thumb'] !== null): ?>
-														<img class="kit-config__item-thumb"
-															src="<?= e($item['thumb_src']) ?>"
-															srcset="<?= e($item['thumb_srcset']) ?>"
-															sizes="64px"
-															alt="<?= e($item['name']) ?>"
-															width="64"
-															height="64"
-															loading="lazy"
-															data-kit-item-img>
-													<?php else: ?>
-														<div class="kit-config__item-thumb" aria-hidden="true"></div>
-													<?php endif; ?>
-												</div>
+											<?php foreach ($slot['items'] as $slotItem): ?>
+												<?php $item = $slotItem['primary']; ?>
+												<article class="kit-config__item kit-config__item--media"
+													data-kit-item
+													data-slot-id="<?= e($slotItem['item_key']) ?>"
+													data-slot-name="<?= e($slot['category_name']) ?>"
+													data-product-id="<?= (int)$item['id'] ?>"
+													data-price="<?= (int)$item['price'] ?>"
+													data-weight="<?= (int)$item['weight_num'] ?>">
+													<div class="kit-config__item-thumb-wrap" data-kit-item-thumb-wrap>
+														<?php if ($item['thumb'] !== null): ?>
+															<img class="kit-config__item-thumb"
+																src="<?= e($item['thumb_src']) ?>"
+																srcset="<?= e($item['thumb_srcset']) ?>"
+																sizes="64px"
+																alt="<?= e($item['name']) ?>"
+																width="64"
+																height="64"
+																loading="lazy"
+																data-kit-item-img>
+														<?php else: ?>
+															<div class="kit-config__item-thumb" aria-hidden="true"></div>
+														<?php endif; ?>
+													</div>
 
-												<div>
-													<span class="kit-config__item-cat"><?= e($slot['category_name']) ?></span>
-													<h4 class="kit-config__item-title">
-														<a class="kit-config__item-link" href="<?= e($item['url']) ?>" data-kit-item-link data-kit-item-title><?= e($item['name']) ?></a>
-													</h4>
-													<span class="kit-config__item-meta" data-kit-item-meta><?= e($item['meta']) ?></span>
-												</div>
+													<div>
+														<span class="kit-config__item-cat"><?= e($slot['category_name']) ?></span>
+														<h4 class="kit-config__item-title">
+															<a class="kit-config__item-link" href="<?= e($item['url']) ?>" data-kit-item-link data-kit-item-title><?= e($item['name']) ?></a>
+														</h4>
+														<span class="kit-config__item-meta" data-kit-item-meta><?= e($item['meta']) ?></span>
+													</div>
 
-												<span class="kit-config__item-price" data-kit-item-price><?= e(formatPrice((int)$item['price'])) ?></span>
+													<span class="kit-config__item-price" data-kit-item-price><?= e(formatPrice((int)$item['price'])) ?></span>
 
-												<div class="kit-config__item-actions">
-													<label class="control">
-														<input class="control__input" type="checkbox" data-owned-toggle>
-														<span>Уже есть</span>
-													</label>
-													<?php if ($slot['has_alts']): ?>
-														<button class="btn btn--secondary btn--sm"
-															type="button"
-															data-replace-trigger
-															data-modal-open="alt-picker-modal">Заменить</button>
-													<?php endif; ?>
-												</div>
-											</article>
-
-											<?php if ($slot['has_alts']): ?>
-												<template data-slot-alternatives="<?= (int)$slot['category_id'] ?>">
-													<?php foreach ($slot['candidates'] as $candidate): ?>
-														<div class="alt-picker-item" data-alt-candidate data-product-id="<?= (int)$candidate['id'] ?>">
-															<?php if ($candidate['thumb'] !== null): ?>
-																<img class="alt-picker-item__thumb"
-																	src="<?= e($candidate['thumb_src']) ?>"
-																	srcset="<?= e($candidate['thumb_srcset']) ?>"
-																	sizes="64px"
-																	alt="<?= e($candidate['name']) ?>"
-																	width="64"
-																	height="64"
-																	loading="lazy">
-															<?php else: ?>
-																<div class="alt-picker-item__thumb" aria-hidden="true"></div>
-															<?php endif; ?>
-															<div>
-																<h3 class="alt-picker-item__title"><?= e($candidate['name']) ?></h3>
-																<p class="alt-picker-item__meta">
-																	<?= e(formatPrice((int)$candidate['price'])) ?><?= $candidate['meta'] !== '' ? ' / ' . e($candidate['meta']) : '' ?>
-																</p>
-															</div>
-															<button class="btn btn--primary btn--sm"
+													<div class="kit-config__item-actions">
+														<label class="control">
+															<input class="control__input" type="checkbox" data-owned-toggle>
+															<span>Уже есть</span>
+														</label>
+														<?php if (!empty($slotItem['has_alts'])): ?>
+															<button class="btn btn--secondary btn--sm"
 																type="button"
-																data-alt-pick
-																data-product-id="<?= (int)$candidate['id'] ?>"
-																data-title="<?= e($candidate['name']) ?>"
-																data-url="<?= e($candidate['url']) ?>"
-																data-meta="<?= e($candidate['meta']) ?>"
-																data-price="<?= (int)$candidate['price'] ?>"
-																data-weight="<?= (int)$candidate['weight_num'] ?>"
-																data-img="<?= e($candidate['thumb_src']) ?>"
-																data-img-srcset="<?= e($candidate['thumb_srcset']) ?>">Выбрать</button>
-														</div>
-													<?php endforeach; ?>
-												</template>
-											<?php endif; ?>
+																data-replace-trigger
+																data-modal-open="alt-picker-modal">Заменить</button>
+														<?php endif; ?>
+													</div>
+												</article>
+
+												<?php if (!empty($slotItem['has_alts'])): ?>
+													<template data-slot-alternatives="<?= e($slotItem['item_key']) ?>">
+														<?php foreach ($slotItem['candidates'] as $candidate): ?>
+															<div class="alt-picker-item" data-alt-candidate data-product-id="<?= (int)$candidate['id'] ?>">
+																<?php if ($candidate['thumb'] !== null): ?>
+																	<img class="alt-picker-item__thumb"
+																		src="<?= e($candidate['thumb_src']) ?>"
+																		srcset="<?= e($candidate['thumb_srcset']) ?>"
+																		sizes="64px"
+																		alt="<?= e($candidate['name']) ?>"
+																		width="64"
+																		height="64"
+																		loading="lazy">
+																<?php else: ?>
+																	<div class="alt-picker-item__thumb" aria-hidden="true"></div>
+																<?php endif; ?>
+																<div>
+																	<h3 class="alt-picker-item__title"><?= e($candidate['name']) ?></h3>
+																	<p class="alt-picker-item__meta">
+																		<?= e(formatPrice((int)$candidate['price'])) ?><?= $candidate['meta'] !== '' ? ' / ' . e($candidate['meta']) : '' ?>
+																	</p>
+																</div>
+																<button class="btn btn--primary btn--sm"
+																	type="button"
+																	data-alt-pick
+																	data-product-id="<?= (int)$candidate['id'] ?>"
+																	data-title="<?= e($candidate['name']) ?>"
+																	data-url="<?= e($candidate['url']) ?>"
+																	data-meta="<?= e($candidate['meta']) ?>"
+																	data-price="<?= (int)$candidate['price'] ?>"
+																	data-weight="<?= (int)$candidate['weight_num'] ?>"
+																	data-img="<?= e($candidate['thumb_src']) ?>"
+																	data-img-srcset="<?= e($candidate['thumb_srcset']) ?>">Выбрать</button>
+															</div>
+														<?php endforeach; ?>
+													</template>
+												<?php endif; ?>
+											<?php endforeach; ?>
 										<?php endif; ?>
 									</div>
 								<?php endforeach; ?>

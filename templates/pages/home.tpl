@@ -295,6 +295,60 @@ $activities      = [
 			</div>
 		</section>
 
+		<?php if (!empty($homeKits)): ?>
+			<section class="store-section store-section--compact-top" id="expert-kits" aria-labelledby="kits-heading">
+				<div class="container">
+					<div class="store-section__head">
+						<h2 class="store-section__title" id="kits-heading">Собрано для приключений</h2>
+					</div>
+
+					<div class="home-kits<?= count($homeKits) >= 3 ? ' home-kits--three' : '' ?>">
+						<?php foreach ($homeKits as $kitCard): ?>
+							<article class="expert-kit-card">
+								<div class="expert-kit-card__content">
+									<span class="expert-kit-card__label"><?= e($kitCard['duration_label']) ?></span>
+									<h3 class="expert-kit-card__title">
+										<a class="expert-kit-card__title-link" href="<?= e($kitCard['planner_url']) ?>"><?= e($kitCard['title']) ?></a>
+									</h3>
+									<?php if ($kitCard['description'] !== ''): ?>
+										<p class="expert-kit-card__desc"><?= e($kitCard['description']) ?></p>
+									<?php endif; ?>
+									<div class="expert-kit-card__footer">
+										<div class="expert-kit-card__meta">
+											<span class="expert-kit-card__price"><?= e(formatPrice((int)$kitCard['total_price'])) ?></span>
+											<?php if ($kitCard['weight_label'] !== ''): ?>
+												<span class="expert-kit-card__weight">Вес <?= e($kitCard['weight_label']) ?></span>
+											<?php endif; ?>
+											<span class="expert-kit-card__weight"><?= e($kitCard['items_label']) ?></span>
+										</div>
+										<a class="btn btn--circle-arrow expert-kit-card__arrow" href="<?= e($kitCard['planner_url']) ?>" aria-label="Открыть комплект «<?= e($kitCard['title']) ?>» в планировщике">
+											<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+												<path d="M5 12h14M13 6l6 6-6 6"></path>
+											</svg>
+										</a>
+									</div>
+								</div>
+								<div class="expert-kit-card__visual expert-kit-card__visual--photo">
+									<?php if ($kitCard['cover'] !== null): ?>
+										<?php
+										$image         = $kitCard['cover'];
+										$imageAlt      = 'Готовый комплект «' . $kitCard['title'] . '»';
+										$imageClass    = '';
+										$imageSizes    = '(min-width: 1025px) 400px, (min-width: 640px) 48vw, 96vw';
+										$imagePriority = false;
+										include ROOT . 'templates/components/responsive-image.tpl';
+										?>
+									<?php else: ?>
+										<span><?= e($kitCard['title']) ?></span>
+									<?php endif; ?>
+								</div>
+							</article>
+						<?php endforeach; ?>
+					</div>
+				</div>
+			</section>
+		<?php endif; ?>
+
 		<?php if (!empty($journalPosts)): ?>
 			<section class="store-section store-section--compact-top" id="journal" aria-labelledby="journal-heading">
 				<div class="container">

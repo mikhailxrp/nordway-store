@@ -17,7 +17,7 @@
 Общая часть выборки статьи для витрины: обложка и поля карточки.
 */
 const POST_CARD_COLUMNS = 'posts.id, posts.title, posts.slug, posts.excerpt, posts.content,
-        posts.rubric, posts.trip_type, posts.created_at, files.variants AS cover_variants';
+        posts.rubric, posts.trip_type, posts.kit_id, posts.created_at, files.variants AS cover_variants';
 
 function getPublishedPosts(int $limit = 20, int $offset = 0): array
 {
@@ -307,9 +307,11 @@ function createPost(array $data, ?array $productIds = null): int
     $pdo->beginTransaction();
 
     try {
+        $kitId = isset($data['kit_id']) && (int)$data['kit_id'] > 0 ? (int)$data['kit_id'] : null;
+
         $stmt = $pdo->prepare(
-            'INSERT INTO posts (title, slug, excerpt, content, status, rubric, trip_type, position, created_at, updated_at)
-             VALUES (:title, :slug, :excerpt, :content, :status, :rubric, :trip_type, :position, datetime(\'now\'), datetime(\'now\'))'
+            'INSERT INTO posts (title, slug, excerpt, content, status, rubric, trip_type, kit_id, position, created_at, updated_at)
+             VALUES (:title, :slug, :excerpt, :content, :status, :rubric, :trip_type, :kit_id, :position, datetime(\'now\'), datetime(\'now\'))'
         );
         $stmt->bindValue(':title', $data['title']);
         $stmt->bindValue(':slug', $data['slug']);
@@ -318,6 +320,7 @@ function createPost(array $data, ?array $productIds = null): int
         $stmt->bindValue(':status', $data['status']);
         $stmt->bindValue(':rubric', (string)($data['rubric'] ?? 'tips'));
         $stmt->bindValue(':trip_type', (string)($data['trip_type'] ?? ''));
+        $stmt->bindValue(':kit_id', $kitId, $kitId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $stmt->bindValue(':position', (int)($data['position'] ?? 1), PDO::PARAM_INT);
         $stmt->execute();
 
@@ -342,10 +345,12 @@ function updatePost(int $id, array $data, ?array $productIds = null): void
     $pdo->beginTransaction();
 
     try {
+        $kitId = isset($data['kit_id']) && (int)$data['kit_id'] > 0 ? (int)$data['kit_id'] : null;
+
         $stmt = $pdo->prepare(
             'UPDATE posts
              SET title = :title, slug = :slug, excerpt = :excerpt, content = :content,
-                 status = :status, rubric = :rubric, trip_type = :trip_type, position = :position,
+                 status = :status, rubric = :rubric, trip_type = :trip_type, kit_id = :kit_id, position = :position,
                  updated_at = datetime(\'now\')
              WHERE id = :id'
         );
@@ -356,6 +361,7 @@ function updatePost(int $id, array $data, ?array $productIds = null): void
         $stmt->bindValue(':status', $data['status']);
         $stmt->bindValue(':rubric', (string)($data['rubric'] ?? 'tips'));
         $stmt->bindValue(':trip_type', (string)($data['trip_type'] ?? ''));
+        $stmt->bindValue(':kit_id', $kitId, $kitId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
         $stmt->bindValue(':position', (int)($data['position'] ?? 1), PDO::PARAM_INT);
         $stmt->bindValue(':id', $id, PDO::PARAM_INT);
         $stmt->execute();
@@ -380,6 +386,15 @@ function setPostCover(int $id, ?int $fileId): void
     $pdo  = getDB();
     $stmt = $pdo->prepare('UPDATE posts SET cover_file_id = :file_id, updated_at = datetime(\'now\') WHERE id = :id');
     $stmt->bindValue(':file_id', $fileId, $fileId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
+    $stmt->bindValue(':id', $id, PDO::PARAM_INT);
+    $stmt->execute();
+}
+
+function setPostKit(int $id, ?int $kitId): void
+{
+    $pdo  = getDB();
+    $stmt = $pdo->prepare('UPDATE posts SET kit_id = :kit_id, updated_at = datetime(\'now\') WHERE id = :id');
+    $stmt->bindValue(':kit_id', $kitId, $kitId === null ? PDO::PARAM_NULL : PDO::PARAM_INT);
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
 }

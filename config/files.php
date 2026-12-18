@@ -47,4 +47,11 @@ define('FILE_REFERENCES', [
         'title'  => 'product_id',
         'edit'   => '',
     ],
+    [
+        'table'  => 'kits',
+        'column' => 'image_file_id',
+        'label'  => 'Обложка комплекта',
+        'title'  => 'title',
+        'edit'   => 'admin/kits/{id}/edit',
+    ],
 ]);

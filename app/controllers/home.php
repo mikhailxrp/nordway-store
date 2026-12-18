@@ -10,6 +10,7 @@ require_once ROOT . 'app/models/categories.php';
 require_once ROOT . 'app/models/products.php';
 require_once ROOT . 'config/journal.php';
 require_once ROOT . 'app/models/posts.php';
+require_once ROOT . 'app/services/kits.php';
 require_once ROOT . 'app/services/images.php';
 
 const HOME_CATEGORIES_LIMIT = 6;
@@ -53,6 +54,9 @@ foreach ($featuredProducts as &$product) {
 }
 unset($product);
 
+// «Собрано для приключений»: готовые экспертные комплекты (до 3).
+$homeKits = getHomeKitCards();
+
 // «Истории за горизонтом»: свежие статьи журнала.
 $journalPosts = array_map(
     static fn(array $post): array => prepareJournalCard($post, 'card'),
@@ -74,6 +78,7 @@ $plannerBudgets = [
 renderTemplate('pages/home.tpl', [
     'categories'           => $categories,
     'featuredProducts'     => $featuredProducts,
+    'homeKits'             => $homeKits,
     'journalPosts'         => $journalPosts,
     'plannerTripTypes'     => PRODUCT_PURPOSES,
     'plannerSeasons'       => PRODUCT_SEASONS,

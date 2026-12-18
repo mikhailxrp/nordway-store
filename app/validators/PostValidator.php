@@ -77,5 +77,14 @@ function validatePostData(array $data): array
         }
     }
 
+    if (array_key_exists('kit_id', $data) && $data['kit_id'] !== null && (int)$data['kit_id'] !== 0) {
+        $kitId       = (int)$data['kit_id'];
+        $knownKitIds = array_map('intval', (array)($data['known_kit_ids'] ?? []));
+
+        if ($kitId < 1 || !in_array($kitId, $knownKitIds, true)) {
+            $errors['kit_id'] = 'Выбранный комплект не найден — обновите страницу';
+        }
+    }
+
     return $errors;
 }

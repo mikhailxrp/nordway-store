@@ -1,0 +1,82 @@
+<?php
+
+/*
+Демо-комплекты экипировки для bin/seed.php.
+Обложки берутся из assets/img/home/, товары — по slug из каталога,
+привязка к статьям — по post_slug (ставится, только если kit_id у статьи пуст).
+*/
+
+return [
+    [
+        'slug'        => 'weekend',
+        'title'       => 'Выходной в лесу',
+        'badge'       => 'Для новичков',
+        'description' => 'Лёгкий базовый комплект для первого похода на выходные: палатка, спальник, коврик, ботинки, рюкзак и газовая горелка.',
+        'trip_type'   => 'trekking',
+        'season'      => 'summer',
+        'experience'  => 'beginner',
+        'duration'    => 3,
+        'people'      => '1',
+        'budget'      => 85000,
+        'status'      => 'published',
+        'sort_order'  => 1,
+        'cover'       => 'kit-weekend.webp',
+        'products'    => [
+            'backpack-nordway-weekend-45',
+            'tent-nordway-ultralight-2',
+            'boots-nordway-trail-mid',
+            'sleeping-bag-nordway-summer-8',
+            'mat-nordway-air-mat-r38',
+            'stove-nordway-gas-stove',
+        ],
+        'post_slug'   => 'kareliya-na-vyhodnye-marshrut-dlya-novichkov',
+    ],
+    [
+        'slug'        => 'expedition',
+        'title'       => 'Горная экспедиция',
+        'badge'       => 'Экспедиция',
+        'description' => 'Полный набор для автономного маршрута в горах: экспедиционный рюкзак, штурмовая палатка, мембрана, тёплый спальник и свет.',
+        'trip_type'   => 'mountain',
+        'season'      => 'autumn',
+        'experience'  => 'pro',
+        'duration'    => 10,
+        'people'      => '1',
+        'budget'      => 150000,
+        'status'      => 'published',
+        'sort_order'  => 2,
+        'cover'       => 'kit-expedition.webp',
+        'products'    => [
+            'backpack-nordway-expedition-80',
+            'tent-nordway-peak-3',
+            'boots-nordway-ridge-gtx',
+            'jacket-nordway-glacier-pro',
+            'sleeping-bag-nordway-polar-15',
+            'mat-nordway-air-mat-r38',
+            'stove-nordway-gas-stove',
+            'headlamp-nordway-headlamp',
+        ],
+        'post_slug'   => 'altaj-tri-marshruta-na-pervuyu-nedelyu',
+    ],
+    [
+        'slug'        => 'camp-comfort',
+        'title'       => 'Семейный автокемпинг',
+        'badge'       => 'Для семьи',
+        'description' => 'Общее снаряжение лагеря на 3–4 человека: просторная палатка, горелка, набор посуды и фонарь. Спальники подбираются по числу участников.',
+        'trip_type'   => 'camping',
+        'season'      => 'summer',
+        'experience'  => 'amateur',
+        'duration'    => 4,
+        'people'      => '3-4',
+        'budget'      => 50000,
+        'status'      => 'published',
+        'sort_order'  => 3,
+        'cover'       => 'activity-camping.webp',
+        'products'    => [
+            'tent-nordway-family-4',
+            'stove-nordway-gas-stove',
+            'cookset-nordway-camp-set',
+            'headlamp-nordway-headlamp',
+        ],
+        'post_slug'   => 'kemping-s-komfortom-kak-bystro-postavit-lager',
+    ],
+];

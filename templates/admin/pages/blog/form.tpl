@@ -199,6 +199,27 @@ $selectedIds = array_map('intval', $input['product_ids']);
 								<span class="field__error" id="post-trip-type-error" role="alert"><?= e($errors['trip_type']) ?></span>
 							<?php endif; ?>
 						</div>
+
+						<div class="field">
+							<label class="field__label" for="post-kit">Готовый комплект</label>
+							<span class="select">
+								<select class="input<?= isset($errors['kit_id']) ? ' input--error' : '' ?>"
+									id="post-kit" name="kit_id"
+									aria-describedby="<?= isset($errors['kit_id']) ? 'post-kit-error post-kit-hint' : 'post-kit-hint' ?>"
+									<?= isset($errors['kit_id']) ? 'aria-invalid="true"' : '' ?>>
+									<option value="">Не выбран</option>
+									<?php foreach ($kits as $kitOption): ?>
+										<option value="<?= (int)$kitOption['id'] ?>"<?= (int)($input['kit_id'] ?? 0) === (int)$kitOption['id'] ? ' selected' : '' ?>>
+											<?= e($kitOption['title']) ?><?= $kitOption['status'] !== 'published' ? ' (черновик)' : '' ?>
+										</option>
+									<?php endforeach; ?>
+								</select>
+							</span>
+							<span class="field__hint" id="post-kit-hint">Опубликованный комплект с товарами выведется блоком под текстом статьи.</span>
+							<?php if (isset($errors['kit_id'])): ?>
+								<span class="field__error" id="post-kit-error" role="alert"><?= e($errors['kit_id']) ?></span>
+							<?php endif; ?>
+						</div>
 					</section>
 
 					<section class="admin-panel" aria-labelledby="post-cover-heading">

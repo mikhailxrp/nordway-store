@@ -84,7 +84,7 @@ return function (PDO $pdo): void {
 |---|---|---|
 | Схема | `database/migrations/*.sql` | `php migrate.php` или `/migrate.php?key=КЛЮЧ` |
 | Первый админ | `database/migrations/2026_09_20_000100_seed_initial_admin.php` | там же, один раз и только если `users` пуста |
-| Демо-контент | `database/seeds/demo-posts.php`, `database/seeds/demo-pages.php`, `database/seeds/demo-catalog.php`, `database/seeds/demo-variants.php`, `database/seeds/demo-planner.php` | только вручную: `php bin/seed.php` |
+| Демо-контент | `database/seeds/demo-posts.php`, `database/seeds/demo-pages.php`, `database/seeds/demo-catalog.php`, `database/seeds/demo-variants.php`, `database/seeds/demo-planner.php`, `database/seeds/demo-kits.php` | только вручную: `php bin/seed.php` |
 
 Демо-сид автоматически не запускается нигде — иначе демо-записи блога
 и страниц появились бы на боевом сайте при первом же запросе к нему. Скрипт
@@ -247,6 +247,45 @@ PHP с расширением GD; без него каталог пропуск�
 
 ---
 
+### `kits` — готовые экспертные комплекты экипировки
+
+Готовые наборы снаряжения, которые выводятся на главной (`#expert-kits`), привязываются к статьям журнала и открываются в планировщике по `/planner?kit={slug}`. Цена и вес комплекта в таблице не хранятся и рассчитываются динамически по опубликованным товарам. Настройки — `config/kits.php` (`KIT_PRODUCTS_LIMIT`, `HOME_KITS_LIMIT`).
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `slug` | TEXT NOT NULL UNIQUE | Адрес в планировщике: `/planner?kit={slug}` |
+| `title` | TEXT NOT NULL | Название комплекта |
+| `description` | TEXT NOT NULL DEFAULT '' | Короткое описание (до 500 символов) |
+| `badge` | TEXT NOT NULL DEFAULT '' | Короткая метка («Для новичков», «Экспедиция») |
+| `trip_type` | TEXT NOT NULL | `trekking` \| `camping` \| `mountain` \| `roadtrip` (`CHECK`) |
+| `season` | TEXT NOT NULL | `spring` \| `summer` \| `autumn` \| `winter` (`CHECK`) |
+| `experience` | TEXT NOT NULL DEFAULT 'amateur' | `beginner` \| `amateur` \| `pro` (`CHECK`) |
+| `duration` | INTEGER NOT NULL | Длительность похода в днях (2–14) |
+| `people` | TEXT NOT NULL | Ключ `PLANNER_PEOPLE` (`1`, `2`, `3-4`, `5+`) |
+| `budget` | INTEGER NOT NULL | Ориентир бюджета в рублях (30 000–150 000) |
+| `image_file_id` | INTEGER NULL → `files(id)` ON DELETE SET NULL | Обложка (`kit_cover`); NULL — без обложки |
+| `status` | TEXT NOT NULL DEFAULT 'draft' | `draft` \| `published` (`CHECK`) |
+| `sort_order` | INTEGER NOT NULL DEFAULT 0 | Порядок сортировки (меньше — выше) |
+| `created_at` | TEXT NOT NULL | Дата создания (UTC) |
+| `updated_at` | TEXT NOT NULL | Дата последнего обновления (UTC) |
+
+Индексы: `idx_kits_status_order (status, sort_order)`, `idx_kits_image (image_file_id)`.
+Миграция — `2026_12_20_100000_create_kits_and_post_kit.sql`.
+
+### `kit_products` — состав готового комплекта
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `kit_id` | INTEGER NOT NULL → `kits(id)` ON DELETE CASCADE | Комплект |
+| `product_id` | INTEGER NOT NULL → `products(id)` ON DELETE CASCADE | Товар из каталога |
+| `sort_order` | INTEGER NOT NULL DEFAULT 0 | Порядок позиции в комплекте |
+
+Первичный ключ `(kit_id, product_id)`, индекс `idx_kit_products_product (product_id)`.
+От 1 до `KIT_PRODUCTS_LIMIT` (12) товаров на комплект — проверяет `KitValidator.php`. Состав сохраняется в одной транзакции с комплектом (`saveKitProducts()`).
+
+---
+
 ### `orders` — заказы покупателей
 
 Заказы, оформленные покупателями (как без регистрации, так и из аккаунта) через `/checkout`. Суммы фиксируются в рублях на сервере по актуальным ценам товаров и тарифам доставки из `config/shop.php`.
@@ -313,11 +352,12 @@ PHP с расширением GD; без него каталог пропуск�
 | `cover_file_id` | INTEGER NULL → `files(id)` ON DELETE SET NULL | Обложка; NULL — без обложки |
 | `rubric` | TEXT NOT NULL DEFAULT 'tips' | `routes` \| `tips` \| `gear` (CHECK) |
 | `trip_type` | TEXT NOT NULL DEFAULT '' | Пусто или ключ `PRODUCT_PURPOSES` — тип похода для кнопки «Собрать комплект» |
+| `kit_id` | INTEGER NULL → `kits(id)` ON DELETE SET NULL | Привязанный готовый комплект экипировки; NULL — не выбран |
 | `created_at` | TEXT NOT NULL | Дата статьи на витрине |
 | `updated_at` | TEXT NOT NULL | |
 
-Индексы: `idx_posts_status (status, position)`, `idx_posts_rubric (status, rubric)`.
-Миграция полей журнала — `2026_12_19_100000_journal_rubrics_and_products.sql`.
+Индексы: `idx_posts_status (status, position)`, `idx_posts_rubric (status, rubric)`, `idx_posts_kit (kit_id)`.
+Миграции полей журнала — `2026_12_19_100000_journal_rubrics_and_products.sql`, `2026_12_20_100000_create_kits_and_post_kit.sql`.
 
 ### `post_products` — товары статьи
 

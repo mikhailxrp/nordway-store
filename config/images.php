@@ -106,4 +106,16 @@ define('IMAGE_PRESETS', [
             'full'  => ['width' => 800, 'height' => 800],
         ],
     ],
+    'kit_cover' => [
+        'module'       => 'kits',
+        'min_width'    => 440,
+        'min_height'   => 280,
+        'webp_quality' => 85,
+        'variants'     => [
+            // Миниатюра для списка комплектов в админке — 1:1.
+            'thumb' => ['width' => 160, 'height' => 160],
+            // Карточка комплекта на главной — 440×280.
+            'card'  => ['width' => 440, 'height' => 280],
+        ],
+    ],
 ]);
