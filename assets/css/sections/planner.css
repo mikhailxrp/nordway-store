@@ -374,6 +374,34 @@
 	color: var(--color-text-muted);
 }
 
+.kit-config__item--unavailable {
+	grid-template-columns: 64px minmax(0, 1fr) auto;
+	background-color: var(--color-surface-muted);
+	border-style: dashed;
+
+	@media (max-width: 719px) {
+		grid-template-columns: 56px minmax(0, 1fr);
+	}
+}
+
+.kit-config__item--unavailable .kit-config__item-thumb {
+	opacity: 0.55;
+	filter: grayscale(0.5);
+}
+
+.kit-config__item--unavailable .kit-config__item-title {
+	color: var(--color-text-secondary);
+}
+
+.kit-config__unavailable-badge {
+	white-space: nowrap;
+
+	@media (max-width: 719px) {
+		grid-column: 1 / -1;
+		justify-self: start;
+	}
+}
+
 .kit-config__footer-actions {
 	display: flex;
 	flex-wrap: wrap;
@@ -381,13 +409,38 @@
 }
 
 .kit-config__footer-form {
-	width: 100%;
+	margin-left: auto;
 	display: flex;
 	justify-content: flex-end;
 
 	@media (max-width: 539px) {
+		margin-left: 0;
+		width: 100%;
 		display: block;
 	}
+}
+
+/* ── Модалка сохранения проекта ──────────────────────────── */
+
+.planner-save-form .modal__body {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-4);
+}
+
+.planner-save-modes {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.planner-save-modes__list {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--space-3) var(--space-5);
 }
 
 /* ── Чек-лист готовности к походу ────────────────────────── */

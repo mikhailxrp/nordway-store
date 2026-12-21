@@ -7,6 +7,7 @@
 */
 
 require_once ROOT . 'app/models/orders.php';
+require_once ROOT . 'app/models/saved-trips.php';
 
 const ACCOUNT_MONTHS_GENITIVE = [
     1  => 'января',
@@ -25,12 +26,13 @@ const ACCOUNT_MONTHS_GENITIVE = [
 
 /*
 Сводка для карточки покупателя. $section — активный раздел меню
-(orders, profile, security).
+(orders, trips, profile, security).
 */
 function buildAccountSummary(array $user, string $section): array
 {
-    $name  = trim((string)($user['name'] ?? ''));
-    $stats = getUserOrderStats((int)$user['id']);
+    $userId = (int)$user['id'];
+    $name   = trim((string)($user['name'] ?? ''));
+    $stats  = getUserOrderStats($userId);
 
     return [
         'section'      => $section,
@@ -39,6 +41,7 @@ function buildAccountSummary(array $user, string $section): array
         'initials'     => buildAccountInitials($name, (string)$user['email']),
         'member_since' => formatAccountMemberSince((string)($user['created_at'] ?? '')),
         'orders_count' => $stats['orders_count'],
+        'trips_count'  => countSavedTripsByUser($userId),
         'total_spent'  => $stats['total_spent'],
     ];
 }

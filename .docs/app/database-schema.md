@@ -286,6 +286,42 @@ PHP с расширением GD; без него каталог пропуск�
 
 ---
 
+### `saved_trips` — сохранённые проекты путешествий
+
+Проекты экипировки, сохранённые покупателями из умного планировщика (`/planner/save`). Сценарий — `.docs/product/logic/saved-trips.md`. Лимиты — `config/trips.php`. Миграция `2026_12_20_101000_create_saved_trips.sql`.
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `user_id` | INTEGER NOT NULL → `users(id)` ON DELETE CASCADE | Владелец проекта (покупатель) |
+| `kit_id` | INTEGER NULL → `kits(id)` ON DELETE SET NULL | Исходный готовый комплект (если сохранялся на базе `?kit=…`) |
+| `title` | TEXT NOT NULL | Название проекта (1–80 символов) |
+| `notes` | TEXT NOT NULL DEFAULT '' | Заметка к маршруту (до 500 символов, переносы `\n`) |
+| `trip_type` | TEXT NOT NULL | Ключ `PRODUCT_PURPOSES`: `trekking` \| `camping` \| `mountain` \| `roadtrip` (CHECK) |
+| `season` | TEXT NOT NULL | Ключ `PRODUCT_SEASONS`: `spring` \| `summer` \| `autumn` \| `winter` (CHECK) |
+| `experience` | TEXT NOT NULL DEFAULT 'amateur' | Ключ `PLANNER_EXPERIENCE`: `beginner` \| `amateur` \| `pro` (CHECK) |
+| `duration` | INTEGER NOT NULL | Длительность маршрута в днях (`2..14`) |
+| `people` | TEXT NOT NULL | Ключ `PLANNER_PEOPLE`: `1` \| `2` \| `3-4` \| `5+` |
+| `budget` | INTEGER NOT NULL | Бюджет комплекта в рублях (`30000..150000`) |
+| `created_at` | TEXT NOT NULL | Дата создания (UTC) |
+| `updated_at` | TEXT NOT NULL | Дата последнего обновления (UTC) |
+
+Индексы: `idx_saved_trips_user_updated (user_id, updated_at)`, `idx_saved_trips_kit (kit_id)`.
+
+### `saved_trip_items` — состав сохранённого проекта
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `trip_id` | INTEGER NOT NULL → `saved_trips(id)` ON DELETE CASCADE | Проект путешествия |
+| `product_id` | INTEGER NOT NULL → `products(id)` ON DELETE CASCADE | Товар каталога |
+| `already_owned` | INTEGER NOT NULL DEFAULT 0 | `0` — нужно докупить, `1` — отмечено «Уже есть» (CHECK `IN (0, 1)`) |
+| `sort_order` | INTEGER NOT NULL DEFAULT 0 | Порядок позиции в проекте |
+
+Первичный ключ `(trip_id, product_id)`, индекс `idx_saved_trip_items_product (product_id)`.
+От 1 до 30 опубликованных товаров на проект; состав и проект записываются одной транзакцией (`createSavedTrip()` / `updateSavedTrip()`). При удалении проекта позиции удаляются каскадом; при удалении товара из каталога позиция исчезает каскадом.
+
+---
+
 ### `orders` — заказы покупателей
 
 Заказы, оформленные покупателями (как без регистрации, так и из аккаунта) через `/checkout`. Суммы фиксируются в рублях на сервере по актуальным ценам товаров и тарифам доставки из `config/shop.php`.

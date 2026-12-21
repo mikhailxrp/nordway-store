@@ -1,13 +1,19 @@
 <?php
 $isKitMode       = ($kit['mode'] ?? 'rules') === 'kit' && !empty($kit['preset_kit']);
 $presetKit       = $isKitMode ? $kit['preset_kit'] : null;
-$pageTitle       = $isKitMode
-	? $presetKit['title'] . ' — Планировщик экипировки NORDWAY'
-	: 'Умный планировщик экипировки — NORDWAY';
+$savedTrip       = !empty($kit['saved_trip']) ? $kit['saved_trip'] : null;
+$isTripMode      = $savedTrip !== null;
+$pageTitle       = $isTripMode
+	? $savedTrip['title'] . ' — Планировщик экипировки NORDWAY'
+	: ($isKitMode
+		? $presetKit['title'] . ' — Планировщик экипировки NORDWAY'
+		: 'Умный планировщик экипировки — NORDWAY');
 $pageDescription = $isKitMode && $presetKit['description'] !== ''
 	? (string)$presetKit['description']
 	: 'Подбор туристического комплекта NORDWAY под маршрут, сезон и бюджет с расчётом стоимости и веса.';
 $summary         = $kit['summary'];
+$cartIds         = $kit['cart_ids'] ?? $kit['selected_ids'];
+$ownedIds        = $kit['owned_ids'] ?? [];
 $hasAnyAlts      = false;
 foreach ($kit['slots'] as $slotCheck) {
 	if (!empty($slotCheck['has_alts'])) {
@@ -26,7 +32,7 @@ foreach ($kit['slots'] as $slotCheck) {
 <body>
 	<?php include ROOT . 'templates/partials/header.tpl'; ?>
 
-	<main class="page" data-planner>
+	<main class="page" data-planner<?= !empty($saveModal['auto_open']) ? ' data-auto-open-modal="save-trip-modal"' : '' ?>>
 		<div class="container">
 			<nav class="page-breadcrumbs" aria-label="Хлебные крошки">
 				<ol class="breadcrumbs__list">
@@ -65,6 +71,9 @@ foreach ($kit['slots'] as $slotCheck) {
 						</div>
 
 						<form class="planner-form__body" method="get" action="<?= HOST ?>planner" data-planner-form novalidate>
+							<?php if ($isTripMode): ?>
+								<input type="hidden" name="trip" value="<?= (int)$savedTrip['id'] ?>">
+							<?php endif; ?>
 							<fieldset class="planner-form__fieldset">
 								<legend class="planner-form__legend">Тип путешествия</legend>
 								<div class="planner-pill-group">
@@ -173,7 +182,9 @@ foreach ($kit['slots'] as $slotCheck) {
 							</div>
 
 							<button class="btn btn--primary btn--full" type="submit">Пересчитать комплект</button>
-							<?php if ($isKitMode): ?>
+							<?php if ($isTripMode): ?>
+								<p class="planner-form__kit-note">Пересчёт обновит параметры маршрута и список альтернатив, не меняя сохранённый состав. Несохранённые замены и отметки «Уже есть» будут сброшены.</p>
+							<?php elseif ($isKitMode): ?>
 								<p class="planner-form__kit-note">Пересчёт соберёт новый комплект по правилам планировщика с выбранными параметрами вместо готового набора.</p>
 							<?php endif; ?>
 						</form>
@@ -190,14 +201,21 @@ foreach ($kit['slots'] as $slotCheck) {
 									<?php endif; ?>
 									<h2 class="kit-config__heading" id="kit-config-heading"><?= e($kit['title']) ?></h2>
 								</div>
-								<?php if ($isKitMode): ?>
+								<?php if ($isTripMode): ?>
+									<div class="kit-config__mode-links">
+										<a class="kit-config__mode-link" href="<?= HOST ?>account/trips">Мои проекты</a>
+										<a class="kit-config__mode-link" href="<?= HOST ?>planner">Подобрать заново</a>
+									</div>
+								<?php elseif ($isKitMode): ?>
 									<div class="kit-config__mode-links">
 										<a class="kit-config__mode-link" href="<?= HOST ?>#expert-kits">Другие комплекты</a>
 										<a class="kit-config__mode-link" href="<?= HOST ?>planner">Подобрать заново</a>
 									</div>
 								<?php endif; ?>
 							</div>
-							<?php if ($isKitMode && $presetKit['description'] !== ''): ?>
+							<?php if ($isTripMode && $savedTrip['notes'] !== ''): ?>
+								<p class="kit-config__lead"><?= nl2br(e($savedTrip['notes'])) ?></p>
+							<?php elseif ($isKitMode && $presetKit['description'] !== ''): ?>
 								<p class="kit-config__lead"><?= e($presetKit['description']) ?></p>
 							<?php endif; ?>
 							<div class="kit-config__params-chips" data-kit-params-chips>
@@ -279,7 +297,7 @@ foreach ($kit['slots'] as $slotCheck) {
 											<h3 class="kit-config__group-title"><?= e($slot['category_name']) ?></h3>
 											<?php if ($slot['is_missing']): ?>
 												<span class="badge badge--warning badge--sm">Нет подходящего товара</span>
-											<?php elseif (!$isKitMode): ?>
+											<?php elseif (!$isKitMode && !$isTripMode && ($kit['mode'] ?? 'rules') === 'rules'): ?>
 												<span class="badge badge--success badge--sm">Обязательная категория</span>
 											<?php elseif (count($slot['items']) > 1): ?>
 												<span class="badge badge--sm"><?= (int)count($slot['items']) ?> <?= e(pluralRu(count($slot['items']), 'позиция', 'позиции', 'позиций')) ?></span>
@@ -298,90 +316,121 @@ foreach ($kit['slots'] as $slotCheck) {
 											</div>
 										<?php else: ?>
 											<?php foreach ($slot['items'] as $slotItem): ?>
-												<?php $item = $slotItem['primary']; ?>
-												<article class="kit-config__item kit-config__item--media"
-													data-kit-item
-													data-slot-id="<?= e($slotItem['item_key']) ?>"
-													data-slot-name="<?= e($slot['category_name']) ?>"
-													data-product-id="<?= (int)$item['id'] ?>"
-													data-price="<?= (int)$item['price'] ?>"
-													data-weight="<?= (int)$item['weight_num'] ?>">
-													<div class="kit-config__item-thumb-wrap" data-kit-item-thumb-wrap>
-														<?php if ($item['thumb'] !== null): ?>
-															<img class="kit-config__item-thumb"
-																src="<?= e($item['thumb_src']) ?>"
-																srcset="<?= e($item['thumb_srcset']) ?>"
-																sizes="64px"
-																alt="<?= e($item['name']) ?>"
-																width="64"
-																height="64"
-																loading="lazy"
-																data-kit-item-img>
-														<?php else: ?>
-															<div class="kit-config__item-thumb" aria-hidden="true"></div>
-														<?php endif; ?>
-													</div>
+												<?php
+												$item          = $slotItem['primary'];
+												$isUnavailable = !empty($slotItem['is_unavailable']);
+												$isOwnedItem   = !$isUnavailable && !empty($slotItem['is_owned']);
+												?>
+												<?php if ($isUnavailable): ?>
+													<article class="kit-config__item kit-config__item--media kit-config__item--unavailable">
+														<div class="kit-config__item-thumb-wrap">
+															<?php if ($item['thumb'] !== null): ?>
+																<img class="kit-config__item-thumb"
+																	src="<?= e($item['thumb_src']) ?>"
+																	srcset="<?= e($item['thumb_srcset']) ?>"
+																	sizes="64px"
+																	alt="<?= e($item['name']) ?>"
+																	width="64"
+																	height="64"
+																	loading="lazy">
+															<?php else: ?>
+																<div class="kit-config__item-thumb" aria-hidden="true"></div>
+															<?php endif; ?>
+														</div>
 
-													<div>
-														<span class="kit-config__item-cat"><?= e($slot['category_name']) ?></span>
-														<h4 class="kit-config__item-title">
-															<a class="kit-config__item-link" href="<?= e($item['url']) ?>" data-kit-item-link data-kit-item-title><?= e($item['name']) ?></a>
-														</h4>
-														<span class="kit-config__item-meta" data-kit-item-meta><?= e($item['meta']) ?></span>
-													</div>
+														<div>
+															<span class="kit-config__item-cat"><?= e($slot['category_name']) ?></span>
+															<h4 class="kit-config__item-title"><?= e($item['name']) ?></h4>
+															<span class="kit-config__item-meta">Не входит в расчёт и корзину; при следующем сохранении уйдёт из проекта.</span>
+														</div>
 
-													<span class="kit-config__item-price" data-kit-item-price><?= e(formatPrice((int)$item['price'])) ?></span>
+														<span class="badge badge--warning badge--sm kit-config__unavailable-badge">Больше не продаётся</span>
+													</article>
+												<?php else: ?>
+													<article class="kit-config__item kit-config__item--media<?= $isOwnedItem ? ' kit-config__item--owned' : '' ?>"
+														data-kit-item
+														data-slot-id="<?= e($slotItem['item_key']) ?>"
+														data-slot-name="<?= e($slot['category_name']) ?>"
+														data-product-id="<?= (int)$item['id'] ?>"
+														data-price="<?= (int)$item['price'] ?>"
+														data-weight="<?= (int)$item['weight_num'] ?>">
+														<div class="kit-config__item-thumb-wrap" data-kit-item-thumb-wrap>
+															<?php if ($item['thumb'] !== null): ?>
+																<img class="kit-config__item-thumb"
+																	src="<?= e($item['thumb_src']) ?>"
+																	srcset="<?= e($item['thumb_srcset']) ?>"
+																	sizes="64px"
+																	alt="<?= e($item['name']) ?>"
+																	width="64"
+																	height="64"
+																	loading="lazy"
+																	data-kit-item-img>
+															<?php else: ?>
+																<div class="kit-config__item-thumb" aria-hidden="true"></div>
+															<?php endif; ?>
+														</div>
 
-													<div class="kit-config__item-actions">
-														<label class="control">
-															<input class="control__input" type="checkbox" data-owned-toggle>
-															<span>Уже есть</span>
-														</label>
-														<?php if (!empty($slotItem['has_alts'])): ?>
-															<button class="btn btn--secondary btn--sm"
-																type="button"
-																data-replace-trigger
-																data-modal-open="alt-picker-modal">Заменить</button>
-														<?php endif; ?>
-													</div>
-												</article>
+														<div>
+															<span class="kit-config__item-cat"><?= e($slot['category_name']) ?></span>
+															<h4 class="kit-config__item-title">
+																<a class="kit-config__item-link" href="<?= e($item['url']) ?>" data-kit-item-link data-kit-item-title><?= e($item['name']) ?></a>
+															</h4>
+															<span class="kit-config__item-meta" data-kit-item-meta><?= e($item['meta']) ?></span>
+														</div>
 
-												<?php if (!empty($slotItem['has_alts'])): ?>
-													<template data-slot-alternatives="<?= e($slotItem['item_key']) ?>">
-														<?php foreach ($slotItem['candidates'] as $candidate): ?>
-															<div class="alt-picker-item" data-alt-candidate data-product-id="<?= (int)$candidate['id'] ?>">
-																<?php if ($candidate['thumb'] !== null): ?>
-																	<img class="alt-picker-item__thumb"
-																		src="<?= e($candidate['thumb_src']) ?>"
-																		srcset="<?= e($candidate['thumb_srcset']) ?>"
-																		sizes="64px"
-																		alt="<?= e($candidate['name']) ?>"
-																		width="64"
-																		height="64"
-																		loading="lazy">
-																<?php else: ?>
-																	<div class="alt-picker-item__thumb" aria-hidden="true"></div>
-																<?php endif; ?>
-																<div>
-																	<h3 class="alt-picker-item__title"><?= e($candidate['name']) ?></h3>
-																	<p class="alt-picker-item__meta">
-																		<?= e(formatPrice((int)$candidate['price'])) ?><?= $candidate['meta'] !== '' ? ' / ' . e($candidate['meta']) : '' ?>
-																	</p>
-																</div>
-																<button class="btn btn--primary btn--sm"
+														<span class="kit-config__item-price" data-kit-item-price><?= e(formatPrice((int)$item['price'])) ?></span>
+
+														<div class="kit-config__item-actions">
+															<label class="control">
+																<input class="control__input" type="checkbox" data-owned-toggle<?= $isOwnedItem ? ' checked' : '' ?>>
+																<span>Уже есть</span>
+															</label>
+															<?php if (!empty($slotItem['has_alts'])): ?>
+																<button class="btn btn--secondary btn--sm"
 																	type="button"
-																	data-alt-pick
-																	data-product-id="<?= (int)$candidate['id'] ?>"
-																	data-title="<?= e($candidate['name']) ?>"
-																	data-url="<?= e($candidate['url']) ?>"
-																	data-meta="<?= e($candidate['meta']) ?>"
-																	data-price="<?= (int)$candidate['price'] ?>"
-																	data-weight="<?= (int)$candidate['weight_num'] ?>"
-																	data-img="<?= e($candidate['thumb_src']) ?>"
-																	data-img-srcset="<?= e($candidate['thumb_srcset']) ?>">Выбрать</button>
-															</div>
-														<?php endforeach; ?>
-													</template>
+																	data-replace-trigger
+																	data-modal-open="alt-picker-modal">Заменить</button>
+															<?php endif; ?>
+														</div>
+													</article>
+
+													<?php if (!empty($slotItem['has_alts'])): ?>
+														<template data-slot-alternatives="<?= e($slotItem['item_key']) ?>">
+															<?php foreach ($slotItem['candidates'] as $candidate): ?>
+																<div class="alt-picker-item" data-alt-candidate data-product-id="<?= (int)$candidate['id'] ?>">
+																	<?php if ($candidate['thumb'] !== null): ?>
+																		<img class="alt-picker-item__thumb"
+																			src="<?= e($candidate['thumb_src']) ?>"
+																			srcset="<?= e($candidate['thumb_srcset']) ?>"
+																			sizes="64px"
+																			alt="<?= e($candidate['name']) ?>"
+																			width="64"
+																			height="64"
+																			loading="lazy">
+																	<?php else: ?>
+																		<div class="alt-picker-item__thumb" aria-hidden="true"></div>
+																	<?php endif; ?>
+																	<div>
+																		<h3 class="alt-picker-item__title"><?= e($candidate['name']) ?></h3>
+																		<p class="alt-picker-item__meta">
+																			<?= e(formatPrice((int)$candidate['price'])) ?><?= $candidate['meta'] !== '' ? ' / ' . e($candidate['meta']) : '' ?>
+																		</p>
+																	</div>
+																	<button class="btn btn--primary btn--sm"
+																		type="button"
+																		data-alt-pick
+																		data-product-id="<?= (int)$candidate['id'] ?>"
+																		data-title="<?= e($candidate['name']) ?>"
+																		data-url="<?= e($candidate['url']) ?>"
+																		data-meta="<?= e($candidate['meta']) ?>"
+																		data-price="<?= (int)$candidate['price'] ?>"
+																		data-weight="<?= (int)$candidate['weight_num'] ?>"
+																		data-img="<?= e($candidate['thumb_src']) ?>"
+																		data-img-srcset="<?= e($candidate['thumb_srcset']) ?>">Выбрать</button>
+																</div>
+															<?php endforeach; ?>
+														</template>
+													<?php endif; ?>
 												<?php endif; ?>
 											<?php endforeach; ?>
 										<?php endif; ?>
@@ -391,17 +440,29 @@ foreach ($kit['slots'] as $slotCheck) {
 
 							<?php if (!empty($kit['selected_ids'])): ?>
 								<div class="kit-config__footer">
+									<?php if (!empty($canSaveTrip)): ?>
+										<button class="btn btn--secondary"
+											type="button"
+											data-kit-save-trip
+											data-modal-open="save-trip-modal">Сохранить проект</button>
+									<?php endif; ?>
 									<form class="kit-config__footer-form" method="post" action="<?= HOST ?>cart/add-kit" data-kit-cart-form>
 										<?= csrfField() ?>
 										<input type="hidden" name="return_to" value="<?= e($kit['return_path']) ?>">
 										<div data-kit-cart-inputs>
-											<?php foreach ($kit['selected_ids'] as $productId): ?>
+											<?php foreach ($cartIds as $productId): ?>
 												<input type="hidden" name="product_id[]" value="<?= (int)$productId ?>">
 											<?php endforeach; ?>
 										</div>
 										<div class="kit-config__footer-actions">
-											<button class="btn btn--primary btn--lg" type="submit" data-kit-add-cart>
-												Добавить комплект в корзину (<?= (int)$summary['buy_count'] ?>)
+											<button class="btn btn--primary btn--lg"
+												type="submit"
+												data-kit-add-cart<?= (int)$summary['buy_count'] === 0 ? ' disabled' : '' ?>>
+												<?php if ((int)$summary['buy_count'] > 0): ?>
+													Добавить комплект в корзину (<?= (int)$summary['buy_count'] ?>)
+												<?php else: ?>
+													Все позиции уже отмечены как имеющиеся
+												<?php endif; ?>
 											</button>
 										</div>
 									</form>
@@ -431,6 +492,99 @@ foreach ($kit['slots'] as $slotCheck) {
 				<div class="modal__footer">
 					<button class="btn btn--secondary" type="button" data-modal-close>Закрыть</button>
 				</div>
+			</div>
+		</div>
+	<?php endif; ?>
+
+	<?php if (!empty($canSaveTrip)): ?>
+		<div class="modal-backdrop" id="save-trip-modal" hidden>
+			<div class="modal modal--md" role="dialog" aria-labelledby="save-trip-title-heading">
+				<div class="modal__header">
+					<h2 class="modal__title" id="save-trip-title-heading">Сохранить проект путешествия</h2>
+					<button class="modal__close" type="button" data-modal-close aria-label="Закрыть окно сохранения проекта">
+						<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false">
+							<path d="M18 6L6 18M6 6l12 12"></path>
+						</svg>
+					</button>
+				</div>
+				<form class="planner-save-form" method="post" action="<?= HOST ?>planner/save" data-kit-save-form>
+					<?= csrfField() ?>
+					<input type="hidden" name="trip_type" value="<?= e($params['trip_type']) ?>">
+					<input type="hidden" name="season" value="<?= e($params['season']) ?>">
+					<input type="hidden" name="experience" value="<?= e($params['experience']) ?>">
+					<input type="hidden" name="duration" value="<?= (int)$params['duration'] ?>">
+					<input type="hidden" name="people" value="<?= e((string)$params['people']) ?>">
+					<input type="hidden" name="budget" value="<?= (int)$params['budget'] ?>">
+					<?php if ((int)$saveModal['kit_id'] > 0): ?>
+						<input type="hidden" name="kit_id" value="<?= (int)$saveModal['kit_id'] ?>">
+					<?php endif; ?>
+					<?php if ((int)$saveModal['trip_id'] > 0): ?>
+						<input type="hidden" name="trip_id" value="<?= (int)$saveModal['trip_id'] ?>">
+					<?php endif; ?>
+					<div data-kit-save-inputs>
+						<?php foreach ($kit['selected_ids'] as $productId): ?>
+							<input type="hidden" name="product_id[]" value="<?= (int)$productId ?>">
+						<?php endforeach; ?>
+						<?php foreach ($ownedIds as $ownedId): ?>
+							<input type="hidden" name="owned_id[]" value="<?= (int)$ownedId ?>">
+						<?php endforeach; ?>
+					</div>
+
+					<div class="modal__body">
+						<?php if ((int)$saveModal['trip_id'] > 0): ?>
+							<fieldset class="planner-save-modes">
+								<legend class="field__label">Как сохранить</legend>
+								<div class="planner-save-modes__list">
+									<label class="control">
+										<input class="control__input"
+											type="radio"
+											name="save_mode"
+											value="update"
+											<?= $saveModal['save_mode'] === 'update' ? 'checked' : '' ?>>
+										<span>Обновить текущий проект</span>
+									</label>
+									<label class="control">
+										<input class="control__input"
+											type="radio"
+											name="save_mode"
+											value="new"
+											<?= $saveModal['save_mode'] !== 'update' ? 'checked' : '' ?>>
+										<span>Сохранить как новый</span>
+									</label>
+								</div>
+							</fieldset>
+						<?php else: ?>
+							<input type="hidden" name="save_mode" value="new">
+						<?php endif; ?>
+
+						<div class="field">
+							<label class="field__label" for="save-trip-title">Название проекта</label>
+							<input class="input"
+								id="save-trip-title"
+								type="text"
+								name="title"
+								value="<?= e((string)$saveModal['title']) ?>"
+								maxlength="<?= (int)SAVED_TRIP_TITLE_MAX ?>"
+								placeholder="Например, Алтай в июле"
+								required>
+						</div>
+
+						<div class="field">
+							<label class="field__label" for="save-trip-notes">Заметка к маршруту</label>
+							<textarea class="input"
+								id="save-trip-notes"
+								name="notes"
+								rows="3"
+								maxlength="<?= (int)SAVED_TRIP_NOTES_MAX ?>"
+								placeholder="Нитка маршрута, погода, что взять дополнительно"><?= e((string)$saveModal['notes']) ?></textarea>
+						</div>
+					</div>
+
+					<div class="modal__footer">
+						<button class="btn btn--secondary" type="button" data-modal-close>Отмена</button>
+						<button class="btn btn--primary" type="submit">Сохранить проект</button>
+					</div>
+				</form>
 			</div>
 		</div>
 	<?php endif; ?>

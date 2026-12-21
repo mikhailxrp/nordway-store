@@ -26,6 +26,7 @@ export function initGearPlanner() {
 	const budgetAlert = root.querySelector('[data-kit-budget-alert]');
 	const budgetAlertTitle = root.querySelector('[data-kit-budget-alert-title]');
 	const cartInputsContainer = root.querySelector('[data-kit-cart-inputs]');
+	const saveInputsContainer = document.querySelector('[data-kit-save-inputs]');
 	const addKitToCartBtn = root.querySelector('[data-kit-add-cart]');
 
 	const altModal = document.getElementById('alt-picker-modal');
@@ -41,6 +42,8 @@ export function initGearPlanner() {
 		let totalWeightGrams = 0;
 		let hasWeight = false;
 		const productIds = [];
+		const allProductIds = [];
+		const ownedProductIds = [];
 
 		rows.forEach((row) => {
 			if (row.hasAttribute('hidden')) {
@@ -52,12 +55,20 @@ export function initGearPlanner() {
 			const productId = Number(row.dataset.productId || 0);
 			const isOwned = row.classList.contains('kit-config__item--owned');
 
+			if (productId > 0) {
+				allProductIds.push(productId);
+			}
+
 			if (weight > 0) {
 				totalWeightGrams += weight;
 				hasWeight = true;
 			}
 
-			if (!isOwned) {
+			if (isOwned) {
+				if (productId > 0) {
+					ownedProductIds.push(productId);
+				}
+			} else {
 				buyTotal += price;
 				if (productId > 0) {
 					productIds.push(productId);
@@ -107,6 +118,24 @@ export function initGearPlanner() {
 				input.name = 'product_id[]';
 				input.value = String(id);
 				cartInputsContainer.appendChild(input);
+			});
+		}
+
+		if (saveInputsContainer) {
+			saveInputsContainer.innerHTML = '';
+			allProductIds.forEach((id) => {
+				const input = document.createElement('input');
+				input.type = 'hidden';
+				input.name = 'product_id[]';
+				input.value = String(id);
+				saveInputsContainer.appendChild(input);
+			});
+			ownedProductIds.forEach((id) => {
+				const input = document.createElement('input');
+				input.type = 'hidden';
+				input.name = 'owned_id[]';
+				input.value = String(id);
+				saveInputsContainer.appendChild(input);
 			});
 		}
 
@@ -170,6 +199,16 @@ export function initGearPlanner() {
 	}
 
 	recalculate();
+
+	const autoOpenId = root.dataset.autoOpenModal;
+	if (autoOpenId) {
+		const trigger = root.querySelector(`[data-modal-open="${CSS.escape(autoOpenId)}"]`);
+		if (trigger) {
+			window.setTimeout(() => {
+				trigger.click();
+			}, 0);
+		}
+	}
 }
 
 function populateAlternatives(itemsContainer, row, altList, altTitle) {

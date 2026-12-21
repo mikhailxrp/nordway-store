@@ -17,5 +17,7 @@
 | `/login`, `/register` | Да | Редирект в `/account` | Редирект в `/admin` |
 | `/forgot-password`, `/reset-password/{token}` | Да | Да | Да |
 | `POST /logout` | Редирект на `/` (при валидном CSRF) | Выход → `/` | Выход → `/` |
-| `/account`, `/account/orders/{number}`, `/account/profile`, `/account/password` | Редирект на `/login` с возвратом | Да (только свои заказы по `user_id`) | Редирект в `/admin` |
+| `/account`, `/account/orders/{number}`, `/account/trips`, `/account/trips/{id}/delete`, `/account/profile`, `/account/password` | Редирект на `/login` с возвратом | Да (только свои заказы и проекты по `user_id`) | Редирект в `/admin` |
+| `/planner?trip={id}` | Редирект на `/login` с возвратом на этот же URL | Да (только свой проект; чужой → 404) | 404 |
+| `POST /planner/save` | Черновик в сессии → `/login` с возвратом на `/planner?draft=1` | Да (сохранение/обновление своего проекта) | 404 |
 | `/admin/*` | Редирект на `/login` с возвратом | 404 | Да |

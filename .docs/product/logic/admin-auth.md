@@ -63,7 +63,7 @@
    - Верно → попытки этой пары email + IP удаляются.
 6. `loginUser()` делает `session_regenerate_id(true)` и кладёт в сессию
    `auth = {user_id, email, role, name}`.
-7. Роль определяется только по найденному пользователю. `pullAuthReturnPath()` возвращает сохранённый внутренний путь (`a-z0-9/_-`), но не пускает покупателя на `admin/…` и администратора на `account/…`:
+7. Роль определяется только по найденному пользователю. `pullAuthReturnPath()` возвращает сохранённый внутренний путь (`a-z0-9/_-`) с опциональной query-строкой (пересобранной через `parse_str()` / `http_build_query()`; внешние адреса, `//`, `\` и переносы строк отбрасываются), не пускает покупателя на `admin/…` и администратора на `account/…`:
    - `admin` → сохранённый путь или `/admin`;
    - `user` → сохранённый путь (кроме `admin/…`) или `/account`.
 
@@ -74,11 +74,11 @@
 3. `validateRegisterData()` проверяет имя (не пустое, до 100 символов), формат и длину email (до 255 символов), пароль (`≥ 4` символов) и совпадение повтора, наличие согласия.
 4. `isUserEmailTaken()` проверяет уникальность email: если адрес уже занят, форма возвращает ошибку «Этот email уже зарегистрирован» и ссылки «Войти» и «Восстановить пароль».
 5. При ошибках введённые имя, email и отметка согласия сохраняются в форме (пароли очищаются).
-6. При успехе `createUser()` создаёт запись с ролью `'user'` (роль задаётся только сервером), `loginUser()` сразу авторизует покупателя и перенаправляет в `/account` с flash-сообщением.
+6. При успехе `createUser()` создаёт запись с ролью `'user'` (роль задаётся только сервером), `loginUser()` сразу авторизует покупателя и перенаправляет через `pullAuthReturnPath('account')` (например, обратно на `/planner?draft=1` или в `/account`) с flash-сообщением.
 
 ## Сценарий: выход (`POST /logout`)
 
-Кнопка «Выйти» в личном кабинете или в топбаре админки — POST-форма с CSRF на `/logout`. `logoutUser()` удаляет `auth` из сессии и меняет её ID. Редирект на главную `/` с flash-сообщением «Вы вышли из аккаунта».
+Кнопка «Выйти» в личном кабинете или в топбаре админки — POST-форма с CSRF на `/logout`. `logoutUser()` удаляет `auth` и черновик проекта `trip_draft` из сессии и меняет её ID. Редирект на главную `/` с flash-сообщением «Вы вышли из аккаунта».
 
 ---
 
@@ -129,7 +129,7 @@
 
 | Слой | Файлы |
 |---|---|
-| Ядро | `app/core/auth.php` — сессия: `loginUser`, `logoutUser`, `isLoggedIn`, `isAdmin`, `isCustomer`, `currentUserId`, `currentUserEmail`, `currentUserName`, `setCurrentUserEmail`, `setCurrentUserName`, `requireAuth`, `requireAdmin`, `requireCustomer`, `pullAuthReturnPath` |
+| Ядро | `app/core/auth.php` — сессия: `loginUser`, `logoutUser`, `isLoggedIn`, `isAdmin`, `isCustomer`, `currentUserId`, `currentUserEmail`, `currentUserName`, `setCurrentUserEmail`, `setCurrentUserName`, `requireAuth`, `requireAdmin`, `requireCustomer`, `rememberAuthReturnUrl`, `pullAuthReturnPath` |
 | Сервисы | `app/services/login.php`, `password.php`, `password-reset.php`, `email-change.php`, `mail.php`, `smtp-transport.php` |
 | Модели | `app/models/users.php`, `password_resets.php`, `login_attempts.php` |
 | Валидатор | `app/validators/AuthValidator.php` |

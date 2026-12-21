@@ -26,7 +26,7 @@ function loginUser(array $user): void
 
 function logoutUser(): void
 {
-    unset($_SESSION['auth']);
+    unset($_SESSION['auth'], $_SESSION['trip_draft']);
     session_regenerate_id(true);
 }
 
@@ -117,16 +117,48 @@ function requireCustomer(): void
 }
 
 /*
-Куда вести после входа. Берётся только внутренний путь, сохранённый
-requireAuth(): внешний адрес сюда попасть не может, redirectTo()
-всё равно подставляет HOST спереди. Роли не путаются.
+Запоминает внутренний адрес возврата с query-строкой (например, planner?trip=5
+или planner?draft=1). requireAuth() остаётся прежней и сохраняет только путь.
+*/
+function rememberAuthReturnUrl(?string $pathWithQuery = null): void
+{
+    if ($pathWithQuery === null) {
+        $uri   = (string)($_SERVER['REQUEST_URI'] ?? '');
+        $path  = ltrim((string)parse_url($uri, PHP_URL_PATH), '/');
+        $query = (string)parse_url($uri, PHP_URL_QUERY);
+        $pathWithQuery = $query !== '' ? ($path . '?' . $query) : $path;
+    } else {
+        $pathWithQuery = ltrim($pathWithQuery, '/');
+    }
+
+    $_SESSION['auth_return_to'] = $pathWithQuery;
+}
+
+/*
+Куда вести после входа или регистрации. Берётся только внутренний путь (и опциональный
+query, пересобранный через parse_str/http_build_query): внешние адреса, //, \ и переносы
+строк отбрасываются; redirectTo() всё равно подставляет HOST спереди. Роли не путаются.
 */
 function pullAuthReturnPath(string $default): string
 {
-    $path = (string)($_SESSION['auth_return_to'] ?? '');
+    $raw = (string)($_SESSION['auth_return_to'] ?? '');
     unset($_SESSION['auth_return_to']);
 
-    if ($path === '' || !preg_match('#^[a-z0-9/_-]+$#i', $path)) {
+    if (
+        $raw === ''
+        || str_contains($raw, "\r")
+        || str_contains($raw, "\n")
+        || str_contains($raw, '\\')
+        || str_contains($raw, '//')
+    ) {
+        return $default;
+    }
+
+    $parts    = explode('?', $raw, 2);
+    $path     = ltrim($parts[0], '/');
+    $rawQuery = $parts[1] ?? '';
+
+    if ($path === '' || str_contains($path, '..') || !preg_match('#^[a-z0-9/_-]+$#i', $path)) {
         return $default;
     }
 
@@ -138,5 +170,12 @@ function pullAuthReturnPath(string $default): string
         return $default;
     }
 
-    return $path;
+    if ($rawQuery === '') {
+        return $path;
+    }
+
+    parse_str($rawQuery, $queryParams);
+    $cleanQuery = http_build_query($queryParams, '', '&', PHP_QUERY_RFC3986);
+
+    return $cleanQuery !== '' ? ($path . '?' . $cleanQuery) : $path;
 }

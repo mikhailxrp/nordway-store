@@ -57,7 +57,7 @@ if (isPost()) {
 
         loginUser($user);
         setFlash('success', 'Аккаунт создан. Добро пожаловать в NORDWAY!');
-        redirectTo('account');
+        redirectTo(pullAuthReturnPath('account'));
     }
 }
 

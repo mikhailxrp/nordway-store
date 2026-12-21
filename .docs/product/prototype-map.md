@@ -153,7 +153,8 @@
 - Подбор комплекта, расчёт начальных итогов и альтернатив выполняются на сервере (`app/services/planner.php`) по правилам `planner_rules` из админки `/admin/planner`.
 - Группы `.kit-config__group` строятся динамически по обязательным категориям из правил, названия позиций ведут на `/product/{slug}`; для категории без кандидатов слот `.kit-config__item--missing` содержит ссылку в `/catalog/{slug}?season[]=…&purpose[]=…` вместо кнопки `[data-kit-add-missing]`; при отсутствии правил для пары выводится пустое состояние со ссылкой в `/catalog`.
 - Альтернативы для `#alt-picker-modal` рендерятся сервером в `<template data-slot-alternatives="…">` на каждый слот; `gear-planner.js` фильтрует текущий товар, обновляет позицию, итоги, статус бюджета и скрытые поля `product_id[]` формы `POST /cart/add-kit`.
-- Блоки прототипа, не входящие в Phase 5, не выводятся: чек-лист готовности (`.kit-checklist`), разбивка веса (`.kit-config__breakdown`, `.kit-config__legend`) и кнопка «Сохранить проект».
+- Блоки прототипа, не входящие в текущую версию, не выводятся: чек-лист готовности (`.kit-checklist`) и разбивка веса (`.kit-config__breakdown`, `.kit-config__legend`).
+- В Phase 11 включены кнопка «Сохранить проект» (`[data-kit-save-trip]`) в `.kit-config__footer` (скрыта для администратора), модальное окно `#save-trip-modal` (`.planner-save-form`, выбор «Обновить текущий проект» / «Сохранить как новый» при открытом `?trip`), режимы `/planner?trip={id}` (пересчёт параметров без изменения состава, строка `.kit-config__item--unavailable` «Больше не продаётся» для снятых с публикации товаров) и `/planner?draft=1` (возврат гостя после входа/регистрации с автооткрытием заполненного окна).
 
 ---
 
@@ -174,7 +175,7 @@
 ### Единый вход, регистрация, восстановление пароля и личный кабинет (Phase 8)
 
 - **`/login`, `/register`, `/forgot-password`, `/reset-password/{token}`**: перенесены в публичную часть (`templates/pages/auth/*.tpl`), используют двухколоночный split-screen макет из `prototypes/admin/login.html` (`.admin-auth-page`, `.admin-auth-visual` с `hero-camp.webp` на `≥ 900px`, `.admin-auth-main`, `.admin-auth-box`, `.auth-card`), адаптированный универсально для покупателей и администратора (без нефункционального чекбокса «Запомнить на этом устройстве» и ссылки «Дизайн-система», без `data-admin-login-form`, с переходом на витрину «Вернуться на витрину магазина» и ссылками входа/регистрации/восстановления).
-- **`/account`, `/account/orders/{number}`, `/account/profile`, `/account/password`**: без отдельного прототипа — собираются из компонентов дизайн-системы (`.avatar`, `.table.account-orders-table`, `.empty-state`, `.cart-item.account-order-item`, `.order-summary`, `.card`, `.badge`, `.catalog-planner-cta`) и секционных стилей `assets/css/sections/account.css`: общая карточка покупателя `.account-pass` (`templates/components/account-pass.tpl`) вместо горизонтальных вкладок, блок готовности к быстрому заказу `.account-route` на `/account/profile`.
+- **`/account`, `/account/orders/{number}`, `/account/trips`, `/account/profile`, `/account/password`**: без отдельного прототипа — собираются из компонентов дизайн-системы (`.avatar`, `.table.account-orders-table`, `.saved-trip-card`, `.empty-state`, `.cart-item.account-order-item`, `.order-summary`, `.card`, `.badge`, `.chip`, `.catalog-planner-cta`) и секционных стилей `assets/css/sections/account.css`: общая карточка покупателя `.account-pass` (`templates/components/account-pass.tpl`, 4 пункта меню со счётчиками заказов и проектов; на `≤ 959px` — 4 колонки, на `≤ 479px` — 2×2), раздел «Мои проекты» (`/account/trips`, `templates/pages/account/trips.tpl` + `templates/components/saved-trip-card.tpl`), блок готовности к быстрому заказу `.account-route` на `/account/profile`.
 
 ---
 

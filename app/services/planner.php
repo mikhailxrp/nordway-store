@@ -210,11 +210,14 @@ function buildPlannerKit(array $params): array
         return [
             'mode'               => 'rules',
             'preset_kit'         => null,
+            'saved_trip'         => null,
             'has_unpublished'    => false,
             'has_rules'          => false,
             'slots'              => [],
             'missing_categories' => [],
             'selected_ids'       => [],
+            'cart_ids'           => [],
+            'owned_ids'          => [],
             'summary'            => [
                 'buy_total'      => 0,
                 'buy_count'      => 0,
@@ -307,11 +310,14 @@ function buildPlannerKit(array $params): array
     return [
         'mode'               => 'rules',
         'preset_kit'         => null,
+        'saved_trip'         => null,
         'has_unpublished'    => false,
         'has_rules'          => true,
         'slots'              => $slots,
         'missing_categories' => $missingCategories,
         'selected_ids'       => $selectedIds,
+        'cart_ids'           => $selectedIds,
+        'owned_ids'          => [],
         'summary'            => [
             'buy_total'      => $buyTotal,
             'buy_count'      => $buyCount,
@@ -428,11 +434,14 @@ function buildPresetPlannerKit(array $kitRecord, array $params): array
             'badge'       => (string)$kitRecord['badge'],
             'description' => (string)$kitRecord['description'],
         ],
+        'saved_trip'         => null,
         'has_unpublished'    => $unpublishedCount > 0,
         'has_rules'          => true,
         'slots'              => array_values($grouped),
         'missing_categories' => [],
         'selected_ids'       => $selectedIds,
+        'cart_ids'           => $selectedIds,
+        'owned_ids'          => [],
         'summary'            => [
             'buy_total'      => $buyTotal,
             'buy_count'      => $buyCount,
@@ -446,5 +455,228 @@ function buildPresetPlannerKit(array $kitRecord, array $params): array
         'chips'              => buildPlannerChips($params),
         'title'              => 'Готовый комплект: ' . (string)$kitRecord['title'],
         'return_path'        => '/planner?kit=' . rawurlencode((string)$kitRecord['slug']),
+    ];
+}
+
+/*
+Общая сборка слотов, альтернатив и итогов из произвольного списка позиций
+(используется для сохранённого проекта ?trip={id} и черновика ?draft=1).
+Снятые с публикации товары помечаются is_unavailable и не входят в цену, вес, корзину и сохранение.
+*/
+function buildCustomPlannerPayload(array $rawItems, array $params, string $keyPrefix): array
+{
+    $budget         = (int)$params['budget'];
+    $candidateLimit = 1 + PLANNER_ALTERNATIVES_LIMIT;
+
+    $publishedRows = [];
+    foreach ($rawItems as $rawItem) {
+        if ((int)($rawItem['is_published'] ?? 1) === 1) {
+            $publishedRows[(int)$rawItem['id']] = $rawItem;
+        }
+    }
+
+    $pricedById = [];
+    if ($publishedRows !== []) {
+        foreach (applyFirstActiveVariants(array_values($publishedRows)) as $pricedRow) {
+            $pricedById[(int)$pricedRow['id']] = $pricedRow;
+        }
+    }
+
+    $grouped         = [];
+    $candidatesByCat = [];
+    $selectedIds     = [];
+    $cartIds         = [];
+    $ownedIds        = [];
+    $buyTotal        = 0;
+    $buyCount        = 0;
+    $totalWeightG    = 0;
+    $hasWeight       = false;
+    $hasUnpublished  = false;
+
+    foreach ($rawItems as $index => $rawItem) {
+        $categoryId    = (int)$rawItem['category_id'];
+        $categoryName  = (string)$rawItem['category_name'];
+        $categorySlug  = (string)$rawItem['category_slug'];
+        $isPublished   = (int)($rawItem['is_published'] ?? 1) === 1;
+        $isOwned       = $isPublished && !empty($rawItem['already_owned']);
+
+        if (!isset($grouped[$categoryId])) {
+            $grouped[$categoryId] = [
+                'slot_key'      => (string)$categoryId,
+                'category_id'   => $categoryId,
+                'category_name' => $categoryName,
+                'category_slug' => $categorySlug,
+                'catalog_url'   => buildPlannerCategoryCatalogUrl($categorySlug, $params['season'], $params['trip_type']),
+                'is_missing'    => false,
+                'items'         => [],
+                'has_alts'      => false,
+            ];
+        }
+
+        if (!$isPublished) {
+            $hasUnpublished = true;
+            $grouped[$categoryId]['items'][] = [
+                'item_key'       => $keyPrefix . '-' . $categoryId . '-' . $index,
+                'primary'        => preparePlannerProduct($rawItem),
+                'candidates'     => [],
+                'has_alts'       => false,
+                'is_owned'       => false,
+                'is_unavailable' => true,
+            ];
+            continue;
+        }
+
+        $productId = (int)$rawItem['id'];
+        $pricedRow = $pricedById[$productId] ?? $rawItem;
+        $primary   = preparePlannerProduct($pricedRow);
+
+        if (!isset($candidatesByCat[$categoryId])) {
+            $catRaw = getPlannerCandidates(
+                $categoryId,
+                $params['season'],
+                $params['trip_type'],
+                $candidateLimit
+            );
+            $candidatesByCat[$categoryId] = array_map('preparePlannerProduct', applyFirstActiveVariants($catRaw));
+        }
+
+        $itemCandidates   = $candidatesByCat[$categoryId];
+        $hasPrimaryInAlts = false;
+        foreach ($itemCandidates as $cand) {
+            if ($cand['id'] === $primary['id']) {
+                $hasPrimaryInAlts = true;
+                break;
+            }
+        }
+        if (!$hasPrimaryInAlts) {
+            array_unshift($itemCandidates, $primary);
+        }
+
+        $selectedIds[] = $primary['id'];
+        if ($primary['weight_num'] > 0) {
+            $totalWeightG += $primary['weight_num'];
+            $hasWeight     = true;
+        }
+
+        if ($isOwned) {
+            $ownedIds[] = $primary['id'];
+        } else {
+            $cartIds[] = $primary['id'];
+            $buyTotal += $primary['price'];
+            $buyCount++;
+        }
+
+        $itemHasAlts = count($itemCandidates) > 1;
+        $grouped[$categoryId]['items'][] = [
+            'item_key'       => $keyPrefix . '-' . $categoryId . '-' . $index,
+            'primary'        => $primary,
+            'candidates'     => $itemCandidates,
+            'has_alts'       => $itemHasAlts,
+            'is_owned'       => $isOwned,
+            'is_unavailable' => false,
+        ];
+        if ($itemHasAlts) {
+            $grouped[$categoryId]['has_alts'] = true;
+        }
+    }
+
+    $budgetDiff   = $budget - $buyTotal;
+    $isOverBudget = $buyTotal > $budget;
+
+    return [
+        'has_unpublished' => $hasUnpublished,
+        'slots'           => array_values($grouped),
+        'selected_ids'    => $selectedIds,
+        'cart_ids'        => $cartIds,
+        'owned_ids'       => $ownedIds,
+        'summary'         => [
+            'buy_total'      => $buyTotal,
+            'buy_count'      => $buyCount,
+            'total_weight_g' => $totalWeightG,
+            'has_weight'     => $hasWeight,
+            'budget'         => $budget,
+            'budget_diff'    => $budgetDiff,
+            'over_budget_by' => $isOverBudget ? ($buyTotal - $budget) : 0,
+            'is_over_budget' => $isOverBudget,
+        ],
+    ];
+}
+
+/*
+Сборка планировщика для сохранённого проекта (?trip={id}).
+*/
+function buildSavedTripPlannerKit(array $tripRecord, array $params, int $userId): array
+{
+    require_once ROOT . 'app/models/saved-trips.php';
+
+    $tripId   = (int)$tripRecord['id'];
+    $rawItems = getSavedTripItems($tripId, $userId);
+    $payload  = buildCustomPlannerPayload($rawItems, $params, 'trip');
+
+    return [
+        'mode'               => 'trip',
+        'preset_kit'         => null,
+        'saved_trip'         => [
+            'id'         => $tripId,
+            'kit_id'     => $tripRecord['kit_id'] !== null ? (int)$tripRecord['kit_id'] : 0,
+            'title'      => (string)$tripRecord['title'],
+            'notes'      => (string)$tripRecord['notes'],
+            'updated_at' => (string)$tripRecord['updated_at'],
+        ],
+        'has_unpublished'    => $payload['has_unpublished'],
+        'has_rules'          => true,
+        'slots'              => $payload['slots'],
+        'missing_categories' => [],
+        'selected_ids'       => $payload['selected_ids'],
+        'cart_ids'           => $payload['cart_ids'],
+        'owned_ids'          => $payload['owned_ids'],
+        'summary'            => $payload['summary'],
+        'chips'              => buildPlannerChips($params),
+        'title'              => (string)$tripRecord['title'],
+        'return_path'        => '/planner?trip=' . $tripId,
+    ];
+}
+
+/*
+Сборка планировщика из черновика в сессии (?draft=1): возврат гостя после входа/регистрации
+или возврат после ошибки валидации с тем же набором и отметками.
+*/
+function buildDraftPlannerKit(array $draft, array $params, ?array $existingTrip = null): array
+{
+    require_once ROOT . 'app/models/saved-trips.php';
+
+    $productIds = array_values(array_unique(array_filter(array_map('intval', $draft['product_ids'] ?? []), static fn(int $id): bool => $id > 0)));
+    $ownedMap   = array_flip(array_map('intval', $draft['owned_ids'] ?? []));
+    $rawItems   = getPublishedPlannerProductsByIds($productIds);
+
+    foreach ($rawItems as &$item) {
+        $item['already_owned'] = isset($ownedMap[(int)$item['id']]) ? 1 : 0;
+    }
+    unset($item);
+
+    $payload   = buildCustomPlannerPayload($rawItems, $params, 'draft');
+    $draftTitle = trim((string)($draft['title'] ?? ''));
+
+    return [
+        'mode'               => $existingTrip !== null ? 'trip' : 'draft',
+        'preset_kit'         => null,
+        'saved_trip'         => $existingTrip !== null ? [
+            'id'         => (int)$existingTrip['id'],
+            'kit_id'     => $existingTrip['kit_id'] !== null ? (int)$existingTrip['kit_id'] : 0,
+            'title'      => (string)$existingTrip['title'],
+            'notes'      => (string)$existingTrip['notes'],
+            'updated_at' => (string)$existingTrip['updated_at'],
+        ] : null,
+        'has_unpublished'    => count($rawItems) < count($productIds),
+        'has_rules'          => true,
+        'slots'              => $payload['slots'],
+        'missing_categories' => [],
+        'selected_ids'       => $payload['selected_ids'],
+        'cart_ids'           => $payload['cart_ids'],
+        'owned_ids'          => $payload['owned_ids'],
+        'summary'            => $payload['summary'],
+        'chips'              => buildPlannerChips($params),
+        'title'              => $draftTitle !== '' ? $draftTitle : buildPlannerKitTitle($params),
+        'return_path'        => '/planner?draft=1',
     ];
 }

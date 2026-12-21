@@ -21,6 +21,17 @@ if ($accountSection === 'orders' && isset($segments[2]) && $segments[2] !== '' &
     return;
 }
 
+if ($accountSection === 'trips' && !isset($segments[2])) {
+    require ROOT . 'app/controllers/account/trips.php';
+    return;
+}
+
+if ($accountSection === 'trips' && isset($segments[2], $segments[3]) && $segments[3] === 'delete' && !isset($segments[4])) {
+    $tripId = requireNumericId($segments[2]);
+    require ROOT . 'app/controllers/account/trip-delete.php';
+    return;
+}
+
 if ($accountSection === 'profile' && !isset($segments[2])) {
     require ROOT . 'app/controllers/account/profile.php';
     return;
