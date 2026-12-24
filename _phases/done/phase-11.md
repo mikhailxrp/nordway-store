@@ -131,32 +131,32 @@
 ## Файлы для создания
 
 **Таск 1 — Сохранение и открытие проекта**
-- [ ] `database/migrations/2026_12_20_101000_create_saved_trips.sql` (новый)
-- [ ] `config/trips.php` (новый) — лимиты
-- [ ] `app/models/saved-trips.php` (новый) — каждая выборка и правка с условием `user_id`
-- [ ] `app/validators/SavedTripValidator.php` (новый)
-- [ ] `app/services/saved-trips.php` (новый) — черновик в сессии, данные для планировщика и карточек
-- [ ] `app/controllers/planner/index.php` (новый) — под-роутер: `/planner`, `/planner/save`
-- [ ] `app/controllers/planner/save.php` (новый)
-- [ ] `config/routes.php` — `planner` → `planner/index.php`
-- [ ] `app/controllers/planner/view.php`, `app/services/planner.php`, `templates/pages/planner/view.tpl`
-- [ ] `assets/js/modules/gear-planner.js`, `assets/css/sections/planner.css`
-- [ ] `app/core/auth.php`, `app/controllers/auth/register.php`
+- [x] `database/migrations/2026_12_20_101000_create_saved_trips.sql` (новый)
+- [x] `config/trips.php` (новый) — лимиты
+- [x] `app/models/saved-trips.php` (новый) — каждая выборка и правка с условием `user_id`
+- [x] `app/validators/SavedTripValidator.php` (новый)
+- [x] `app/services/saved-trips.php` (новый) — черновик в сессии, данные для планировщика и карточек
+- [x] `app/controllers/planner/index.php` (новый) — под-роутер: `/planner`, `/planner/save`
+- [x] `app/controllers/planner/save.php` (новый)
+- [x] `config/routes.php` — `planner` → `planner/index.php`
+- [x] `app/controllers/planner/view.php`, `app/services/planner.php`, `templates/pages/planner/view.tpl`
+- [x] `assets/js/modules/gear-planner.js`, `assets/css/sections/planner.css`
+- [x] `app/core/auth.php`, `app/controllers/auth/register.php`
 
 **Таск 2 — Раздел «Мои проекты»**
-- [ ] `app/controllers/account/index.php` — `trips`, `trips/{id}/delete`
-- [ ] `app/controllers/account/trips.php`, `trip-delete.php` (новые)
-- [ ] `templates/pages/account/trips.tpl`, `templates/components/saved-trip-card.tpl` (новые)
-- [ ] `app/services/account.php`, `templates/components/account-pass.tpl` — пункт и счётчик
-- [ ] `assets/css/sections/account.css`
+- [x] `app/controllers/account/index.php` — `trips`, `trips/{id}/delete`
+- [x] `app/controllers/account/trips.php`, `trip-delete.php` (новые)
+- [x] `templates/pages/account/trips.tpl`, `templates/components/saved-trip-card.tpl` (новые)
+- [x] `app/services/account.php`, `templates/components/account-pass.tpl` — пункт и счётчик
+- [x] `assets/css/sections/account.css`
 
 **Документация (в том же таске, где появляется логика)**
-- [ ] `.docs/product/logic/saved-trips.md` (новый) + строка в таблице «Бизнес-логика» в `CLAUDE.md`
-- [ ] `.docs/product/logic/planner.md`, `customer-account.md`, `admin-auth.md`
-- [ ] `.docs/product/users.md` — матрица доступа
-- [ ] `.docs/app/database-schema.md` + `php bin/dump-schema.php`
-- [ ] `.docs/product/prototype-map.md`, `.docs/design/system/design-system.md`
-- [ ] `.docs/product/features.md`
+- [x] `.docs/product/logic/saved-trips.md` (новый) + строка в таблице «Бизнес-логика» в `CLAUDE.md`
+- [x] `.docs/product/logic/planner.md`, `customer-account.md`, `admin-auth.md`
+- [x] `.docs/product/users.md` — матрица доступа
+- [x] `.docs/app/database-schema.md` + `php bin/dump-schema.php`
+- [x] `.docs/product/prototype-map.md`, `.docs/design/system/design-system.md`
+- [x] `.docs/product/features.md`
 
 ## Что НЕ входит в фазу
 
@@ -181,16 +181,16 @@
 
 ## Definition of Done
 
-- [ ] `php migrate.php` проходит без ошибок; `schema.sql` и `database-schema.md` актуальны; удаление проекта удаляет его позиции
-- [ ] Покупатель сохраняет обычный подбор и готовый комплект с заменой и отметкой «Уже есть»; `/planner?trip={id}` восстанавливает параметры (включая бюджет и опыт), состав и отметки
-- [ ] «Обновить текущий» меняет проект, «Сохранить как новый» создаёт второй и не трогает первый
-- [ ] «Пересчитать» в открытом проекте меняет параметры, состав остаётся сохранённым
-- [ ] Гость после «Сохранить проект» возвращается к тому же набору и отметкам и через вход, и через регистрацию, затем сохраняет проект
-- [ ] Гость на `/planner?trip={id}` после входа попадает на этот же проект; возврат в `/account/…` и `/admin/…` работает как раньше, внешний адрес не принимается
-- [ ] Чужой проект нельзя открыть, обновить и удалить (404); запрос без CSRF отклоняется; администратор не видит кнопку и получает 404 на `/planner/save`
-- [ ] `/account/trips` показывает верные число позиций, вес, стоимость недостающих и бейдж; есть пустое состояние
-- [ ] «Недостающие в корзину» добавляет только неотмеченные опубликованные позиции, сумма совпадает с карточкой
-- [ ] Снятый с публикации товар помечен и не входит в расчёт и корзину
-- [ ] Планировщик без `trip`, `?kit=…` и добавление в корзину работают как после Phase 10
-- [ ] `/planner` с окном и `/account/trips` корректны на 375 / 768 / 1280 / 1440 px и в тёмной теме, 4 пункта меню кабинета помещаются, без ошибок в консоли, прошли `design-slop`
-- [ ] В `features.md` пункт «Сохранённые проекты путешествий» отмечен — *Phase 11*
+- [x] `php migrate.php` проходит без ошибок; `schema.sql` и `database-schema.md` актуальны; удаление проекта удаляет его позиции
+- [x] Покупатель сохраняет обычный подбор и готовый комплект с заменой и отметкой «Уже есть»; `/planner?trip={id}` восстанавливает параметры (включая бюджет и опыт), состав и отметки
+- [x] «Обновить текущий» меняет проект, «Сохранить как новый» создаёт второй и не трогает первый
+- [x] «Пересчитать» в открытом проекте меняет параметры, состав остаётся сохранённым
+- [x] Гость после «Сохранить проект» возвращается к тому же набору и отметкам и через вход, и через регистрацию, затем сохраняет проект
+- [x] Гость на `/planner?trip={id}` после входа попадает на этот же проект; возврат в `/account/…` и `/admin/…` работает как раньше, внешний адрес не принимается
+- [x] Чужой проект нельзя открыть, обновить и удалить (404); запрос без CSRF отклоняется; администратор не видит кнопку и получает 404 на `/planner/save`
+- [x] `/account/trips` показывает верные число позиций, вес, стоимость недостающих и бейдж; есть пустое состояние
+- [x] «Недостающие в корзину» добавляет только неотмеченные опубликованные позиции, сумма совпадает с карточкой
+- [x] Снятый с публикации товар помечен и не входит в расчёт и корзину
+- [x] Планировщик без `trip`, `?kit=…` и добавление в корзину работают как после Phase 10
+- [x] `/planner` с окном и `/account/trips` корректны на 375 / 768 / 1280 / 1440 px и в тёмной теме, 4 пункта меню кабинета помещаются, без ошибок в консоли, прошли `design-slop`
+- [x] В `features.md` пункт «Сохранённые проекты путешествий» отмечен — *Phase 11*
