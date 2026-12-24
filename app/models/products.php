@@ -7,6 +7,7 @@
 
 require_once ROOT . 'config/catalog.php';
 require_once ROOT . 'app/models/product-variants.php';
+require_once ROOT . 'app/models/related-products.php';
 
 function getAllProducts(): array
 {
@@ -584,8 +585,14 @@ function isProductSkuTaken(string $sku, int $excludeId = 0, bool $excludeOwnVari
     return $stmt->fetchColumn() !== false;
 }
 
-function createProduct(array $data, array $seasons = [], array $purposes = [], ?array $variants = null): int
-{
+// $relatedIds = null — сопутствующие товары не трогаются.
+function createProduct(
+    array $data,
+    array $seasons = [],
+    array $purposes = [],
+    ?array $variants = null,
+    ?array $relatedIds = null
+): int {
     $pdo                = getDB();
     $startedTransaction = !$pdo->inTransaction();
 
@@ -616,6 +623,10 @@ function createProduct(array $data, array $seasons = [], array $purposes = [], ?
             saveProductVariants($productId, $variants);
         }
 
+        if ($relatedIds !== null) {
+            saveRelatedProducts($productId, $relatedIds);
+        }
+
         if ($startedTransaction) {
             $pdo->commit();
         }
@@ -634,7 +645,8 @@ function updateProduct(
     array $data,
     ?array $seasons = null,
     ?array $purposes = null,
-    ?array $variants = null
+    ?array $variants = null,
+    ?array $relatedIds = null
 ): void {
     $pdo                = getDB();
     $startedTransaction = !$pdo->inTransaction();
@@ -675,6 +687,10 @@ function updateProduct(
 
         if ($variants !== null) {
             saveProductVariants($id, $variants);
+        }
+
+        if ($relatedIds !== null) {
+            saveRelatedProducts($id, $relatedIds);
         }
 
         if ($startedTransaction) {

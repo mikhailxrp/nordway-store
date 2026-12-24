@@ -39,7 +39,7 @@ $passwordHint = $hasPendingPassword
 
 				<h1 class="section__title">Почта</h1>
 				<p class="section__lede">
-					Отсюда уходят письма проекта — ссылка на сброс пароля и уведомление о смене email.
+					Отсюда уходят письма проекта — ссылка на сброс пароля, уведомление о смене email и письма о заказах.
 					Настройки хранятся в базе и задаются только здесь: в файлах проекта их нет.
 					Копия каждого письма в любом случае остаётся в <span class="data">storage/mail-log/</span>.
 				</p>
@@ -149,6 +149,18 @@ $passwordHint = $hasPendingPassword
 						$fieldHint         = $passwordHint;
 						include ROOT . 'templates/admin/components/password-field.tpl';
 						?>
+					</div>
+
+					<div class="form__row">
+						<label class="form__label" for="orders_email">Email для новых заказов</label>
+						<input class="input<?= isset($errors['orders_email']) ? ' input--error' : '' ?>" type="email" id="orders_email" name="orders_email"
+							value="<?= e((string)$input['orders_email']) ?>" inputmode="email" autocomplete="off"
+							aria-describedby="<?= isset($errors['orders_email']) ? 'orders_email-error orders_email-hint' : 'orders_email-hint' ?>"
+							<?= isset($errors['orders_email']) ? 'aria-invalid="true"' : '' ?>>
+						<p class="form__hint" id="orders_email-hint">Сюда приходит письмо о каждом новом заказе. Пустое поле — такие письма не отправляются.</p>
+						<?php if (isset($errors['orders_email'])): ?>
+							<p class="form__error" id="orders_email-error"><?= e($errors['orders_email']) ?></p>
+						<?php endif; ?>
 					</div>
 
 					<div class="form__actions">

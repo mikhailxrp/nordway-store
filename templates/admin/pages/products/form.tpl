@@ -461,6 +461,39 @@ $actionUrl   = $isEdit
 							<?php endif; ?>
 						</div>
 					</section>
+
+					<section class="admin-panel" aria-labelledby="form-related-heading">
+						<h2 class="admin-panel__title" id="form-related-heading">С этим товаром берут</h2>
+						<p class="text-small">До <?= (int)RELATED_PRODUCTS_LIMIT ?> товаров. Покупатель видит <?= (int)RELATED_PRODUCTS_SHOWN ?>: если отмечено меньше, остальные сайт подберёт сам по назначению и сезону.</p>
+
+						<fieldset class="admin-picker<?= isset($errors['related_ids']) ? ' admin-picker--error' : '' ?>"
+							<?= isset($errors['related_ids']) ? 'aria-describedby="product-related-error"' : '' ?>>
+							<legend class="sr-only">Сопутствующие товары</legend>
+							<?php if (empty($relatedGroups)): ?>
+								<p class="text-small">В каталоге пока нет других товаров.</p>
+							<?php endif; ?>
+							<?php foreach ($relatedGroups as $groupName => $groupProducts): ?>
+								<div class="admin-picker__group">
+									<p class="admin-picker__group-title"><?= e($groupName) ?></p>
+									<?php foreach ($groupProducts as $pickProduct): ?>
+										<label class="control admin-picker__item">
+											<input class="control__input" type="checkbox" name="related_ids[]"
+												value="<?= (int)$pickProduct['id'] ?>"<?= in_array((int)$pickProduct['id'], $input['related_ids'], true) ? ' checked' : '' ?>>
+											<span>
+												<?= e($pickProduct['name']) ?>
+												<?php if ((int)$pickProduct['is_published'] !== 1): ?>
+													<span class="badge badge--warning badge--sm">черновик</span>
+												<?php endif; ?>
+											</span>
+										</label>
+									<?php endforeach; ?>
+								</div>
+							<?php endforeach; ?>
+						</fieldset>
+						<?php if (isset($errors['related_ids'])): ?>
+							<span class="field__error" id="product-related-error" role="alert"><?= e($errors['related_ids']) ?></span>
+						<?php endif; ?>
+					</section>
 				</div>
 
 				<div class="admin-form-col">

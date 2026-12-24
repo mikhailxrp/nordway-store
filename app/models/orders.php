@@ -302,18 +302,25 @@ function getOrderItems(int $orderId): array
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
-function updateOrderStatus(int $id, string $status): void
+/*
+Возвращает true, если статус действительно изменился. Проверка в самом UPDATE,
+поэтому из двух одновременных запросов true получит только один.
+*/
+function updateOrderStatus(int $id, string $status): bool
 {
     $pdo  = getDB();
     $stmt = $pdo->prepare(
         'UPDATE orders
          SET status = :status,
              updated_at = datetime(\'now\')
-         WHERE id = :id'
+         WHERE id = :id AND status <> :current_status'
     );
     $stmt->bindValue(':status', $status);
+    $stmt->bindValue(':current_status', $status);
     $stmt->bindValue(':id', $id, PDO::PARAM_INT);
     $stmt->execute();
+
+    return $stmt->rowCount() > 0;
 }
 
 /*

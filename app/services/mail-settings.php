@@ -28,6 +28,7 @@ function mailSettingsMap(): array
         'mail.smtp_username'     => 'username',
         'mail.smtp_password'     => 'password',
         'mail.smtp_timeout'      => 'timeout',
+        'mail.orders_email'      => 'orders_email',
     ];
 }
 

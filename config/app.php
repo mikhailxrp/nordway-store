@@ -37,8 +37,8 @@ define('HOST', (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https'
 и письмо сброса увело бы токен на чужой домен.
 */
 
-// Название проекта — выводится в <title> и в шапке.
-define('APP_NAME', 'Новый проект');
+// Название проекта — выводится в <title>, в теме и отправителе писем.
+define('APP_NAME', 'NORDWAY');
 
 // Символ валюты для formatPrice(). Префикс APP_ обязателен: CURRENCY_SYMBOL —
 // встроенная константа PHP (nl_langinfo), define() с этим именем не срабатывает.

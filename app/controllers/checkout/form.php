@@ -4,6 +4,7 @@ require_once ROOT . 'config/shop.php';
 require_once ROOT . 'app/services/cart.php';
 require_once ROOT . 'app/models/orders.php';
 require_once ROOT . 'app/models/users.php';
+require_once ROOT . 'app/services/order-mail.php';
 require_once ROOT . 'app/validators/OrderValidator.php';
 
 $cart = getCartDetails();
@@ -70,6 +71,7 @@ if (isPost()) {
         ], JSON_UNESCAPED_UNICODE);
 
         setFlash('checkout_done', $donePayload !== false ? $donePayload : '');
+        sendNewOrderMails((int)$order['id']);
         redirectTo('checkout/done');
     }
 }

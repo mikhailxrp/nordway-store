@@ -149,6 +149,8 @@ $hasWeight       = !empty($cart['has_weight']);
 					</div>
 				<?php endif; ?>
 			</section>
+
+			<?php renderTemplate('components/related-products.tpl', ['relatedProducts' => $relatedProducts]); ?>
 		</div>
 	</main>
 

@@ -8,6 +8,7 @@
 require_once ROOT . 'app/models/products.php';
 require_once ROOT . 'app/models/product-variants.php';
 require_once ROOT . 'app/services/images.php';
+require_once ROOT . 'app/services/related-products.php';
 require_once ROOT . 'app/services/reviews.php';
 require_once ROOT . 'app/helpers/reviews.php';
 
@@ -246,4 +247,5 @@ renderTemplate('pages/product/view.tpl', [
     'specTiles'                     => $specTiles,
     'specRows'                      => $specRows,
     'descriptionParagraphs'         => $descriptionParagraphs,
+    'relatedProducts'               => getRelatedProductCards([$productId]),
 ]);

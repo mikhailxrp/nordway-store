@@ -8,6 +8,7 @@ require_once ROOT . 'app/validators/ProductValidator.php';
 require_once ROOT . 'app/validators/ProductVariantValidator.php';
 require_once ROOT . 'app/validators/ImageValidator.php';
 require_once ROOT . 'app/services/images.php';
+require_once ROOT . 'app/services/related-products.php';
 
 $product = getProductById($productId);
 requireFound($product);
@@ -57,6 +58,7 @@ $input        = [
     'is_featured'       => (string)$product['is_featured'],
     'seasons'           => getProductSeasons($productId),
     'purposes'          => getProductPurposes($productId),
+    'related_ids'       => getRelatedProductIds($productId),
 ];
 
 if (isPostTooLarge()) {
@@ -95,6 +97,7 @@ if (isPostTooLarge()) {
         'is_featured'       => isset($_POST['is_featured']) ? trim((string)$_POST['is_featured']) : '0',
         'seasons'           => $seasonsInput,
         'purposes'          => $purposesInput,
+        'related_ids'       => parseRelatedProductIds($_POST['related_ids'] ?? [], $productId),
     ];
 
     $variantRows      = parseProductVariantsPost($_POST);
@@ -193,7 +196,7 @@ if (isPostTooLarge()) {
             'duration_days'     => $input['duration_days'],
             'is_published'      => (int)$input['is_published'],
             'is_featured'       => (int)$input['is_featured'],
-        ], $input['seasons'], $input['purposes'], $variantRows);
+        ], $input['seasons'], $input['purposes'], $variantRows, $input['related_ids']);
 
         foreach ($storedFileIds as $fileId) {
             addProductImage($productId, $fileId);
@@ -220,6 +223,7 @@ renderTemplate('admin/pages/products/form.tpl', [
     'categories'        => $categories,
     'seasonsList'       => PRODUCT_SEASONS,
     'purposesList'      => PRODUCT_PURPOSES,
+    'relatedGroups'     => getRelatedProductGroups($productId),
     'images'            => $images,
     'input'             => $input,
     'errors'            => $errors,

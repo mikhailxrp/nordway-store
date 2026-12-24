@@ -56,5 +56,12 @@ function validateMailSettingsData(array $settings): array
         $errors['timeout'] = 'Таймаут — от 1 до 120 секунд';
     }
 
+    // Адрес магазина не зависит от транспорта: пустой — писем о заказах нет.
+    $ordersEmail = (string)($settings['orders_email'] ?? '');
+
+    if ($ordersEmail !== '' && filter_var($ordersEmail, FILTER_VALIDATE_EMAIL) === false) {
+        $errors['orders_email'] = 'Проверьте адрес: похоже, в нём опечатка';
+    }
+
     return $errors;
 }

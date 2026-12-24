@@ -201,6 +201,16 @@ CREATE TABLE product_purposes (
 
 CREATE INDEX idx_product_purposes_purpose ON product_purposes(purpose);
 
+CREATE TABLE product_related (
+    product_id         INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    related_product_id INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,
+    sort_order         INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (product_id, related_product_id),
+    CHECK (product_id <> related_product_id)
+);
+
+CREATE INDEX idx_product_related_related ON product_related(related_product_id);
+
 CREATE TABLE product_reviews (
     id          INTEGER PRIMARY KEY AUTOINCREMENT,
     product_id  INTEGER NOT NULL REFERENCES products(id) ON DELETE CASCADE,

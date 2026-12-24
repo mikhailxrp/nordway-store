@@ -378,6 +378,8 @@ $isFavorite      = isInFavorites((int)$product['id']);
 					</div>
 				</div>
 			</section>
+
+			<?php renderTemplate('components/related-products.tpl', ['relatedProducts' => $relatedProducts]); ?>
 		</div>
 	</main>
 

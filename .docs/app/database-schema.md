@@ -371,6 +371,20 @@ PHP с расширением GD; без него каталог пропуск�
 
 ---
 
+### `product_related` — сопутствующие товары
+
+Товары, отмеченные вручную для блока «С этим товаром берут». Связь односторонняя. Сценарий — `.docs/product/logic/related-products.md`. Миграция `2026_12_24_200000_create_product_related.sql`.
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `product_id` | INTEGER NOT NULL → `products(id)` ON DELETE CASCADE | Товар, на странице которого показан блок |
+| `related_product_id` | INTEGER NOT NULL → `products(id)` ON DELETE CASCADE | Сопутствующий товар |
+| `sort_order` | INTEGER NOT NULL DEFAULT 0 | Порядок показа |
+
+`PRIMARY KEY (product_id, related_product_id)`, `CHECK (product_id <> related_product_id)`, индекс `idx_product_related_related (related_product_id)`.
+
+---
+
 ### `orders` — заказы покупателей
 
 Заказы, оформленные покупателями (как без регистрации, так и из аккаунта) через `/checkout`. Суммы фиксируются в рублях на сервере по актуальным ценам товаров и тарифам доставки из `config/shop.php`.
@@ -587,6 +601,7 @@ users      1 ── n orders           orders.user_id              → users.id 
 orders     1 ── n order_items     order_items.order_id      → orders.id      ON DELETE CASCADE
 products   1 ── n order_items     order_items.product_id    → products.id    ON DELETE SET NULL
 products   1 ── n product_reviews product_reviews.product_id → products.id   ON DELETE CASCADE
+products   1 ── n product_related product_related.product_id, related_product_id → products.id ON DELETE CASCADE
 users      1 ── n product_reviews product_reviews.user_id    → users.id      ON DELETE CASCADE
 product_variants 1 ── n order_items order_items.variant_id  → product_variants.id ON DELETE SET NULL
 files      1 ── n posts           posts.cover_file_id       → files.id       ON DELETE SET NULL

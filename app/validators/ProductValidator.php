@@ -137,5 +137,9 @@ function validateProductData(
         }
     }
 
+    if (count($data['related_ids'] ?? []) > RELATED_PRODUCTS_LIMIT) {
+        $errors['related_ids'] = 'Можно отметить не больше ' . RELATED_PRODUCTS_LIMIT . ' товаров';
+    }
+
     return $errors;
 }

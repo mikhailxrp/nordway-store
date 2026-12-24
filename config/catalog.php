@@ -57,6 +57,15 @@ if (!defined('CATALOG_PER_PAGE')) {
     define('CATALOG_PER_PAGE', 12);
 }
 
+// Блок «С этим товаром берут»: сколько карточек видно и сколько товаров можно отметить.
+if (!defined('RELATED_PRODUCTS_SHOWN')) {
+    define('RELATED_PRODUCTS_SHOWN', 4);
+}
+
+if (!defined('RELATED_PRODUCTS_LIMIT')) {
+    define('RELATED_PRODUCTS_LIMIT', 8);
+}
+
 /*
 Справочники и границы параметров планировщика экипировки (/planner).
 Типы путешествий и сезоны совпадают с PRODUCT_PURPOSES и PRODUCT_SEASONS.

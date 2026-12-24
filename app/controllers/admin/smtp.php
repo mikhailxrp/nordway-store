@@ -43,6 +43,7 @@ if (isPost()) {
         'username'          => trim((string)($_POST['username'] ?? '')),
         'password'          => trim((string)($_POST['password'] ?? '')),
         'timeout'           => (int)trim((string)($_POST['timeout'] ?? '')),
+        'orders_email'      => trim((string)($_POST['orders_email'] ?? '')),
     ];
 
     /*
