@@ -322,6 +322,35 @@ PHP с расширением GD; без него каталог пропуск�
 
 ---
 
+### `user_favorites` — избранное покупателя
+
+Товары, отложенные в аккаунт. Список гостя и администратора живёт в сессии. Сценарий — `.docs/product/logic/favorites.md`. Миграция `2026_12_24_100000_create_user_favorites.sql`.
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `user_id` | INTEGER NOT NULL → `users(id)` ON DELETE CASCADE | Покупатель |
+| `product_id` | INTEGER NOT NULL → `products(id)` ON DELETE CASCADE | Товар каталога |
+| `created_at` | TEXT NOT NULL DEFAULT datetime('now') | Когда добавлен (UTC) |
+
+Первичный ключ `(user_id, product_id)`, индексы `idx_user_favorites_user_created (user_id, created_at)`, `idx_user_favorites_product (product_id)`.
+Порядок показа — `created_at DESC, rowid DESC`: у товаров, перенесённых одной пачкой, время совпадает. Не больше 100 строк на покупателя (`FAVORITES_LIMIT`).
+
+---
+
+### `user_compare_items` — список сравнения покупателя
+
+Список гостя и администратора живёт в сессии. Сценарий — `.docs/product/logic/compare.md`. Миграция `2026_12_24_110000_create_user_compare_items.sql`.
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `user_id` | INTEGER NOT NULL → `users(id)` ON DELETE CASCADE | Покупатель |
+| `product_id` | INTEGER NOT NULL → `products(id)` ON DELETE CASCADE | Товар каталога |
+| `sort_order` | INTEGER NOT NULL DEFAULT 0 | Порядок колонок на `/compare` |
+
+Первичный ключ `(user_id, product_id)`, индекс `idx_user_compare_items_product (product_id)`. Не больше 4 строк на покупателя (`COMPARE_LIMIT`).
+
+---
+
 ### `orders` — заказы покупателей
 
 Заказы, оформленные покупателями (как без регистрации, так и из аккаунта) через `/checkout`. Суммы фиксируются в рублях на сервере по актуальным ценам товаров и тарифам доставки из `config/shop.php`.

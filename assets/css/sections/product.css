@@ -46,6 +46,28 @@
 	z-index: 2;
 }
 
+/* Без фото нет и миниатюр — сцена занимает всю ширину галереи */
+.product-gallery__stage:only-child {
+	grid-column: 1 / -1;
+	color: var(--color-text-muted);
+}
+
+.product-gallery__wish-form {
+	position: absolute;
+	top: 0;
+	right: 0;
+	margin: 0;
+}
+
+.product-gallery__stage-action--wish:hover,
+.product-gallery__stage-action--wish[aria-pressed="true"] {
+	color: var(--color-accent-text);
+}
+
+.product-gallery__stage-action--wish[aria-pressed="true"] .icon {
+	fill: currentColor;
+}
+
 .product-gallery__stage-img {
 	width: 100%;
 	height: 100%;

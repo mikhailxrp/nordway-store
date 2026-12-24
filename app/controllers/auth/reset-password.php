@@ -7,6 +7,7 @@
 */
 
 require ROOT . 'app/services/password-reset.php';
+require ROOT . 'app/services/guest-lists.php';
 require ROOT . 'app/validators/AuthValidator.php';
 
 $resetToken    = (string)($segments[1] ?? '');
@@ -30,12 +31,14 @@ if ($passwordReset !== false && isPost()) {
         requireFound($user);
 
         loginUser($user);
+        $compareNotice = buildCompareMergeNotice(mergeGuestListsIntoAccount());
+
         if (isAdmin()) {
             setFlash('success', 'Пароль изменён. Вы вошли в панель управления');
             redirectTo('admin');
         }
 
-        setFlash('success', 'Пароль изменён. Вы вошли в личный кабинет');
+        setFlash('success', trim('Пароль изменён. Вы вошли в личный кабинет. ' . $compareNotice));
         redirectTo('account');
     }
 }

@@ -5,6 +5,7 @@
 $product['discount_percent'] и $product['meta_line'].
 */
 require_once ROOT . 'app/services/compare.php';
+require_once ROOT . 'app/services/favorites.php';
 
 $productUrl     = HOST . 'product/' . $product['slug'];
 $requestUri     = (string)($_SERVER['REQUEST_URI'] ?? '/catalog');
@@ -13,6 +14,7 @@ $returnQuery    = (string)(parse_url($requestUri, PHP_URL_QUERY) ?? '');
 $returnTo       = $returnQuery !== '' ? $returnPath . '?' . $returnQuery : $returnPath;
 $isHit          = !empty($product['is_featured']);
 $isCompared     = isInCompare((int)$product['id']);
+$isFavorite     = isInFavorites((int)$product['id']);
 $headingTagName = ($cardHeadingTag ?? 'h2') === 'h3' ? 'h3' : 'h2';
 ?>
 <article class="product-card">
@@ -46,6 +48,19 @@ $headingTagName = ($cardHeadingTag ?? 'h2') === 'h3' ? 'h3' : 'h2';
 			</div>
 		<?php endif; ?>
 		<div class="product-card__tools">
+			<form class="product-card__tool-form" method="post" action="<?= HOST ?>favorites/<?= $isFavorite ? 'remove' : 'add' ?>">
+				<?= csrfField() ?>
+				<input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>">
+				<input type="hidden" name="return_to" value="<?= e($returnTo) ?>">
+				<button class="product-card__icon-btn product-card__icon-btn--wish<?= $isFavorite ? ' is-active' : '' ?>"
+					type="submit"
+					aria-pressed="<?= $isFavorite ? 'true' : 'false' ?>"
+					aria-label="<?= e(($isFavorite ? 'Убрать из избранного: ' : 'В избранное: ') . $product['name']) ?>">
+					<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+						<path d="M12 20.5s-7-4.5-9-8.5C1.5 9 3.5 5.5 7 5.5c2 0 3.7 1.1 5 2.8 1.3-1.7 3-2.8 5-2.8 3.5 0 5.5 3.5 4 6.5-2 4-9 8.5-9 8.5z"></path>
+					</svg>
+				</button>
+			</form>
 			<form class="product-card__tool-form" method="post" action="<?= HOST ?>compare/<?= $isCompared ? 'remove' : 'add' ?>">
 				<?= csrfField() ?>
 				<input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>">

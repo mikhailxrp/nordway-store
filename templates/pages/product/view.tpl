@@ -1,5 +1,6 @@
 <?php
 require_once ROOT . 'app/services/compare.php';
+require_once ROOT . 'app/services/favorites.php';
 
 $pageTitle       = $product['name'] . ' — NORDWAY';
 $pageDescription = $product['short_description'] !== ''
@@ -7,6 +8,7 @@ $pageDescription = $product['short_description'] !== ''
 	: $product['name'] . ' в каталоге туристического снаряжения NORDWAY.';
 $primaryImage    = $images[0] ?? null;
 $isCompared      = isInCompare((int)$product['id']);
+$isFavorite      = isInFavorites((int)$product['id']);
 ?>
 <!DOCTYPE html>
 <html lang="ru">
@@ -103,6 +105,19 @@ $isCompared      = isInCompare((int)$product['id']);
 								<p class="product-gallery__stage-caption">Фотографии товара появятся позже</p>
 							</div>
 						<?php endif; ?>
+						<form class="product-gallery__wish-form" method="post" action="<?= HOST ?>favorites/<?= $isFavorite ? 'remove' : 'add' ?>">
+							<?= csrfField() ?>
+							<input type="hidden" name="product_id" value="<?= (int)$product['id'] ?>">
+							<input type="hidden" name="return_to" value="/product/<?= e($product['slug']) ?>">
+							<button class="product-gallery__stage-action product-gallery__stage-action--wish"
+								type="submit"
+								aria-pressed="<?= $isFavorite ? 'true' : 'false' ?>"
+								aria-label="<?= e(($isFavorite ? 'Убрать из избранного: ' : 'В избранное: ') . $product['name']) ?>">
+								<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+									<path d="M12 20.5s-7-4.5-9-8.5C1.5 9 3.5 5.5 7 5.5c2 0 3.7 1.1 5 2.8 1.3-1.7 3-2.8 5-2.8 3.5 0 5.5 3.5 4 6.5-2 4-9 8.5-9 8.5z"></path>
+								</svg>
+							</button>
+						</form>
 					</div>
 				</div>
 

@@ -480,6 +480,7 @@ function getPublishedProductsByIds(array $ids): array
         'SELECT products.id, products.category_id, products.name, products.slug, products.sku,
                 products.price, products.old_price, products.weight_g, products.volume_l,
                 products.material, products.waterproof_mm, products.duration_days,
+                products.is_featured,
                 categories.name AS category_name, categories.slug AS category_slug,
                 (
                     SELECT files.variants
@@ -514,6 +515,33 @@ function getPublishedProductsByIds(array $ids): array
     }
 
     return $byId;
+}
+
+/*
+Оставляет из списка ID только товары, которые есть в базе (по умолчанию —
+только опубликованные). Порядок сохраняется.
+*/
+function filterAvailableProductIds(array $ids, bool $onlyPublished = true): array
+{
+    $cleanIds = array_values(array_unique(array_map('intval', $ids)));
+    if ($cleanIds === []) {
+        return [];
+    }
+
+    $placeholders = implode(', ', array_fill(0, count($cleanIds), '?'));
+    $stmt         = getDB()->prepare(
+        'SELECT id FROM products WHERE id IN (' . $placeholders . ')'
+        . ($onlyPublished ? ' AND is_published = 1' : '')
+    );
+
+    foreach ($cleanIds as $index => $id) {
+        $stmt->bindValue($index + 1, $id, PDO::PARAM_INT);
+    }
+    $stmt->execute();
+
+    $foundIds = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+
+    return array_values(array_intersect($cleanIds, $foundIds));
 }
 
 function getProductBySku(string $sku): array|false

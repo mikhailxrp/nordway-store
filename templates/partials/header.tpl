@@ -1,6 +1,7 @@
 <?php
 require_once ROOT . 'app/services/cart.php';
 require_once ROOT . 'app/services/compare.php';
+require_once ROOT . 'app/services/favorites.php';
 
 $publicPath           = trim((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
 $publicSection        = explode('/', $publicPath)[0] ?? '';
@@ -9,6 +10,7 @@ $isPlannerNav         = in_array($publicSection, ['planner', 'compare'], true);
 $isProfileNav         = in_array($publicSection, ['account', 'login', 'register', 'forgot-password', 'reset-password'], true);
 $cartCount            = getCartTotalCount();
 $compareCount         = getCompareCount();
+$favoritesCount       = getFavoritesCount();
 $navCategories        = getStoreNavCategories();
 $totalPublishedCount  = getStorePublishedProductsCount();
 $hasAvailableKits     = hasStoreAvailableKits();
@@ -122,6 +124,17 @@ $flashError           = getFlash('error');
 					</svg>
 				</button>
 
+				<a class="store-header__icon-action store-header__action-desktop store-header__action-favorites"
+					href="<?= HOST ?>favorites"
+					aria-label="Избранное<?= $favoritesCount > 0 ? ', товаров: ' . (int)$favoritesCount : '' ?>"<?= $publicSection === 'favorites' ? ' aria-current="page"' : '' ?>>
+					<svg class="icon icon--md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+						<path d="M12 20.5s-7-4.5-9-8.5C1.5 9 3.5 5.5 7 5.5c2 0 3.7 1.1 5 2.8 1.3-1.7 3-2.8 5-2.8 3.5 0 5.5 3.5 4 6.5-2 4-9 8.5-9 8.5z"></path>
+					</svg>
+					<?php if ($favoritesCount > 0): ?>
+						<span class="counter-badge store-header__badge<?= $favoritesCount > 99 ? ' store-header__badge--wide' : '' ?>"><?= (int)$favoritesCount ?></span>
+					<?php endif; ?>
+				</a>
+
 				<a class="store-header__icon-action store-header__action-desktop"
 					href="<?= HOST ?>compare"
 					aria-label="Сравнение<?= $compareCount > 0 ? ', товаров: ' . (int)$compareCount : '' ?>"<?= $publicSection === 'compare' ? ' aria-current="page"' : '' ?>>
@@ -205,6 +218,7 @@ $flashError           = getFlash('error');
 					<li><a class="mobile-nav__link" href="<?= HOST ?>#expert-kits">Готовые комплекты</a></li>
 				<?php endif; ?>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>journal"<?= $publicSection === 'journal' ? ' aria-current="page"' : '' ?>>Журнал</a></li>
+				<li><a class="mobile-nav__link" href="<?= HOST ?>favorites"<?= $publicSection === 'favorites' ? ' aria-current="page"' : '' ?>>Избранное<?= $favoritesCount > 0 ? ' (' . (int)$favoritesCount . ')' : '' ?></a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>compare"<?= $publicSection === 'compare' ? ' aria-current="page"' : '' ?>>Сравнение<?= $compareCount > 0 ? ' (' . (int)$compareCount . ')' : '' ?></a></li>
 				<li><a class="mobile-nav__link" href="<?= HOST ?>cart"<?= $publicSection === 'cart' ? ' aria-current="page"' : '' ?>>Корзина<?= $cartCount > 0 ? ' (' . (int)$cartCount . ')' : '' ?></a></li>
 				<li><a class="mobile-nav__link" href="<?= e($profileLink['url']) ?>"<?= $isProfileNav ? ' aria-current="page"' : '' ?>><?= e($profileLink['label']) ?></a></li>

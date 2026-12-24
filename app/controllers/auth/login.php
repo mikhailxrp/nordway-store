@@ -6,6 +6,7 @@
 */
 
 require ROOT . 'app/services/login.php';
+require ROOT . 'app/services/guest-lists.php';
 require ROOT . 'app/validators/AuthValidator.php';
 
 if (isLoggedIn()) {
@@ -36,6 +37,12 @@ if (isPost()) {
 
         if ($user !== false) {
             loginUser($user);
+
+            $compareNotice = buildCompareMergeNotice(mergeGuestListsIntoAccount());
+            if ($compareNotice !== '') {
+                setFlash('success', $compareNotice);
+            }
+
             redirectTo(pullAuthReturnPath(isAdmin() ? 'admin' : 'account'));
         }
 

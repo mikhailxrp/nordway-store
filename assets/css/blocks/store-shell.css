@@ -72,8 +72,9 @@
 	}
 }
 
+/* До 559px шесть кнопок по 44px помещаются только вплотную */
 .store-header--page .store-header__actions {
-	@media (max-width: 420px) {
+	@media (max-width: 559px) {
 		gap: 2px;
 	}
 

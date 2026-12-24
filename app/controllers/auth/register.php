@@ -6,6 +6,7 @@
 */
 
 require ROOT . 'app/models/users.php';
+require ROOT . 'app/services/guest-lists.php';
 require ROOT . 'app/validators/AuthValidator.php';
 
 if (isLoggedIn()) {
@@ -56,7 +57,8 @@ if (isPost()) {
         requireFound($user);
 
         loginUser($user);
-        setFlash('success', 'Аккаунт создан. Добро пожаловать в NORDWAY!');
+        $compareNotice = buildCompareMergeNotice(mergeGuestListsIntoAccount());
+        setFlash('success', trim('Аккаунт создан. Добро пожаловать в NORDWAY! ' . $compareNotice));
         redirectTo(pullAuthReturnPath('account'));
     }
 }

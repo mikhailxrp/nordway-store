@@ -45,11 +45,11 @@
 - `/journal/{slug}` — `.article-head` (бейдж рубрики-ссылка, дата, время чтения, `<h1>`, анонс), `.article-cover` (12:5, на `≤ 639px` 16:9), `.article-layout` (текст `.article-body` ~68ch + закреплённая колонка `.article-gear` 280–340px, на `≤ 1023px` — под текстом), врезка `.article-tip` с горным знаком NORDWAY, строки товаров `.article-gear__item` (вместо `.product-card--compact` — компактнее для узкой колонки), «Читайте также» — `.home-journal`.
 - `/admin/blog` и форма статьи переведены на каркас `.admin-shell` по образцу `admin/products.html` и `admin/product-form.html`; новые блоки формы — `.admin-markup-hint` (подсказка по разметке текста) и `.admin-picker` (выбор товаров по категориям).
 - Форма `.planner-widget__form` отправляет GET на `/planner` с именами полей планировщика `trip_type`, `season`, `duration`, `budget` (вместо `trip`/`days` прототипа) и значениями из `config/catalog.php` (`roadtrip` вместо `overland`); 4 карточки `.activity-card` ведут на `/planner?trip_type=trekking|camping|mountain|roadtrip`.
-- В секции бестселлеров для товаров с активными вариантами выводится цена «от N ₽» и ссылка «Выбрать» в карточку товара; на каждой карточке доступна кнопка сравнения (`.product-card__icon-btn`, POST `/compare/add` / `/compare/remove`).
+- В секции бестселлеров для товаров с активными вариантами выводится цена «от N ₽» и ссылка «Выбрать» в карточку товара; на каждой карточке доступны сердце избранного (POST `/favorites/add` / `/favorites/remove`, Phase 12) и под ним кнопка сравнения (`.product-card__icon-btn`, POST `/compare/add` / `/compare/remove`).
 - Общие шапка (`templates/partials/header.tpl`) и подвал (`templates/partials/footer.tpl`) в Phase 8:
   - в шапке два дропдауна (`[data-dropdown]`): «Каталог» (Весь каталог + 6 категорий из БД со счётчиками опубликованных товаров) и «Экипировка» (Умный планировщик, Подбор по маршруту → `/#activities`, Сравнение); ссылки «Журнал», «Готовые комплекты» и «Админка» не выводятся;
-  - в блоке действий шапки: поиск (`.store-header__search-panel`), тема, сравнение со счётчиком, иконка профиля (SVG из `prototypes/ui/app-components.html`, `site_header`: гость → `/login`, покупатель → `/account`, админ → `/admin`), корзина, бургер;
-  - в мобильном меню (`.mobile-nav`): Главная, Каталог, Умный планировщик, Сравнение, Корзина, Вход/Личный кабинет/Панель управления, внизу — кнопка «Переключить тему» и CTA «Собрать экипировку» → `/planner`;
+  - в блоке действий шапки: поиск (`.store-header__search-panel`), тема, избранное со счётчиком → `/favorites` (Phase 12, на `≤ 559px` скрыто), сравнение со счётчиком, иконка профиля (SVG из `prototypes/ui/app-components.html`, `site_header`: гость → `/login`, покупатель → `/account`, админ → `/admin`), корзина, бургер;
+  - в мобильном меню (`.mobile-nav`): Главная, Каталог, Умный планировщик, Избранное, Сравнение, Корзина, Вход/Личный кабинет/Панель управления, внизу — кнопка «Переключить тему» и CTA «Собрать экипировку» → `/planner`;
   - в подвале: бренд и слоган (без соцсетей VK/TG/YT), 4 колонки ссылок («Каталог», «Экипировка», «Покупателям», «О компании») и нижние юридические ссылки (`/pages/privacy-policy`, `/pages/terms-of-use`); ссылки «Панель управления» в подвале нет.
 
 ---
@@ -80,11 +80,11 @@
 
 **Отличия реализации (Phase 4, Phase 6, Phase 7, `/catalog`, `/catalog/{slug}`):**
 - Поиск, фильтрация и сортировка выполняются на сервере через `<form method="get">` (`q`, `price_max`, `weight_max`, `volume_max`, `season[]`, `purpose[]`, `sort`, `page`); поверх этого `catalog-filters.js` обеспечивает мобильный drawer и плавное прогрессивное обновление HTML через `fetch` + `history.pushState` с сохранением и синхронизацией `q` (при отключённом JS работают обычные ссылки и `<noscript>` кнопка «Показать»). В Phase 6 добавлен слайдер «Объём до» (`volume_max`, по образцу «Вес до», скрывается в категориях без диапазона объёмов). В Phase 7 включены панель поиска в шапке (`.store-header__search-panel`), заголовок «Результаты по запросу «…»», чип «Поиск: …» и пустое состояние со ссылкой «Сбросить поиск».
-- Для товаров с активными вариантами карточка `.product-card` показывает «от N ₽» и ссылку «Выбрать» в `/product/{slug}` вместо формы «В корзину». На всех карточках выводится кнопка сравнения `.product-card__icon-btn` (`POST /compare/add` / `/compare/remove`, без демо-атрибута `data-compare-toggle`).
+- Для товаров с активными вариантами карточка `.product-card` показывает «от N ₽» и ссылку «Выбрать» в `/product/{slug}` вместо формы «В корзину». На всех карточках выводится кнопка сравнения `.product-card__icon-btn` (`POST /compare/add` / `/compare/remove`, без демо-атрибута `data-compare-toggle`), над ней — сердце `.product-card__icon-btn--wish` (`POST /favorites/add` / `/favorites/remove`, без демо-атрибута `data-wishlist-toggle`).
 - Сезонов 4 (`spring` Весна, `summer` Лето, `autumn` Осень, `winter` Зима) вместо 3 в прототипе; назначений 4 (добавлено `roadtrip` «Автопутешествие»).
 - Сортировка: `new` (Сначала новинки), `price_asc`, `price_desc`, `weight_asc` (без «по популярности» и «по рейтингу»).
 - Категории в сайдбаре — ссылки на `/catalog` и `/catalog/{slug}` с сохранением фильтров, поиска и сортировки; чипы — ссылки, снимающие отдельное значение.
-- Блоки прототипа, не входящие в текущие фазы, не выводятся: тумблер «Только в наличии», избранное и статус «Нет в наличии» на карточках. Плашка `.catalog-planner-cta` включена в Phase 5 и ведёт на `/planner`.
+- Блоки прототипа, не входящие в текущие фазы, не выводятся: тумблер «Только в наличии» и статус «Нет в наличии» на карточках. Плашка `.catalog-planner-cta` включена в Phase 5 и ведёт на `/planner`.
 
 ---
 
@@ -120,7 +120,8 @@
 - Данные активных вариантов передаются в `<script type="application/json" data-product-variants>`, а не через `data-*` на кнопках; `product-page.js` подбирает вариант по паре `(size_label, color_name)`, обновляет цену, скидку, артикул, вес, объём и скрытое `variant_id`, помечая недоступные сочетания `aria-disabled="true"`.
 - Цвета образцов `.swatch-thumbs__preview--custom` задаются через `style="--swatch-color: …"` из `color_hex` (со светлым модификатором `--light` при высокой яркости цвета), а не фиксированными классами; пустое измерение скрывается.
 - В Phase 7 включена строка `.product-buy-box__secondary-row` с формой «Сравнить модель» / «Убрать из сравнения» (и ссылкой «Перейти к сравнению» при активном состоянии).
-- Блоки прототипа, не входящие в базовый функционал, не выводятся: рейтинг/отзывы, «Купить в 1 клик», избранное, статус наличия, промо-баннер серии и кросс-селл.
+- Блоки прототипа, не входящие в базовый функционал, не выводятся: рейтинг/отзывы, «Купить в 1 клик», статус наличия, промо-баннер серии и кросс-селл.
+- В Phase 12 включено сердце в галерее `.product-gallery__stage-action--wish` — форма `POST /favorites/add` / `/favorites/remove`; выводится и у товара без фото.
 
 ---
 
@@ -160,7 +161,7 @@
 
 ### Сравнение товаров — без отдельного HTML-прототипа (Phase 7, `/compare`)
 
-**Назначение:** сопоставление до 4 выбранных моделей снаряжения из сессии по цене, категории, весу, объёму, материалу, водозащите, сезонности и назначению с подсветкой отличий и переходом к покупке.
+**Назначение:** сопоставление до 4 выбранных моделей снаряжения (из аккаунта покупателя или сессии гостя) по цене, категории, весу, объёму, материалу, водозащите, сезонности и назначению с подсветкой отличий и переходом к покупке.
 
 **Основа вёрстки:** компонент `product_comparison_table` из `prototypes/ui/app-components.html` (`#product-comparison-table`: `.table-scroll`, `.table.comparison-table`, `.comparison-table__diff`, `.toggle`) в каркасе `.store-header--page` / `.page-breadcrumbs` / `.store-footer--page`, пустое состояние `.catalog-empty` и секционные стили `assets/css/sections/compare.css`.
 
@@ -169,6 +170,19 @@
 - → `POST /cart/add` (возврат на `/compare`) — кнопка «В корзину» для простых товаров
 - → `POST /compare/remove`, `POST /compare/clear` — удаление модели и очистка списка
 - → `/catalog` — ссылка в пустом состоянии и кнопка «Добавить модель из каталога» при `< 4` товарах
+
+---
+
+### Избранное — без отдельного HTML-прототипа (Phase 12, `/favorites`)
+
+**Назначение:** товары, отложенные покупателем или гостем, новые сверху.
+
+**Основа вёрстки:** каркас `.store-header--page` / `.page-breadcrumbs` / `.store-footer--page`, заголовок `.favorites-head` по образцу `.compare-head`, сетка `.products-grid`, карточки `templates/components/product-card.tpl`, пустое состояние `.catalog-empty`, стили `assets/css/sections/favorites.css`.
+
+**Переходы:**
+- → `/product/{slug}` — фото, название, кнопка «Выбрать» для товаров с вариантами
+- → `POST /cart/add`, `POST /favorites/remove` (возврат на `/favorites`)
+- → `/catalog` — ссылка в пустом состоянии
 
 ---
 
@@ -310,6 +324,7 @@
 - `product.css` — секции `prototypes/product.html` (`.product-hero`, `.series-banner--photo`, `.product-details-grid`, `.product-specs-dl`, `.product-delivery-grid`)
 - `planner.css` — секции `prototypes/planner.html` (`.planner-workspace`, `.planner-pill`, `.kit-config__legend`, `.kit-config__item--media`, `.alt-picker-list`)
 - `compare.css` — секция страницы сравнения `/compare` (`.compare-page`, `.compare-head`, `.compare-board`, `.compare-table`, `.compare-product`) и активные состояния кнопок сравнения на карточках и в `.product-buy-box__secondary-row`
+- `favorites.css` — страница избранного `/favorites` (`.favorites-page`, `.favorites-head`), заливка сердца `.product-card__icon-btn--wish[aria-pressed="true"]` и сердце в шапке `.store-header__action-favorites`
 - `account.css` — доработки auth-форм в split-screen макете (`.auth-card__bottom`, `.auth-card__back-link`) и секции личного кабинета покупателя (`.account-layout`, `.account-pass`, `.account-main`, `.account-route`, `.account-panel`, `.account-profile-form`, `.account-facts`, `.account-orders-table`, `.account-order-layout`, `.account-form-card`)
 
 ---

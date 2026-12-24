@@ -1,0 +1,48 @@
+/*
+Страница избранного (/favorites) и заливка сердца у добавленных товаров.
+Сетка — .products-grid, карточки — .product-card, пустое состояние — .catalog-empty.
+*/
+
+.favorites-page {
+	padding-bottom: var(--space-12);
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-6);
+}
+
+.favorites-head {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--space-2) var(--space-4);
+	padding-bottom: var(--space-5);
+	border-bottom: 1px solid var(--color-border);
+}
+
+.favorites-head__title {
+	margin: 0;
+}
+
+.favorites-head__count {
+	font-size: var(--text-sm);
+	color: var(--color-text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+/* Седьмая иконка не помещается в шапку до 545px: там избранное — в .mobile-nav */
+.store-header__action-favorites {
+	@media (max-width: 559px) {
+		display: none;
+	}
+}
+
+/* Три цифры сдвинуты к углу, чтобы не закрывать сердце */
+.store-header__badge--wide {
+	top: -2px;
+	right: -4px;
+}
+
+/* Состояние видно по заливке контура, а не только по цвету */
+.product-card__icon-btn--wish[aria-pressed="true"] .icon {
+	fill: currentColor;
+}

@@ -61,6 +61,7 @@ $footerAccountLabel = (isLoggedIn() && !isAdmin()) ? 'Личный кабине�
 				<h2 class="store-footer__col-title">Покупателям</h2>
 				<ul class="store-footer__list">
 					<li><a class="store-footer__link" href="<?= e($footerAccountUrl) ?>"><?= e($footerAccountLabel) ?></a></li>
+					<li><a class="store-footer__link" href="<?= HOST ?>favorites">Избранное</a></li>
 					<li><a class="store-footer__link" href="<?= HOST ?>cart">Корзина</a></li>
 					<li><a class="store-footer__link" href="<?= HOST ?>pages/delivery">Доставка и оплата</a></li>
 					<li><a class="store-footer__link" href="<?= HOST ?>pages/warranty">Гарантия и возврат</a></li>

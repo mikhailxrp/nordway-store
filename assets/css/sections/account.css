@@ -287,12 +287,25 @@
 
 	@media (max-width: 959px) {
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(5, minmax(0, 1fr));
 		gap: var(--space-2);
 	}
 
+	/* 5 пунктов в два ряда без дыры: 3 + 2 */
 	@media (max-width: 479px) {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
+		grid-template-columns: repeat(6, minmax(0, 1fr));
+	}
+}
+
+.account-pass__nav-item {
+	@media (max-width: 479px) {
+		grid-column: span 2;
+	}
+}
+
+.account-pass__nav-item:nth-child(n + 4) {
+	@media (max-width: 479px) {
+		grid-column: span 3;
 	}
 }
 
