@@ -63,6 +63,7 @@ base → layouts → blocks → sections → utils.
 @import "./blocks/log-table.css";
 @import "./blocks/log-filter.css";
 @import "./blocks/log-entry.css";
+@import "./blocks/rating-input.css";
 
 /* Sections */
 @import "./sections/hero.css";

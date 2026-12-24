@@ -12,6 +12,8 @@ require_once ROOT . 'config/journal.php';
 require_once ROOT . 'app/models/posts.php';
 require_once ROOT . 'app/services/kits.php';
 require_once ROOT . 'app/services/images.php';
+require_once ROOT . 'app/services/reviews.php';
+require_once ROOT . 'app/helpers/reviews.php';
 
 const HOME_CATEGORIES_LIMIT = 6;
 const HOME_FEATURED_LIMIT   = 4;
@@ -24,7 +26,7 @@ foreach ($categories as &$category) {
 }
 unset($category);
 
-$featuredProducts = getFeaturedProducts(HOME_FEATURED_LIMIT);
+$featuredProducts = attachProductRatings(getFeaturedProducts(HOME_FEATURED_LIMIT));
 
 foreach ($featuredProducts as &$product) {
     $product['cover'] = getImageVariant($product['cover_variants'], 'card');

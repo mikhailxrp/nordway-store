@@ -1,5 +1,5 @@
 <?php
-// Боковая навигация админ-панели NORDWAY. Ожидает переменную $adminSection из header.tpl.
+// Боковая навигация админ-панели NORDWAY. Ожидает $adminSection и $pendingReviewsCount из header.tpl.
 ?>
 <div class="admin-sidebar__backdrop" data-admin-backdrop hidden></div>
 
@@ -44,6 +44,17 @@
 				</svg>
 				<span>Заказы</span>
 			</span>
+		</a>
+		<a class="admin-sidebar__link" href="<?= HOST ?>admin/reviews"<?= $adminSection === 'reviews' ? ' aria-current="page"' : '' ?>>
+			<span class="admin-sidebar__link-main">
+				<svg class="icon icon--sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true" focusable="false">
+					<path d="M4 5h16v11H10l-5 4v-4H4zM8 9h8M8 12h5"></path>
+				</svg>
+				<span>Отзывы</span>
+			</span>
+			<?php if ($pendingReviewsCount > 0): ?>
+				<span class="counter-badge"><?= (int)$pendingReviewsCount ?><span class="sr-only"> на проверке</span></span>
+			<?php endif; ?>
 		</a>
 		<a class="admin-sidebar__link" href="<?= HOST ?>admin/planner"<?= $adminSection === 'planner' ? ' aria-current="page"' : '' ?>>
 			<span class="admin-sidebar__link-main">

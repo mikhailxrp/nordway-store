@@ -4,6 +4,8 @@ require_once ROOT . 'config/catalog.php';
 require_once ROOT . 'app/models/categories.php';
 require_once ROOT . 'app/models/products.php';
 require_once ROOT . 'app/services/images.php';
+require_once ROOT . 'app/services/reviews.php';
+require_once ROOT . 'app/helpers/reviews.php';
 require_once ROOT . 'app/helpers/catalog.php';
 
 $categories          = getCategoriesWithPublishedCount();
@@ -40,7 +42,7 @@ if ($filters['page'] > $totalPages) {
 }
 
 $offset   = ($filters['page'] - 1) * CATALOG_PER_PAGE;
-$products = findPublishedProducts($queryFilters, CATALOG_PER_PAGE, $offset);
+$products = attachProductRatings(findPublishedProducts($queryFilters, CATALOG_PER_PAGE, $offset));
 
 foreach ($products as &$product) {
     $product['cover'] = getImageVariant($product['cover_variants'], 'card');

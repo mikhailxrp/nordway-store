@@ -125,6 +125,15 @@ $isFavorite      = isInFavorites((int)$product['id']);
 					<div>
 						<h1 class="product-buy-box__title"><?= e($product['name']) ?></h1>
 						<div class="product-buy-box__meta">
+							<?php if ($ratingSummary !== null): ?>
+								<a class="product-card__rating product-buy-box__rating" href="#panel-reviews" data-tab-open="tab-reviews">
+									<?php
+									$ratingValue = $ratingSummary['average'];
+									include ROOT . 'templates/components/rating-stars.tpl';
+									?>
+									<span><span class="sr-only">Рейтинг </span><?= e(formatRating($ratingSummary['average'])) ?> (<?= e(formatReviewsCount($ratingSummary['count'])) ?>)</span>
+								</a>
+							<?php endif; ?>
 							<span class="data">Артикул: <span data-product-sku><?= e($displaySku) ?></span></span>
 						</div>
 					</div>
@@ -270,11 +279,12 @@ $isFavorite      = isInFavorites((int)$product['id']);
 				<h2 class="sr-only" id="product-tabs-heading">Подробная информация о товаре</h2>
 				<div class="tabs tabs--underline" data-tabs>
 					<div class="tabs__list" role="tablist" aria-label="Разделы описания товара">
-						<button class="tabs__tab" type="button" role="tab" id="tab-desc" aria-controls="panel-desc" aria-selected="true">Описание</button>
+						<button class="tabs__tab" type="button" role="tab" id="tab-desc" aria-controls="panel-desc" aria-selected="<?= $showAllReviews ? 'false' : 'true' ?>"<?= $showAllReviews ? ' tabindex="-1"' : '' ?>>Описание</button>
 						<button class="tabs__tab" type="button" role="tab" id="tab-specs" aria-controls="panel-specs" aria-selected="false" tabindex="-1">Характеристики</button>
+						<button class="tabs__tab" type="button" role="tab" id="tab-reviews" aria-controls="panel-reviews" aria-selected="<?= $showAllReviews ? 'true' : 'false' ?>"<?= $showAllReviews ? '' : ' tabindex="-1"' ?>>Отзывы<?= $ratingSummary !== null ? ' (' . (int)$ratingSummary['count'] . ')' : '' ?></button>
 					</div>
 
-					<div class="tabs__panel is-active" role="tabpanel" id="panel-desc" aria-labelledby="tab-desc">
+					<div class="tabs__panel<?= $showAllReviews ? '' : ' is-active' ?>" role="tabpanel" id="panel-desc" aria-labelledby="tab-desc"<?= $showAllReviews ? ' hidden' : '' ?>>
 						<div class="product-details-grid">
 							<div>
 								<?php if (!empty($descriptionParagraphs)): ?>
@@ -287,6 +297,40 @@ $isFavorite      = isInFavorites((int)$product['id']);
 									<p>Подробное описание этого товара скоро появится.</p>
 								<?php endif; ?>
 							</div>
+
+							<?php if ($ratingSummary !== null): ?>
+								<div class="reviews-summary">
+									<div class="reviews-summary__top">
+										<div>
+											<h3>Рейтинг и отзывы</h3>
+											<div class="reviews-summary__score"><?= e(formatRating($ratingSummary['average'])) ?> из 5</div>
+											<div class="product-card__rating">
+												<?php
+												$ratingValue = $ratingSummary['average'];
+												include ROOT . 'templates/components/rating-stars.tpl';
+												?>
+												<span><?= e(formatReviewsCount($ratingSummary['count'])) ?></span>
+											</div>
+										</div>
+
+										<ul class="reviews-summary__bars" aria-label="Распределение оценок">
+											<?php foreach ($ratingSummary['bars'] as $bar): ?>
+												<li class="reviews-summary__bar-row">
+													<span class="product-card__rating"><span class="sr-only">Оценка </span><?= (int)$bar['rating'] ?> <svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"></path></svg></span>
+													<div class="reviews-summary__bar-track"><div class="reviews-summary__bar-fill" style="--bar-value: <?= (int)$bar['percent'] ?>%"></div></div>
+													<span><?= (int)$bar['percent'] ?>%</span>
+												</li>
+											<?php endforeach; ?>
+										</ul>
+									</div>
+
+									<?php
+									$reviewCard = $reviewCards[0];
+									include ROOT . 'templates/components/review-card.tpl';
+									?>
+									<a class="reviews-summary__link" href="#panel-reviews" data-tab-open="tab-reviews">Читать отзывы</a>
+								</div>
+							<?php endif; ?>
 						</div>
 					</div>
 
@@ -299,6 +343,38 @@ $isFavorite      = isInFavorites((int)$product['id']);
 								</div>
 							<?php endforeach; ?>
 						</dl>
+					</div>
+
+					<div class="tabs__panel<?= $showAllReviews ? ' is-active' : '' ?>" role="tabpanel" id="panel-reviews" aria-labelledby="tab-reviews"<?= $showAllReviews ? '' : ' hidden' ?>>
+						<div class="product-reviews">
+							<div class="product-reviews__intro">
+								<?php if ($ratingSummary === null): ?>
+									<p class="product-reviews__empty">У этого товара пока нет отзывов.</p>
+								<?php endif; ?>
+								<?php if ($canReview): ?>
+									<div class="product-reviews__own">
+										<a class="btn btn--secondary" href="<?= HOST ?>account/reviews/<?= (int)$product['id'] ?>"><?= $ownReviewStatus !== null ? 'Мой отзыв' : 'Оставить отзыв' ?></a>
+										<?php if ($ownReviewStatus !== null): ?>
+											<span class="badge <?= e($ownReviewStatus['badge']) ?>"><?= e($ownReviewStatus['label']) ?></span>
+										<?php endif; ?>
+									</div>
+								<?php else: ?>
+									<p class="product-reviews__note">Отзыв может оставить покупатель, который заказал этот товар в своём аккаунте и уже получил его.</p>
+								<?php endif; ?>
+							</div>
+
+							<?php if ($reviewCards !== []): ?>
+								<div class="product-reviews-list">
+									<?php foreach ($reviewCards as $reviewCard): ?>
+										<?php include ROOT . 'templates/components/review-card.tpl'; ?>
+									<?php endforeach; ?>
+								</div>
+
+								<?php if ($ratingSummary['count'] > count($reviewCards)): ?>
+									<a class="btn btn--secondary product-reviews__more" href="<?= HOST ?>product/<?= e($product['slug']) ?>?reviews=all#product-tabs">Показать все отзывы</a>
+								<?php endif; ?>
+							<?php endif; ?>
+						</div>
 					</div>
 				</div>
 			</section>

@@ -21,9 +21,11 @@
 | URL | Метод | Контроллер | Описание |
 |---|---|---|---|
 | `/account` | GET | `app/controllers/account/view.php` | «Мои заказы»: список заказов (или пустое состояние со ссылками в каталог и планировщик) |
-| `/account/orders/{number}` | GET | `app/controllers/account/order.php` | Детали заказа: позиции (с фото, вариантом, артикулом), доставка, оплата, итог, статус; чужой, гостевой или несуществующий номер → 404 |
+| `/account/orders/{number}` | GET | `app/controllers/account/order.php` | Детали заказа: позиции (с фото, вариантом, артикулом), доставка, оплата, итог, статус, у товаров выполненного заказа — «Оставить отзыв» / «Мой отзыв» со статусом; чужой, гостевой или несуществующий номер → 404 |
 | `/account/trips` | GET | `app/controllers/account/trips.php` | «Мои проекты»: сохранённые проекты путешествий карточками `.saved-trip-card` (новые сверху), добавление недостающих в корзину, пустое состояние. Подробно — `.docs/product/logic/saved-trips.md` |
 | `/account/trips/{id}/delete` | POST | `app/controllers/account/trip-delete.php` | Удаление своего сохранённого проекта (CSRF + подтверждение); чужой или несуществующий → 404 |
+| `/account/reviews/{product_id}` | GET, POST | `app/controllers/account/review.php` | Отзыв о товаре из выполненного заказа: создание и правка. Подробно — `.docs/product/logic/reviews.md` |
+| `/account/reviews/{product_id}/delete` | POST | `app/controllers/account/review-delete.php` | Удаление своего отзыва (CSRF + подтверждение) |
 | `/account/profile` | GET, POST | `app/controllers/account/profile.php` | «Профиль и доставка»: блок готовности к быстрому заказу, редактирование имени, телефона и адреса доставки (POST + CSRF, `validateProfileData()`, PRG, flash «Контакты сохранены»), строки «Email для входа» и «Пароль» со ссылкой на смену, плашка планировщика |
 | `/account/password` | GET, POST | `app/controllers/account/password.php` | «Безопасность»: email для входа и смена пароля — текущий, новый, повтор (`validatePasswordChangeData()`, `checkUserPassword()`, `changeUserPassword()`, PRG, flash «Пароль сменён») |
 
@@ -74,9 +76,10 @@
 - `saved_trips`, `saved_trip_items` — сохранённые проекты путешествий и их позиции
 - `user_favorites` — избранное (`.docs/product/logic/favorites.md`)
 - `user_compare_items` — список сравнения (`.docs/product/logic/compare.md`)
+- `product_reviews` — отзывы (`.docs/product/logic/reviews.md`)
 
 ---
 
-## Ограничения текущей версии (после Phase 12)
+## Ограничения текущей версии (после Phase 13)
 
 - Смена email покупателем, удаление аккаунта, повтор и отмена заказа покупателем и привязка старых гостевых заказов не реализованы. Корзина гостя в аккаунт не переносится.

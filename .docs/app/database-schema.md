@@ -351,6 +351,26 @@ PHP с расширением GD; без него каталог пропуск�
 
 ---
 
+### `product_reviews` — отзывы о товарах
+
+Один отзыв покупателя на товар; на сайте и в рейтинге — только `approved`. Сценарий — `.docs/product/logic/reviews.md`. Миграция `2026_12_24_180000_create_product_reviews.sql`.
+
+| Колонка | Тип | Описание |
+|---|---|---|
+| `id` | INTEGER PK | |
+| `product_id` | INTEGER NOT NULL → `products(id)` ON DELETE CASCADE | Товар |
+| `user_id` | INTEGER NOT NULL → `users(id)` ON DELETE CASCADE | Автор |
+| `rating` | INTEGER NOT NULL | Оценка, CHECK 1–5 |
+| `author_name` | TEXT NOT NULL | Имя для подписи (до 60 символов) |
+| `body` | TEXT NOT NULL | Текст (10–2000 символов) |
+| `status` | TEXT NOT NULL DEFAULT 'pending' | `pending` \| `approved` \| `rejected` |
+| `created_at` | TEXT NOT NULL DEFAULT datetime('now') | Когда написан (UTC) |
+| `updated_at` | TEXT NOT NULL DEFAULT datetime('now') | Последняя правка покупателем (UTC); модерация не меняет |
+
+`UNIQUE (product_id, user_id)`, индексы `idx_product_reviews_product_status (product_id, status, created_at)`, `idx_product_reviews_status (status, created_at)`, `idx_product_reviews_user (user_id)`.
+
+---
+
 ### `orders` — заказы покупателей
 
 Заказы, оформленные покупателями (как без регистрации, так и из аккаунта) через `/checkout`. Суммы фиксируются в рублях на сервере по актуальным ценам товаров и тарифам доставки из `config/shop.php`.
@@ -395,7 +415,7 @@ PHP с расширением GD; без него каталог пропуск�
 | `quantity` | INTEGER NOT NULL | Количество (1–10) |
 | `weight_g` | INTEGER NULL | Вес единицы товара или варианта в граммах |
 
-Индексы: `idx_order_items_order (order_id)`, `idx_order_items_variant (variant_id)`
+Индексы: `idx_order_items_order (order_id)`, `idx_order_items_variant (variant_id)`, `idx_order_items_product (product_id)` — проверка покупки для отзыва
 
 ---
 
@@ -566,6 +586,8 @@ categories 1 ── n planner_rules    planner_rules.category_id   → categorie
 users      1 ── n orders           orders.user_id              → users.id       ON DELETE SET NULL
 orders     1 ── n order_items     order_items.order_id      → orders.id      ON DELETE CASCADE
 products   1 ── n order_items     order_items.product_id    → products.id    ON DELETE SET NULL
+products   1 ── n product_reviews product_reviews.product_id → products.id   ON DELETE CASCADE
+users      1 ── n product_reviews product_reviews.user_id    → users.id      ON DELETE CASCADE
 product_variants 1 ── n order_items order_items.variant_id  → product_variants.id ON DELETE SET NULL
 files      1 ── n posts           posts.cover_file_id       → files.id       ON DELETE SET NULL
 posts      1 ── n post_products   post_products.post_id     → posts.id       ON DELETE CASCADE

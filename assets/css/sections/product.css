@@ -321,6 +321,63 @@
 	color: var(--color-text-secondary);
 }
 
+/* Рейтинг под названием — ссылка на вкладку «Отзывы» */
+.product-buy-box__rating {
+	min-height: 32px;
+	font-size: var(--text-sm);
+	color: var(--color-text-secondary);
+	text-decoration: none;
+
+	@media (pointer: coarse) {
+		min-height: 44px;
+	}
+}
+
+.product-buy-box__rating:hover {
+	color: var(--color-text);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+/* Вкладка «Отзывы» */
+.product-reviews {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-5);
+}
+
+.product-reviews__intro {
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-3);
+}
+
+.product-reviews__empty,
+.product-reviews__note {
+	margin: 0;
+	max-width: var(--measure);
+}
+
+.product-reviews__empty {
+	font-weight: var(--weight-semibold);
+}
+
+.product-reviews__note {
+	font-size: var(--text-sm);
+	color: var(--color-text-secondary);
+}
+
+.product-reviews__own {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--space-3);
+}
+
+.product-reviews__more {
+	align-self: flex-start;
+}
+
 .product-reviews-list {
 	display: flex;
 	flex-direction: column;

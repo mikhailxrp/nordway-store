@@ -10,6 +10,7 @@ if ($adminSection === '') {
 $adminSectionTitles = [
 	'products'   => 'Каталог товаров',
 	'categories' => 'Категории каталога',
+	'reviews'    => 'Отзывы покупателей',
 	'blog'       => 'Журнал',
 	'pages'      => 'Страницы',
 	'files'      => 'Файловый менеджер',
@@ -20,6 +21,11 @@ $adminSectionTitles = [
 	'system'     => 'Параметры сервера',
 	'logs'       => 'Журнал ошибок',
 ];
+
+// Счётчик отзывов, ждущих проверки, — для пункта меню.
+require_once ROOT . 'app/models/reviews.php';
+$pendingReviewsCount = isAdmin() ? countPendingReviews() : 0;
+
 $adminTopbarTitle = $adminSectionTitles[$adminSection] ?? 'Панель управления';
 ?>
 <?php if (isAdmin()): ?>

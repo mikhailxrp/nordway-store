@@ -2,7 +2,8 @@
 /*
 Карточка товара в сетке каталога (.product-card).
 Ожидает массив $product с подготовленным $product['cover'] (из getImageVariant(..., 'card')),
-$product['discount_percent'] и $product['meta_line'].
+$product['discount_percent'], $product['meta_line'] и $product['rating']
+(из attachProductRatings(); null — отзывов нет, строка рейтинга не выводится).
 */
 require_once ROOT . 'app/services/compare.php';
 require_once ROOT . 'app/services/favorites.php';
@@ -78,6 +79,13 @@ $headingTagName = ($cardHeadingTag ?? 'h2') === 'h3' ? 'h3' : 'h2';
 	</div>
 
 	<div class="product-card__body">
+		<?php if (!empty($product['rating'])): ?>
+			<div class="product-card__rating">
+				<span class="rating-stars" aria-hidden="true"><svg class="icon icon--xs" viewBox="0 0 24 24" fill="currentColor" focusable="false"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"></path></svg></span>
+				<span aria-hidden="true"><?= e(formatRating($product['rating']['average'])) ?> (<?= (int)$product['rating']['count'] ?>)</span>
+				<span class="sr-only">Рейтинг <?= e(formatRating($product['rating']['average'])) ?> из 5, <?= e(formatReviewsCount($product['rating']['count'])) ?></span>
+			</div>
+		<?php endif; ?>
 		<<?= $headingTagName ?> class="product-card__title">
 			<a class="product-card__title-link" href="<?= e($productUrl) ?>"><?= e($product['name']) ?></a>
 		</<?= $headingTagName ?>>

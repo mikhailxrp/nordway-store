@@ -41,6 +41,15 @@ if (!defined('CATALOG_SORTS')) {
             'label'    => 'По весу (легче)',
             'order_by' => 'CASE WHEN products.weight_g IS NULL THEN 1 ELSE 0 END ASC, products.weight_g ASC, products.id DESC',
         ],
+        // Без одобренных отзывов AVG даёт NULL — в SQLite при DESC такие строки последние.
+        'rating_desc' => [
+            'label'    => 'По рейтингу',
+            'order_by' => "(SELECT AVG(rating) FROM product_reviews
+                            WHERE product_reviews.product_id = products.id AND product_reviews.status = 'approved') DESC,
+                           (SELECT COUNT(*) FROM product_reviews
+                            WHERE product_reviews.product_id = products.id AND product_reviews.status = 'approved') DESC,
+                           products.created_at DESC, products.id DESC",
+        ],
     ]);
 }
 

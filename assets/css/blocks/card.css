@@ -306,6 +306,11 @@
 	color: var(--star-color);
 }
 
+/* Два класса: .icon в badge.css подключён позже и задаёт свой color. */
+.rating-stars .rating-stars__empty {
+	color: var(--star-empty-color);
+}
+
 .product-card__title {
 	font-family: var(--font-heading);
 	font-size: var(--text-base);

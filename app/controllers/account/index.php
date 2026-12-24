@@ -32,6 +32,21 @@ if ($accountSection === 'trips' && isset($segments[2], $segments[3]) && $segment
     return;
 }
 
+if ($accountSection === 'reviews' && isset($segments[2]) && !isset($segments[4])) {
+    $productId    = requireNumericId($segments[2]);
+    $reviewAction = $segments[3] ?? '';
+
+    if ($reviewAction === '') {
+        require ROOT . 'app/controllers/account/review.php';
+        return;
+    }
+
+    if ($reviewAction === 'delete') {
+        require ROOT . 'app/controllers/account/review-delete.php';
+        return;
+    }
+}
+
 if ($accountSection === 'profile' && !isset($segments[2])) {
     require ROOT . 'app/controllers/account/profile.php';
     return;

@@ -8,6 +8,8 @@
 require_once ROOT . 'app/models/products.php';
 require_once ROOT . 'app/models/product-variants.php';
 require_once ROOT . 'app/services/images.php';
+require_once ROOT . 'app/services/reviews.php';
+require_once ROOT . 'app/helpers/reviews.php';
 
 $productSlug = (string)($segments[1] ?? '');
 
@@ -210,7 +212,22 @@ if ($descriptionSource !== '') {
     }
 }
 
+$productId      = (int)$product['id'];
+$ratingSummary  = buildRatingSummary(getProductRatingCounts($productId));
+$showAllReviews = ($_GET['reviews'] ?? '') === 'all';
+$reviewCards    = $ratingSummary !== null
+    ? array_map('prepareReviewCard', getApprovedProductReviews($productId, $showAllReviews ? null : REVIEWS_ON_PRODUCT_PAGE))
+    : [];
+
+$ownReview = isCustomer() ? getUserReview(currentUserId(), $productId) : false;
+$canReview = isCustomer() && canUserReviewProduct(currentUserId(), $product, $ownReview !== false);
+
 renderTemplate('pages/product/view.tpl', [
+    'ratingSummary'                 => $ratingSummary,
+    'reviewCards'                   => $reviewCards,
+    'showAllReviews'                => $showAllReviews,
+    'canReview'                     => $canReview,
+    'ownReviewStatus'               => $ownReview !== false ? REVIEW_STATUSES[$ownReview['status']] : null,
     'product'                       => $product,
     'images'                        => $images,
     'hasVariants'                   => $hasVariants,

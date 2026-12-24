@@ -596,6 +596,9 @@
 }
 
 .reviews-summary__bars {
+	list-style: none;
+	margin: 0;
+	padding: 0;
 	display: flex;
 	flex-direction: column;
 	gap: var(--space-2);
@@ -617,7 +620,9 @@
 	overflow: hidden;
 }
 
+/* Доля оценки приходит из шаблона: style="--bar-value: 89%". */
 .reviews-summary__bar-fill {
+	width: var(--bar-value, 0);
 	height: 100%;
 	background-color: var(--color-accent);
 	border-radius: var(--radius-full);
@@ -652,6 +657,49 @@
 	gap: var(--space-2);
 	font-weight: var(--weight-semibold);
 	font-size: var(--text-sm);
+	min-width: 0;
+	flex-wrap: wrap;
+}
+
+.review-card__name {
+	min-width: 0;
+	overflow-wrap: anywhere;
+}
+
+.review-card__body {
+	margin: 0;
+	font-size: var(--text-sm);
+	max-width: var(--measure);
+	overflow-wrap: anywhere;
+}
+
+/* В сводке — только начало отзыва, целиком он во вкладке «Отзывы». */
+.reviews-summary .review-card__body {
+	display: -webkit-box;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 6;
+	line-clamp: 6;
+	overflow: hidden;
+}
+
+.reviews-summary__link {
+	align-self: flex-start;
+	display: inline-flex;
+	align-items: center;
+	min-height: 32px;
+	font-size: var(--text-sm);
+	font-weight: var(--weight-semibold);
+	color: var(--color-accent-text);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+
+	@media (pointer: coarse) {
+		min-height: 44px;
+	}
+}
+
+.reviews-summary__link:hover {
+	text-decoration: none;
 }
 
 /* ── Строка корзины (.cart-item) и итог (.order-summary) ─── */

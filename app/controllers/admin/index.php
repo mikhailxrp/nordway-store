@@ -7,6 +7,7 @@
     /admin                    → products/list.php (после Таска 2) / blog/list.php
     /admin/products/...       → products/index.php
     /admin/categories/...     → categories/index.php
+    /admin/reviews/...        → reviews/index.php
     /admin/blog/...           → blog/index.php
     /admin/pages/...          → pages/index.php
     /admin/files/...          → files/index.php
@@ -46,6 +47,11 @@ if ($adminSection === 'categories') {
 
 if ($adminSection === 'orders') {
     require ROOT . 'app/controllers/admin/orders/index.php';
+    return;
+}
+
+if ($adminSection === 'reviews') {
+    require ROOT . 'app/controllers/admin/reviews/index.php';
     return;
 }
 

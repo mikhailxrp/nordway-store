@@ -90,6 +90,15 @@ $pageDescription = 'Состав и статус заказа ' . $order['number
 												<span class="data"><?= e($item['sku']) ?></span>
 												<span><?= e(formatPrice($item['price'])) ?> × <?= (int)$item['quantity'] ?> шт.</span>
 											</div>
+											<?php if ($item['can_review']): ?>
+												<div class="account-order-item__review">
+													<a class="account-order-item__review-link" href="<?= HOST ?>account/reviews/<?= (int)$item['product_id'] ?>"
+														aria-label="<?= e(($item['review_status'] !== null ? 'Мой отзыв: ' : 'Оставить отзыв: ') . $item['name']) ?>"><?= $item['review_status'] !== null ? 'Мой отзыв' : 'Оставить отзыв' ?></a>
+													<?php if ($item['review_status'] !== null): ?>
+														<span class="badge badge--sm <?= e($item['review_status']['badge']) ?>"><?= e($item['review_status']['label']) ?></span>
+													<?php endif; ?>
+												</div>
+											<?php endif; ?>
 										</div>
 
 										<span class="cart-item__total"><?= e(formatPrice($item['line_total'])) ?></span>

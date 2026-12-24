@@ -6,6 +6,8 @@
 
 require_once ROOT . 'app/models/products.php';
 require_once ROOT . 'app/services/images.php';
+require_once ROOT . 'app/services/reviews.php';
+require_once ROOT . 'app/helpers/reviews.php';
 require_once ROOT . 'app/services/favorites.php';
 
 $favoriteIds  = getVisibleFavoriteIds();
@@ -44,6 +46,8 @@ foreach ($favoriteIds as $favoriteId) {
     $product['meta_line'] = implode(' / ', $metaParts);
     $products[]           = $product;
 }
+
+$products = attachProductRatings($products);
 
 renderTemplate('pages/favorites/view.tpl', [
     'products'      => $products,

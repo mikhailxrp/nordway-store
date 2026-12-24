@@ -1,0 +1,108 @@
+/*
+Выбор оценки от 1 до 5 (.rating-input): радиокнопки в виде звёзд.
+Работает без JS и с клавиатуры — стрелки переключают нативные радиокнопки.
+Звёзды до выбранной закрашивает :has(), подпись оценки стоит справа от ряда,
+на узком экране — под ним.
+*/
+
+:root {
+	--rating-input-color: var(--color-accent);
+	--rating-input-empty: var(--color-text-muted);
+	--rating-input-caption: var(--color-text-secondary);
+}
+
+.rating-input {
+	margin: 0;
+	padding: 0;
+	border: 0;
+	min-width: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--space-2);
+}
+
+.rating-input__legend {
+	padding: 0;
+	margin-bottom: var(--space-1);
+}
+
+/* Сдвиг влево выравнивает первую звезду по краю полей: зона нажатия шире звезды. */
+.rating-input__stars {
+	position: relative;
+	display: flex;
+	width: fit-content;
+	margin-left: -8px;
+
+	/* На узком экране подпись не помещается справа — ей оставлено место под звёздами. */
+	@media (max-width: 479px) {
+		padding-bottom: var(--space-6);
+	}
+}
+
+.rating-input__item {
+	display: grid;
+	place-content: center;
+	width: 44px;
+	height: 44px;
+	cursor: pointer;
+}
+
+.rating-input__control {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	margin: 0;
+	opacity: 0;
+}
+
+.rating-input__star {
+	width: 28px;
+	height: 28px;
+	fill: transparent;
+	stroke: var(--rating-input-empty);
+	stroke-width: 1.5;
+	stroke-linejoin: round;
+	border-radius: var(--radius-sm);
+	transition: fill var(--transition-fast), stroke var(--transition-fast);
+}
+
+.rating-input__item:has(:checked) .rating-input__star,
+.rating-input__item:has(~ .rating-input__item :checked) .rating-input__star {
+	fill: var(--rating-input-color);
+	stroke: var(--rating-input-color);
+}
+
+/* Наведение показывает будущую оценку, не закрашивая её. */
+@media (hover: hover) {
+	.rating-input__item:hover .rating-input__star,
+	.rating-input__item:has(~ .rating-input__item:hover) .rating-input__star {
+		stroke: var(--rating-input-color);
+	}
+}
+
+.rating-input__control:focus-visible + .rating-input__star {
+	outline: 2px solid var(--color-focus);
+	outline-offset: 3px;
+}
+
+.rating-input__caption {
+	position: absolute;
+	top: 50%;
+	left: calc(100% + var(--space-2));
+	transform: translateY(-50%);
+	white-space: nowrap;
+	font-size: var(--text-sm);
+	color: var(--rating-input-caption);
+	opacity: 0;
+	pointer-events: none;
+
+	@media (max-width: 479px) {
+		top: 44px;
+		left: 8px;
+		transform: none;
+	}
+}
+
+.rating-input__control:checked ~ .rating-input__caption {
+	opacity: 1;
+}
