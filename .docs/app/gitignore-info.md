@@ -25,7 +25,6 @@ git check-ignore -v config/local.php
 | Загрузки | `public/uploads/*`, кроме `.gitkeep` и `.htaccess` | файлы пользователей живут на сервере; `.htaccess` запрещает выполнять скрипты в папке |
 | Хранилище | всё внутри `storage/`, кроме `.gitkeep` и `.htaccess` в любой её папке | логи, письма со ссылками сброса пароля, резервные копии, временные файлы. Правило общее: новая папка в `storage/` закрыта сразу |
 | Архивы и копии | `*.zip`, `*.tar*`, `*.tgz`, `*.gz`, `*.7z`, `*.rar`, `*.bak*`, `*.orig`, `*.old`, `*.tmp`, `*.swp`, `*~` | выгрузки сайта и базы, копии перед правкой (`database.sqlite.bak-…`) |
-| Docker | `docker-compose.override.yml`, `compose.override.yml` (и `.yaml`), `/secrets/` | личные переопределения и файлы секретов; `Dockerfile`, основной compose-файл и `.env.example` — в git |
 | Логи | `*.log`, `error_log` | `error_log` — так PHP на виртуальном хостинге пишет ошибки в папку скрипта |
 | Зависимости | `/vendor/`, `composer.phar`, `node_modules/` | ставятся `composer install`; `composer.lock` — в git |
 | Инструменты проверки | кэши PHPUnit, PHP-CS-Fixer, PHPStan, `/coverage/`, `.playwright-cli/`, `.playwright-mcp/`, `playwright-report/`, `test-results/` | снимки страниц и отчёты браузерных проверок агентов |

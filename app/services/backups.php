@@ -845,12 +845,12 @@ function restoreBackup(string $name, string $restoredBy): array
             throw new RuntimeException('Страховочная копия не создана, восстановление отменено. ' . $safety['error']);
         }
 
-        swapUploads($workDir);
+        $restored = swapUploads($workDir);
 
         try {
             swapDatabase($workDir . 'database.sqlite');
         } catch (Throwable $exception) {
-            rollbackUploads($workDir);
+            rollbackUploads($workDir, $restored);
             throw $exception;
         }
 
@@ -920,11 +920,15 @@ function prepareRestore(string $archivePath, string $workDir): void
 Шаг 4. Содержимое uploads/ (кроме скрытых файлов — .htaccess и .gitkeep
 остаются от текущей версии кода) уходит в $workDir/uploads-old, на его место —
 файлы копии. Папка uploads/ остаётся той же: права и защита на месте.
+
+Возвращает записи, пришедшие из копии: они нужны rollbackUploads(),
+если следом не заменится база.
 */
-function swapUploads(string $workDir): void
+function swapUploads(string $workDir): array
 {
-    $live = PUBLIC_ROOT . 'uploads/';
-    $old  = $workDir . 'uploads-old/';
+    $live     = PUBLIC_ROOT . 'uploads/';
+    $old      = $workDir . 'uploads-old/';
+    $restored = [];
 
     if (!@mkdir($old, 0775)) {
         throw new RuntimeException('Не создаётся папка для текущих загрузок');
@@ -932,24 +936,29 @@ function swapUploads(string $workDir): void
 
     foreach (listUploadsTopLevel($live) as $entry) {
         if (!rename($live . $entry, $old . $entry)) {
-            rollbackUploads($workDir);
+            rollbackUploads($workDir, $restored);
             throw new RuntimeException('Не удалось отложить uploads/' . $entry . ' — восстановление отменено');
         }
     }
 
     foreach (listUploadsTopLevel($workDir . 'uploads/') as $entry) {
         if (!rename($workDir . 'uploads/' . $entry, $live . $entry)) {
-            rollbackUploads($workDir);
+            rollbackUploads($workDir, $restored);
             throw new RuntimeException('Не удалось перенести uploads/' . $entry . ' — восстановление отменено');
         }
+
+        $restored[] = $entry;
     }
+
+    return $restored;
 }
 
 /*
-Вернуть uploads/ как было: убрать то, что успели перенести из копии,
-и вернуть отложенное.
+Вернуть uploads/ как было: убрать пришедшее из копии и вернуть отложенное.
+Удаляется только перечисленное в $restored: остальное в uploads/ — прежние
+файлы, до которых подмена не дошла.
 */
-function rollbackUploads(string $workDir): void
+function rollbackUploads(string $workDir, array $restored): void
 {
     $live = PUBLIC_ROOT . 'uploads/';
     $old  = $workDir . 'uploads-old/';
@@ -958,11 +967,7 @@ function rollbackUploads(string $workDir): void
         return;
     }
 
-    foreach (listUploadsTopLevel($live) as $entry) {
-        if (file_exists($old . $entry)) {
-            continue;
-        }
-
+    foreach ($restored as $entry) {
         removeBackupPath($live . $entry);
     }
 

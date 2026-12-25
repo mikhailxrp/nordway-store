@@ -103,7 +103,9 @@ getBackupFreeSpace(): ?int
 4. `swapDatabase()` — новый файл копируется в `storage/database/.restore-….sqlite`,
    WAL текущей базы сбрасывается, подключение закрывается (`closeDB()`),
    затем `rename()` поверх `database.sqlite` и удаление `-wal`/`-shm`.
-   Ошибка — `rollbackUploads()`.
+   Ошибка — `rollbackUploads()`: удаляет из `uploads/` только записи,
+   которые `swapUploads()` вернула как пришедшие из копии, и возвращает
+   отложенные. Прежние файлы, до которых подмена не дошла, не трогаются.
 5. Временная папка удаляется, контроллер делает `logoutUser()`.
 
 `rename()` атомарен в пределах одной файловой системы: `storage/temp/`

@@ -15,7 +15,8 @@
 # storage/*, vendor/), выкладка не трогает.
 #
 # Настройки — в конфиге этого bare-репозитория (git config deploy.*):
-#   deploy.worktree  — папка сайта, обязательно (абсолютный путь)
+#   deploy.worktree  — папка проекта, обязательно (абсолютный путь). Корень сайта
+#                      в панели или веб-сервере — public/ внутри неё
 #   deploy.branch    — ветка выкладки, по умолчанию main
 #   deploy.php       — PHP для консоли, по умолчанию php (на хостингах бывает php8.3)
 #   deploy.composer  — команда composer, по умолчанию composer; "off" — не запускать
@@ -43,6 +44,15 @@ if [ -z "$WORK_TREE" ] || [ ! -d "$WORK_TREE" ]; then
     fail "не задана или не существует папка сайта: git config deploy.worktree"
     exit 1
 fi
+
+# Указали корень сайта вместо папки проекта: получилось бы public/public/,
+# а код и база оказались бы открыты из браузера.
+case "${WORK_TREE%/}" in
+    */public)
+        fail "deploy.worktree — папка проекта, а не её public/. Нужно: $(dirname "${WORK_TREE%/}")"
+        exit 1
+        ;;
+esac
 
 LOCK="$GIT_DIR/deploy.lock"
 
@@ -179,7 +189,7 @@ deploy() {
     fi
 
     log_deploy "$old" "$new" "$status"
-    say "готово: $short ($status)"
+    say "готово: $short ($status). Корень сайта — ${WORK_TREE%/}/public"
 }
 
 log_deploy() {
