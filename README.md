@@ -13,9 +13,9 @@
 
 ```
 ├── CLAUDE.md              ← правила проекта, читаются агентом каждую сессию
-├── index.php              ← точка входа
+├── public/                ← корень сайта: index.php, .htaccess, assets/, uploads/
 ├── app/, config/          ← рабочее ядро + референс-модуль CRUD
-├── templates/, assets/    ← каркас шаблонов и стилей
+├── templates/             ← каркас шаблонов
 ├── .docs/                 ← вся документация проекта
 ├── _phases/               ← планы фаз разработки
 ├── prototypes/            ← прототипы и дизайн-система
@@ -53,7 +53,7 @@
 |---|---|
 | `/spec-init` | `.docs/product/product-overview.md` + `features.md` + порт в `CLAUDE.md` |
 | `/design-direction-init` | `.docs/design/direction.md` + три JSON в `.docs/design/system/` |
-| `/design-system-init` | `prototypes/ui/` (ui.html, general.html, app-components.html) + `assets/` |
+| `/design-system-init` | `prototypes/ui/` (ui.html, general.html, app-components.html) + `public/assets/` |
 | `/prototype-init` | HTML-прототипы страниц в `prototypes/` |
 | `/prototype-map-init` | `.docs/product/prototype-map.md` |
 
@@ -94,12 +94,12 @@ cp -R sdd-starter /path/to/www/my-project
 4. **Проверить, что проект открывается.** Быстрый запуск без веб-сервера:
 
 ```bash
-php -S 127.0.0.1:8000 dev-router.php
+php -S 127.0.0.1:8000 -t public dev-router.php
 ```
 
 `dev-router.php` нужен только для локального smoke-теста — под Apache
-маршрутизацию делает `.htaccess`. Директории `storage/` и `uploads/`
-   должны быть доступны на запись веб-серверу. База `database/database.sqlite`
+маршрутизацию делает `public/.htaccess`, корень сайта — папка `public/`. Директории `storage/` и `public/uploads/`
+   должны быть доступны на запись веб-серверу. База `storage/database/database.sqlite`
    создаётся автоматически при первом запросе. Сам файл базы в git не попадает
    (см. `.gitignore`) — в репозитории лежат схема (`config/database.php`)
    и демо-контент (`database/seeds/`).
@@ -133,7 +133,7 @@ app/controllers/blog/           app/controllers/admin/blog/
 app/controllers/home.php (переписать)
 app/models/posts.php            app/validators/PostValidator.php
 templates/pages/blog/           templates/admin/pages/blog/
-assets/css/blocks/post.css      assets/css/blocks/post-list.css
+public/assets/css/blocks/post.css      public/assets/css/blocks/post-list.css
 таблица posts в database/migrations/2026_09_20_000000_init.sql
 пресет post_cover в config/images.php
 строка posts.cover_file_id в FILE_REFERENCES (config/files.php)
@@ -144,7 +144,7 @@ database/seeds/demo-posts.php и запись «Записи блога» в $en
 ```
 
 До удаления таблицы `posts` удалите записи через админку (вместе с ними
-удалятся обложки) или удалите папку `uploads/blog/` и строки `files`
+удалятся обложки) или удалите папку `public/uploads/blog/` и строки `files`
 с `module = 'blog'`. Сервис изображений (`config/images.php`,
 `app/services/images.php`, таблица `files`) — общий, его не удаляют.
 
@@ -225,7 +225,7 @@ FTP и SSH. Это фатальные ошибки и исключения PHP, 
 скрипт проверит версию PHP, расширения, права на папки, SQLite, `.htaccess`
 (реальными запросами к сайту) и SMTP и для каждой проблемы подскажет,
 как её исправить. Ключ — `SERVER_CHECK_KEY` в `config/local.php`; без него
-страница сама объяснит, куда его записать. Из консоли: `php server-check.php`.
+страница сама объяснит, куда его записать. Из консоли: `php public/server-check.php`.
 Порядок выкладки — `.docs/app/deployment.md`.
 
 Когда сайт уже работает, версию PHP и нужные проекту расширения видно

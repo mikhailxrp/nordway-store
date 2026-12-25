@@ -66,7 +66,7 @@ https://cdn.jsdelivr.net/npm/@fontsource/<семейство>@5/files/<семе�
 Сабсеты: `latin`, `latin-ext`, `cyrillic`, `cyrillic-ext`.
 
 ```bash
-mkdir -p assets/fonts && cd assets/fonts
+mkdir -p public/assets/fonts && cd public/assets/fonts
 for w in 400 500 600; do
   for sub in latin cyrillic; do
     curl -sfL -O "https://cdn.jsdelivr.net/npm/@fontsource/ibm-plex-sans@5/files/ibm-plex-sans-${sub}-${w}-normal.woff2"
@@ -78,7 +78,7 @@ done
 и это выясняется уже после вёрстки. Если файл `-cyrillic-` не скачался —
 гарнитура для русского текста не годится.
 
-**2. Подключить.** Отдельный файл `assets/css/base/fonts.css`, первым
+**2. Подключить.** Отдельный файл `public/assets/css/base/fonts.css`, первым
 импортом в `main.css` — до `vars.css`.
 
 ```css

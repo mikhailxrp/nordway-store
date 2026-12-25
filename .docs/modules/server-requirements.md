@@ -84,8 +84,8 @@ serverExtensionPurposes(): array       // словарь «расширение 
 | `app/controllers/admin/system.php` | контроллер страницы |
 | `templates/admin/pages/system.tpl` | страница: вердикт и три группы (PHP, обязательные, рекомендуемые) |
 | `templates/admin/components/requirement-table.tpl` | таблица группы: модуль, состояние, зачем проекту |
-| `assets/css/blocks/requirement-table.css` | надстройка над `.table` |
-| `assets/css/blocks/status.css` | модификаторы `status--ok`, `status--warn`, `status--fail` |
+| `public/assets/css/blocks/requirement-table.css` | надстройка над `.table` |
+| `public/assets/css/blocks/status.css` | модификаторы `status--ok`, `status--warn`, `status--fail` |
 
 ## Чем отличается от `server-check.php`
 

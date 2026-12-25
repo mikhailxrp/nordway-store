@@ -1,0 +1,62 @@
+Options -Indexes
+
+# Корень проекта закрыт своим .htaccess — здесь доступ открывается обратно.
+Require all granted
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+
+# Корень сайта — эта папка, public/. Код, база, config/local.php, storage/
+# и vendor/ лежат уровнем выше: у них нет адреса, закрывать их правилами не нужно.
+
+# Скрытые файлы и папки (.user.ini, .gitkeep, .DS_Store…) не отдавать из браузера:
+# Apache по умолчанию закрывает только .ht*. .well-known/ оставлен открытым —
+# через него выпускается SSL-сертификат Let's Encrypt.
+RewriteRule (^|/)\.(?!well-known/) - [F,L]
+
+# Serve existing files and directories directly (assets, uploads, etc.)
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+
+# Route everything else through index.php
+RewriteRule ^(.*)$ index.php [QSA,L]
+</IfModule>
+
+# Security: deny access to sensitive files
+<FilesMatch "\.(sqlite|sql|log|md|tpl)$">
+    Require all denied
+</FilesMatch>
+
+# Security: deny direct access to other PHP files.
+# Исключения: index.php (точка входа) и server-check.php (проверка сервера,
+# закрыта ключом SERVER_CHECK_KEY) — см. .docs/app/deployment.md.
+<FilesMatch "^(?!(index|server-check)\.php$).*\.php$">
+    Require all denied
+</FilesMatch>
+
+# Caching for static assets
+<IfModule mod_headers.c>
+    # JS/CSS: короткий кэш в браузере, чтобы переходы по ссылкам не делали
+    # десятки синхронных 304-запросов на каждый @import, а F5 / Ctrl+R
+    # по-прежнему ревалидировал файлы по ETag.
+    <FilesMatch "\.(js|css)$">
+        Header always set Cache-Control "public, max-age=60, stale-while-revalidate=300"
+    </FilesMatch>
+
+    # Изображения и шрифты меняются редко и обычно с новым именем —
+    # кэшируем на 30 дней.
+    <FilesMatch "\.(jpe?g|png|gif|webp|svg|ico|woff2?|ttf|eot)$">
+        Header always set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>
+
+# PHP settings — только когда PHP работает модулем Apache (mod_php).
+# При PHP-FPM/CGI директива php_value для Apache неизвестна и без обёртки
+# роняет весь сайт в 500. Там эти же значения берутся из .user.ini —
+# при правке меняй оба файла.
+<IfModule mod_php.c>
+    php_flag display_errors Off
+    php_value upload_max_filesize 20M
+    php_value post_max_size 25M
+    php_value max_file_uploads 20
+</IfModule>

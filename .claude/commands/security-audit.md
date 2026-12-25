@@ -67,10 +67,11 @@
 - `templates/` — все `.tpl`
 - `config/` — все PHP-файлы (`local.php` — только на секреты в git и
   опасные значения, содержимое ключей в отчёт не переносить)
-- `assets/js/` — все JS-файлы, кроме `assets/js/vendor/`
-- корень: `index.php`, `migrate.php`, `server-check.php`, `dev-router.php`
+- `public/assets/js/` — все JS-файлы, кроме `public/assets/js/vendor/`
+- корень: `migrate.php`, `dev-router.php`; корень сайта: `public/index.php`,
+  `public/server-check.php`
 - `bin/`, `database/migrations/` (только `.php`-миграции)
-- `.htaccess`, `uploads/.htaccess`, `storage/**/.htaccess`, `.gitignore`,
+- `.htaccess`, `public/.htaccess`, `public/uploads/.htaccess`, `storage/**/.htaccess`, `.gitignore`,
   `deploy/post-receive`, `deploy/ignore`, `composer.json`
 
 Если папки нет или она пуста — пропусти, не выдумывай находок.
@@ -138,7 +139,7 @@
 - Тип проверяется только по расширению, без `finfo`
 - Допускаются `.php`, `.phtml`, `.phar`, `.htaccess`, двойные расширения
 - Имя файла сохраняется без санитизации
-- В `uploads/` нет запрета выполнения скриптов
+- В `public/uploads/` нет запрета выполнения скриптов
 
 **MEDIUM:**
 - Нет предела размера на уровне приложения
@@ -209,9 +210,10 @@
 
 **HIGH:**
 - Из веба открываются `storage/`, `database/`, `config/`, `vendor/`,
-  `deploy/`, `.git`, `.env`, `*.sqlite`, `*.log` — сверь правила `.htaccess`
-  с фактическими папками проекта
-- `migrate.php`, `server-check.php` работают из браузера без ключа
+  `deploy/`, `.git`, `.env`, `*.sqlite`, `*.log` — корень сайта должен быть
+  `public/`, и в `public/` не должно лежать ничего лишнего
+- `public/server-check.php` работает из браузера без ключа, `migrate.php` — вообще
+  отвечает из браузера
   или ключ прописан в git
 - Новая папка с `.php`/`.html`, которой нет в `deploy/ignore`, но которой
   не место на сайте (уйдёт на сервер при `git push`)

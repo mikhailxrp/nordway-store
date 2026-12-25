@@ -60,7 +60,7 @@ renderTemplate('pages/admin/blog/list.tpl', $data);
 
 Подключаются через `include ROOT . 'templates/partials/...'`.
 
-**head.tpl** — содержимое `<head>`: мета, `<title>`, фавиконки из `assets/favicon/`, подключение `main.css`
+**head.tpl** — содержимое `<head>`: мета, `<title>`, фавиконки из `public/assets/favicon/`, подключение `main.css`
 и синхронный скрипт темы. Читает `$pageTitle` и `$pageDescription`.
 
 **header.tpl** — шапка сайта: логотип, навигация, переключатель темы.

@@ -16,13 +16,13 @@
 
 ## Editor (опционально)
 - Editor.js — единственная допустимая внешняя библиотека для rich-text.
-  Подключается локально из `assets/js/vendor/`, не через CDN.
+  Подключается локально из `public/assets/js/vendor/`, не через CDN.
   Если проекту редактор не нужен — раздел не используется.
 
 ## Composer
 - Только PHP-библиотеки, без которых не обойтись. Сейчас — `phpmailer/phpmailer` (SMTP, см. `.docs/integrations/smtp.md`)
 - `composer.json` и `composer.lock` — в git, `vendor/` — нет; после клонирования `composer install`
-- `vendor/` закрыт из браузера в `.htaccess`
+- `vendor/` лежит выше корня сайта (`public/`) и из браузера недоступен
 - `composer.json` — единственный список требований к серверу: версия PHP и расширения (`"ext-…": "*"`). Новое расширение в коде → строка в `composer.json` и `composer update --lock`. По нему же работает `server-check.php` (см. `.docs/app/deployment.md`)
 
 ## Images

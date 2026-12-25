@@ -1,7 +1,12 @@
 # Выкладка на сервер и проверка хостинга
 
 Как перенести проект с локалки на сервер и убедиться, что сервер подходит
-под стек. Главный инструмент — `server-check.php` в корне проекта.
+под стек. Главный инструмент — `public/server-check.php`.
+
+**Корень сайта (DocumentRoot, web_root) — папка `public/`, а не папка проекта.**
+Код, база, `config/local.php` и `vendor/` лежат уровнем выше и из браузера
+недоступны. Если корень указан неверно, запрещающий `.htaccess` в корне проекта
+отвечает 403; на nginx такой страховки нет.
 
 Два способа выкладки:
 
@@ -54,9 +59,9 @@ intl…) → строка `"ext-…": "*"` в `require`, затем `composer up
 
 | Что | Зачем |
 |---|---|
-| Apache или LiteSpeed с `mod_rewrite` и `AllowOverride All` | маршрутизация и закрытые папки в `.htaccess` |
+| Apache или LiteSpeed с `mod_rewrite` и `AllowOverride All` | маршрутизация в `public/.htaccess` |
 | `mod_headers` (желательно) | заголовки кэша CSS/JS |
-| Запись в `database/`, `storage/*`, `uploads/` | SQLite, логи, копии писем, резервные копии, загрузки |
+| Запись в `storage/*`, `public/uploads/` | SQLite, логи, копии писем, резервные копии, загрузки |
 | Исходящее соединение на хост и порт SMTP | письма сброса пароля |
 | HTTPS (желательно) | пароль админа и cookie сессии |
 
@@ -71,17 +76,17 @@ intl…) → строка `"ext-…": "*"` в `require`, затем `composer up
 
 1. Загрузить файлы проекта. Не загружать: `.git/`, всё из `deploy/ignore`
    (`.claude/`, `.codex/`, `.agents/`, `.docs/`, `_phases/`, `prototypes/`,
-   `USERGUIDE/`, `deploy/`, отчёты `seo-audit-*.md`…), `database/database.sqlite`
+   `USERGUIDE/`, `deploy/`, отчёты `seo-audit-*.md`…), `storage/database/database.sqlite`
    локальной разработки и её копии `*.bak*`, содержимое `storage/`.
-   **Загрузить обязательно:** `.htaccess` и `.user.ini` — FTP-клиенты часто
+   **Загрузить обязательно:** `.htaccess`, `public/.htaccess` и `public/.user.ini` — FTP-клиенты часто
    прячут файлы с точкой.
 
    Папку `database/migrations/` загрузить обязательно — из неё создаётся схема.
    Сама база при этом не создаётся: до шага 6 сайт будет отвечать ошибкой
    «Схема базы устарела», это нормально.
 
-   Нужно перенести локальное содержимое — загрузить `database/database.sqlite`
-   отдельно, вместе с `uploads/`: записи в таблице `files` ссылаются на файлы
+   Нужно перенести локальное содержимое — загрузить `storage/database/database.sqlite`
+   отдельно, вместе с `public/uploads/`: записи в таблице `files` ссылаются на файлы
    оттуда. Копировать базу при работающем сайте нельзя — сначала `VACUUM INTO`
    или остановка, иначе в копию попадёт несогласованное состояние с `-wal`.
 
@@ -90,27 +95,24 @@ intl…) → строка `"ext-…": "*"` в `require`, затем `composer up
 2. Зависимости: по SSH — `composer install --no-dev --optimize-autoloader`;
    без SSH — выполнить это локально и загрузить `vendor/` по FTP.
 3. `cp config/local.example.php config/local.php` и заполнить
-   `SERVER_CHECK_KEY` и `MIGRATE_KEY`. Почта здесь не настраивается — она в админке.
+   `SERVER_CHECK_KEY`. Почта здесь не настраивается — она в админке.
 4. В `config/local.php` — `define('SITE_URL', 'https://сайт/');` с реальным адресом.
 5. Открыть `https://сайт/server-check.php?key=КЛЮЧ` и исправить всё,
    что помечено «Ошибка».
 6. Накатить миграции схемы:
-   по SSH — `php migrate.php`; без SSH — открыть
-   `https://сайт/migrate.php?key=КЛЮЧ` с `MIGRATE_KEY` из `config/local.php`.
+   `php migrate.php` в корне проекта. Скрипт работает только из консоли —
+   по SSH или в терминале панели хостинга; адреса на сайте у него нет.
    Скрипт применяет только новые файлы, повторный запуск безопасен.
 
    **Если базу перенесли с другого сервера** — она уже содержит схему, но не
    содержит таблицы `schema_migrations`. Первый запуск на ней должен быть
-   `php migrate.php --baseline` (или `?key=КЛЮЧ&action=baseline`): файлы
+   `php migrate.php --baseline`: файлы
    отметятся применёнными, но не выполнятся. Иначе раннер попробует создать
    существующие таблицы. Делается один раз.
 
-   Посмотреть, что будет применено, ничего не меняя: `--status`
-   (или `&action=status`).
-7. Закомментировать `SERVER_CHECK_KEY` и `MIGRATE_KEY` в `config/local.php`
-   (или удалить `server-check.php` и `migrate.php`). Без ключей обе страницы
-   закрыты — `migrate.php` меняет структуру боевой базы, оставлять его
-   открытым нельзя.
+   Посмотреть, что будет применено, ничего не меняя: `--status`.
+7. Закомментировать `SERVER_CHECK_KEY` в `config/local.php` (или удалить
+   `public/server-check.php`). Без ключа страница закрыта.
 8. Войти в админку и сменить пароль первого админа (`/admin/password`).
 9. Настроить почту в `/admin/smtp` и нажать «Отправить тестовое письмо» —
    это проверяет и хост, и логин с паролем, чего `server-check.php` не делает.
@@ -133,14 +135,14 @@ intl…) → строка `"ext-…": "*"` в `require`, затем `composer up
 
 ## server-check.php
 
-Автономный файл в корне: не подключает `index.php`, `vendor/` и `config/app.php`,
+Автономный файл в `public/`: не подключает `index.php`, `vendor/` и `config/app.php`,
 поэтому выводит отчёт даже там, где приложение падает на старте.
 Написан в синтаксисе старого PHP (`array()`, без `??`, `match`, типов):
 на PHP 5/7 он должен запуститься и сказать «нужен PHP 8», а не упасть
 с Parse error. При правке сохранять эту совместимость и проверять:
 
 ```bash
-docker run --rm -v "$PWD":/app:ro -w /app php:7.2-cli php server-check.php
+docker run --rm -v "$PWD":/app:ro -w /app php:7.2-cli php public/server-check.php
 ```
 
 ### Запуск
@@ -148,8 +150,8 @@ docker run --rm -v "$PWD":/app:ro -w /app php:7.2-cli php server-check.php
 | Где | Как | Ключ |
 |---|---|---|
 | Браузер | `/server-check.php?key=КЛЮЧ` | `SERVER_CHECK_KEY` в `config/local.php`, минимум 16 символов |
-| Консоль | `php server-check.php` | не нужен |
-| Консоль + HTTP-проверки | `php server-check.php --url=https://сайт/` | не нужен |
+| Консоль | `php public/server-check.php` | не нужен |
+| Консоль + HTTP-проверки | `php public/server-check.php --url=https://сайт/` | не нужен |
 
 Без ключа или с неверным ключом браузер получает 403 и подсказку: где
 записан ключ и как его посмотреть. Если ключ ещё не задан — страница
@@ -169,9 +171,9 @@ docker run --rm -v "$PWD":/app:ro -w /app php:7.2-cli php server-check.php
 |---|---|
 | PHP и расширения | версия из `composer.json`; обязательные расширения из `composer.json` и `composer.lock`; рекомендуемые из `suggest` (`exif`, OPcache, `zip`); GD с JPEG, PNG и WebP; режим PHP (mod_php / FPM / CGI) и путь к `php.ini` |
 | Настройки PHP | `file_uploads`; значения `php_value` из `.htaccess` реально действуют; `post_max_size` ≥ `upload_max_filesize`; `memory_limit` ≥ 128M; `display_errors`; `disable_functions` против нужных проекту функций; запись в папку сессий; `open_basedir` |
-| SQLite | версия библиотеки; тестовая база в `database/` создаётся, пишется и включает WAL; `database/database.sqlite` доступна на запись |
+| SQLite | версия библиотеки; тестовая база в `database/` создаётся, пишется и включает WAL; `storage/database/database.sqlite` доступна на запись |
 | Файлы и права | `vendor/autoload.php`; `config/local.php`; реальная запись файла в каждую рабочую папку |
-| Веб-сервер и .htaccess | тип сервера (nginx → готовый конфиг); `mod_rewrite`; **HTTP-запросы к самому сайту:** несуществующий адрес доходит до `index.php`, служебные пути и скрытые файлы отвечают 403/404, в `uploads/` нет листинга, работают заголовки `mod_headers`; HTTPS |
+| Веб-сервер и .htaccess | тип сервера (nginx → готовый конфиг); `mod_rewrite`; **HTTP-запросы к самому сайту:** несуществующий адрес доходит до `index.php`, служебные пути и скрытые файлы отвечают 403/404, в `public/uploads/` нет листинга, работают заголовки `mod_headers`; HTTPS |
 | Почта | SMTP настроен и включён в `/admin/smtp`; соединение и приветствие `220` от его хоста и порта (без логина и без отправки) |
 
 Каждая проблема приходит с рецептом: для хостинга с панелью, для VPS —
@@ -199,7 +201,7 @@ cookie сессии: `config/app.php` стартует сессию на каж�
 `php_value`/`php_flag` в `.htaccess` понимает только mod_php. При PHP-FPM или
 CGI Apache на них отвечает 500 для всего сайта. Поэтому в `.htaccess` они
 обёрнуты в `<IfModule mod_php.c>`, а для FPM/CGI те же значения лежат
-в `.user.ini` в корне (PHP перечитывает его раз в 5 минут).
+в `public/.user.ini` (PHP перечитывает его раз в 5 минут).
 **Правишь одно — правь другое.** `server-check.php` сверяет действующие
 значения со строками `.htaccess` и сообщает, если они не применились.
 
@@ -210,13 +212,11 @@ CGI Apache на них отвечает 500 для всего сайта. Поэ
 nginx не читает `.htaccess`. Эквивалент правил проекта для `server { }`:
 
 ```nginx
-root /var/www/site;
+root /var/www/site/public;
 index index.php;
 
-location ~ ^/(storage|vendor|config|database|deploy)(/|$) { deny all; }
 location ~ /\.(?!well-known) { deny all; }
 location ~ \.(sqlite|sql|log|md|tpl)$ { deny all; }
-location ~ ^/composer\.(json|lock)$ { deny all; }
 
 location / { try_files $uri $uri/ /index.php?$query_string; }
 

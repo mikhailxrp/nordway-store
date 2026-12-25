@@ -84,7 +84,7 @@
 					<li class="contents__item"><a class="contents__link" href="#keys">Заполнить ключи и адрес сайта</a>
 					</li>
 					<li class="contents__item"><a class="contents__link" href="#database">Создать базу</a></li>
-					<li class="contents__item"><a class="contents__link" href="#close">Закрыть служебные страницы</a>
+					<li class="contents__item"><a class="contents__link" href="#close">Закрыть служебную страницу</a>
 					</li>
 					<li class="contents__item"><a class="contents__link" href="#password">Сменить пароль
 							администратора</a></li>
@@ -98,10 +98,10 @@
 				<div>
 					<h2 class="update__title">Проверить сервер</h2>
 					<div class="update__body">
-						<p>В корне проекта лежит <code>server-check.php</code>. Он не показывает настройки сервера, а
+						<p>В папке <code>public/</code> лежит <code>server-check.php</code>. Он не показывает настройки сервера, а
 							сверяет их с требованиями проекта: версия PHP, расширения <code>pdo_sqlite</code> и
 							<code>gd</code> с WebP, права на запись в <code>database/</code>, <code>storage/</code> и
-							<code>uploads/</code>, работа <code>.htaccess</code>, связь с SMTP. К каждой проблеме идёт
+							<code>public/uploads/</code>, работа <code>.htaccess</code>, связь с SMTP. К каждой проблеме идёт
 							готовый рецепт.</p>
 						<p>Делать это стоит первым делом — до миграций и до первого входа в админку. Половина проблем
 							выкладки видна здесь за одну страницу.</p>
@@ -109,7 +109,7 @@
 https://ваш-сайт/server-check.php?key=КЛЮЧ
 
 <span class="snippet__dim"># по SSH, ключ не нужен</span>
-php server-check.php</code></pre>
+php public/server-check.php</code></pre>
 						<p>Разбираться нужно со всем, что помечено «Ошибка»; «Предупреждения» сайт переживёт. Как
 							устроена проверка и что именно она смотрит — на странице <a
 								href="server-check.html">проверки сервера</a>.</p>
@@ -126,9 +126,8 @@ php server-check.php</code></pre>
 						<dl class="skills skills--text">
 							<div class="skills__row">
 								<dt class="skills__name"><code>local.php</code></dt>
-								<dd class="skills__when">Копируется из <code>local.example.php</code>. Внутри два ключа
-									— <code>SERVER_CHECK_KEY</code> и <code>MIGRATE_KEY</code>. Без них проверка сервера
-									и миграции в браузере не откроются. В git файл не попадает.</dd>
+								<dd class="skills__when">Копируется из <code>local.example.php</code>. Внутри ключ
+									<code>SERVER_CHECK_KEY</code>: без него проверка сервера в браузере не откроется. В git файл не попадает.</dd>
 							</div>
 							<div class="skills__row">
 								<dt class="skills__name"><code>app.php</code></dt>
@@ -138,7 +137,7 @@ php server-check.php</code></pre>
 							</div>
 						</dl>
 						<pre class="snippet"><code>cp config/local.example.php config/local.php</code></pre>
-						<p class="note">Ключи — это пароли к страницам, которые меняют боевую базу. Не «12345» и не
+						<p class="note">Ключ — это пароль к подробной карте сервера. Не «12345» и не
 							название сайта: случайная строка от шестнадцати символов.</p>
 					</div>
 				</div>
@@ -152,16 +151,13 @@ php server-check.php</code></pre>
 						<p>Если файла базы на сервере нет, то заливать его не обязательно. Стартовую чистую БД можно собрать из папки
 							<code>database/migrations/</code>. Пока это не сделано, сайт отвечает ошибкой «Схема базы
 							устарела».</p>
-						<pre class="snippet"><code><span class="snippet__dim"># по SSH</span>
-php migrate.php
-
-<span class="snippet__dim"># без SSH — в браузере</span>
-https://ваш-сайт/migrate.php?key=КЛЮЧ</code></pre>
+						<pre class="snippet"><code><span class="snippet__dim"># в консоли, из корня проекта</span>
+php migrate.php</code></pre>
 						<p>Повторный запуск безопасен: применяются только новые файлы. Посмотреть, что будет сделано,
-							ничего не меняя — <code>--status</code> или <code>&amp;action=status</code>.</p>
+							ничего не меняя — <code>--status</code>.</p>
 						<p class="note">Если база приехала с другой машины, схема в ней уже есть, а таблицы учёта
 							миграций нет — обычный запуск попробует создать существующие таблицы. Для такой базы первый
-							запуск делается в режиме <code>--baseline</code> (<code>&amp;action=baseline</code>), один
+							запуск делается в режиме <code>--baseline</code>, один
 							раз. Подробно — на странице <a href="migrations.html">миграций</a>.</p>
 						<p>Демо-контент шаблона (<code>php bin/seed.php</code>) на боевом сервере не запускается — это
 							записи для витрины, а не данные проекта.</p>
@@ -172,15 +168,13 @@ https://ваш-сайт/migrate.php?key=КЛЮЧ</code></pre>
 			<article class="update" id="close">
 				<div class="update__margin"><span class="update__num" aria-hidden="true">4</span></div>
 				<div>
-					<h2 class="update__title">Закрыть служебные страницы</h2>
+					<h2 class="update__title">Закрыть служебную страницу</h2>
 					<div class="update__body">
-						<p>База создана — ключи больше не нужны. Закомментируйте <code>SERVER_CHECK_KEY</code> и
-							<code>MIGRATE_KEY</code> в <code>config/local.php</code> или удалите с сервера сами
-							<code>server-check.php</code> и <code>migrate.php</code>: с остальным кодом они не связаны.
+						<p>Проверка пройдена — ключ больше не нужен. Закомментируйте <code>SERVER_CHECK_KEY</code>
+							в <code>config/local.php</code> или удалите <code>public/server-check.php</code>: с остальным кодом он не связан.
 						</p>
-						<p>Забытый открытый <code>migrate.php</code> — это чужая рука на структуре боевой базы. Отчёт
-							<code>server-check.php</code> — подробная карта сервера. Ни то, ни другое не должно
-							оставаться доступным после настройки.</p>
+						<p>Отчёт <code>server-check.php</code> — подробная карта сервера, после настройки он не должен
+							оставаться доступным. <code>migrate.php</code> закрывать не нужно: он работает только из консоли.</p>
 					</div>
 				</div>
 			</article>

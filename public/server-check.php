@@ -7,7 +7,7 @@
 Запуск:
   в браузере — /server-check.php?key=КЛЮЧ, ключ — константа SERVER_CHECK_KEY
                в config/local.php (без ключа страница подскажет, что делать);
-  в консоли  — php server-check.php [--url=https://example.com/]
+  в консоли  — php public/server-check.php [--url=https://example.com/]
                ключ не нужен; --url добавляет HTTP-проверки .htaccess.
 
 Файл автономный: не подключает index.php, vendor/ и config/app.php, чтобы
@@ -21,7 +21,9 @@
 это единственный источник. Новое расширение → строка "ext-…" в composer.json.
 */
 
-define('SC_ROOT', dirname(__FILE__) . '/');
+// Файл лежит в public/ — корне сайта, проект — уровнем выше.
+define('SC_PUBLIC', dirname(__FILE__) . '/');
+define('SC_ROOT', dirname(dirname(__FILE__)) . '/');
 define('SC_IS_CLI', PHP_SAPI === 'cli');
 define('SC_KEY_MIN_LENGTH', 16);
 define('SC_HTTP_TIMEOUT', 5);
@@ -29,7 +31,7 @@ define('SC_HTTP_TIMEOUT', 5);
 // Папки, куда приложение пишет: база, логи, письма, загрузки.
 function sc_writable_dirs()
 {
-    return array('database', 'storage/logs', 'storage/cache', 'storage/temp', 'storage/mail-log', 'storage/backups', 'uploads');
+    return array('storage/database', 'storage/logs', 'storage/cache', 'storage/temp', 'storage/mail-log', 'storage/backups', 'public/uploads');
 }
 
 // Функции, без которых приложение не работает, — проверяются по disable_functions.
@@ -168,7 +170,7 @@ function sc_guard_web_access()
             . '<li>по SSH: <code>grep SERVER_CHECK_KEY config/local.php</code></li></ul>';
     }
 
-    $body .= '<p class="note">Из консоли ключ не нужен: <code>php server-check.php</code></p>';
+    $body .= '<p class="note">Из консоли ключ не нужен: <code>php public/server-check.php</code></p>';
 
     echo sc_html_page('Проверка сервера', $body);
     exit;
@@ -228,8 +230,8 @@ function sc_cli_options()
             $options['color'] = false;
         } elseif ($arg === '--help' || $arg === '-h') {
             echo "Проверка сервера под стек проекта.\n\n"
-                . "  php server-check.php                    проверить PHP, расширения, права, SQLite, SMTP\n"
-                . "  php server-check.php --url=https://site/ ещё и HTTP-проверки .htaccess на этом адресе\n"
+                . "  php public/server-check.php                    проверить PHP, расширения, права, SQLite, SMTP\n"
+                . "  php public/server-check.php --url=https://site/ ещё и HTTP-проверки .htaccess на этом адресе\n"
                 . "  --no-color                              без цвета\n\n"
                 . "Код выхода: 0 — ошибок нет, 1 — есть ошибки.\n";
             exit(0);
@@ -259,7 +261,7 @@ function sc_detect_environment($options)
         'docker'   => @is_file('/.dockerenv'),
         'user'     => sc_process_user(),
         'software' => isset($_SERVER['SERVER_SOFTWARE']) ? (string)$_SERVER['SERVER_SOFTWARE'] : '',
-        'htaccess' => @is_file(SC_ROOT . '.htaccess') ? (string)@file_get_contents(SC_ROOT . '.htaccess') : '',
+        'htaccess' => @is_file(SC_PUBLIC . '.htaccess') ? (string)@file_get_contents(SC_PUBLIC . '.htaccess') : '',
     );
 
     $software = strtolower($env['software']);
@@ -833,7 +835,7 @@ function sc_ini_fixes($lines, $env)
     $block = implode("\n", $lines);
 
     $fixes = array(
-        sc_fix('В панели хостинга выставьте эти значения в «Настройки PHP» или создайте в корне сайта файл .user.ini:', $block, 'Хостинг с панелью'),
+        sc_fix('В панели хостинга выставьте эти значения в «Настройки PHP» или создайте в public/ файл .user.ini:', $block, 'Хостинг с панелью'),
     );
 
     if ($env['sapi'] === 'apache2handler' || $env['sapi'] === 'litespeed') {
@@ -873,7 +875,7 @@ function sc_check_sqlite(&$results, $env)
         sc_add($results, $group, 'Версия SQLite', 'ok', $version);
     }
 
-    $dir = SC_ROOT . 'database';
+    $dir = SC_ROOT . 'storage/database';
     $probe = $dir . '/.server-check-' . substr(sc_random_key(), 0, 8) . '.sqlite';
 
     try {
@@ -894,12 +896,12 @@ function sc_check_sqlite(&$results, $env)
                         . 'Если они появятся — в app/core/db.php замените PRAGMA journal_mode = WAL на DELETE.'),
                 ));
         } else {
-            sc_add($results, $group, 'Запись в базу', 'ok', 'тестовая база в database/ создаётся, режим WAL работает');
+            sc_add($results, $group, 'Запись в базу', 'ok', 'тестовая база в storage/database/ создаётся, режим WAL работает');
         }
     } catch (Exception $e) {
         $pdo = null;
-        sc_add($results, $group, 'Запись в базу', 'fail', 'SQLite не может создать файл в database/: ' . $e->getMessage(),
-            sc_permission_fixes(array('database'), $env));
+        sc_add($results, $group, 'Запись в базу', 'fail', 'SQLite не может создать файл в storage/database/: ' . $e->getMessage(),
+            sc_permission_fixes(array('storage/database'), $env));
     }
 
     foreach (array('', '-wal', '-shm', '-journal') as $suffix) {
@@ -911,12 +913,12 @@ function sc_check_sqlite(&$results, $env)
     $database = $dir . '/database.sqlite';
 
     if (!@is_file($database)) {
-        sc_add($results, $group, 'Файл базы', 'info', 'database/database.sqlite ещё нет — создастся при первом запросе к сайту');
+        sc_add($results, $group, 'Файл базы', 'info', 'storage/database/database.sqlite ещё нет — создастся при первом запросе к сайту');
     } elseif (!@is_writable($database)) {
-        sc_add($results, $group, 'Файл базы', 'fail', 'database/database.sqlite только для чтения — сайт не сможет сохранять данные',
-            sc_permission_fixes(array('database'), $env));
+        sc_add($results, $group, 'Файл базы', 'fail', 'storage/database/database.sqlite только для чтения — сайт не сможет сохранять данные',
+            sc_permission_fixes(array('storage/database'), $env));
     } else {
-        sc_add($results, $group, 'Файл базы', 'ok', 'database/database.sqlite доступен на запись (' . sc_format_bytes(filesize($database)) . ')');
+        sc_add($results, $group, 'Файл базы', 'ok', 'storage/database/database.sqlite доступен на запись (' . sc_format_bytes(filesize($database)) . ')');
     }
 }
 
@@ -1067,18 +1069,16 @@ function sc_rewrite_fixes($env)
     return array(
         sc_fix('Попросите поддержку включить mod_rewrite и обработку .htaccess для сайта (AllowOverride All).', '', 'Хостинг с панелью'),
         sc_fix('Включите модуль и разрешите .htaccess в настройках сайта Apache:',
-            "sudo a2enmod rewrite headers\n\n# в <VirtualHost> сайта:\n<Directory \"" . rtrim(SC_ROOT, '/') . "\">\n    AllowOverride All\n    Require all granted\n</Directory>\n\nsudo systemctl reload apache2", 'VPS'),
+            "sudo a2enmod rewrite headers\n\n# в <VirtualHost> сайта:\n<Directory \"" . rtrim(SC_PUBLIC, '/') . "\">\n    AllowOverride All\n    Require all granted\n</Directory>\n\nsudo systemctl reload apache2", 'VPS'),
     );
 }
 
 function sc_nginx_config($env)
 {
-    return "root " . rtrim(SC_ROOT, '/') . ";\n"
+    return "root " . rtrim(SC_PUBLIC, '/') . ";\n"
         . "index index.php;\n\n"
-        . "location ~ ^/(storage|vendor|config|database|deploy)(/|$) { deny all; }\n"
         . "location ~ /\\.(?!well-known) { deny all; }\n"
-        . "location ~ \\.(sqlite|sql|log|md|tpl)$ { deny all; }\n"
-        . "location ~ ^/composer\\.(json|lock)$ { deny all; }\n\n"
+        . "location ~ \\.(sqlite|sql|log|md|tpl)$ { deny all; }\n\n"
         . "location / { try_files \$uri \$uri/ /index.php?\$query_string; }\n\n"
         . "location ~ ^/(index|server-check)\\.php$ {\n"
         . "    include fastcgi_params;\n"
@@ -1325,7 +1325,7 @@ function sc_protected_paths()
     $paths = array();
     $candidates = array(
         'composer.json', 'composer.lock', 'config/local.php', 'config/app.php',
-        'database/database.sqlite', 'storage/logs/', 'storage/mail-log/',
+        'storage/database/database.sqlite', 'migrate.php', 'storage/logs/', 'storage/mail-log/',
         'vendor/autoload.php', 'app/core/helpers.php', 'README.md', 'deploy/post-receive',
     );
 
@@ -1408,8 +1408,8 @@ function sc_check_http_protected(&$results, $env, $group, $target)
         }
 
         if (count($exposed) > $hiddenCount) {
-            $fixes[] = sc_fix('Служебные файлы проекта отдаются браузеру — значит, .htaccess не применяется. '
-                . 'Проверьте, что он загружен на сервер (FTP-клиенты часто скрывают файлы с точкой) и что для сайта разрешён AllowOverride All.');
+            $fixes[] = sc_fix('Служебные файлы проекта отдаются браузеру — значит, корень сайта указывает на папку проекта, а не на public/ внутри неё. '
+                . 'Исправьте корень сайта (DocumentRoot, web_root) на:', rtrim(SC_PUBLIC, '/'));
         }
 
         if ($env['server'] === 'nginx') {
@@ -1426,7 +1426,7 @@ function sc_check_http_protected(&$results, $env, $group, $target)
 
 function sc_check_http_listing(&$results, $env, $group, $target)
 {
-    if (!@is_dir(SC_ROOT . 'uploads')) {
+    if (!@is_dir(SC_PUBLIC . 'uploads')) {
         return;
     }
 
@@ -1452,13 +1452,13 @@ function sc_check_http_headers(&$results, $env, $group, $target)
         return;
     }
 
-    $styles = glob(SC_ROOT . 'assets/css/*.css');
+    $styles = glob(SC_PUBLIC . 'assets/css/*.css');
 
     if (!is_array($styles) || count($styles) === 0) {
         return;
     }
 
-    $path = substr($styles[0], strlen(SC_ROOT));
+    $path = substr($styles[0], strlen(SC_PUBLIC));
     $response = sc_http_get($target, $target['base'] . $path);
 
     if (!$response['ok'] || $response['status'] !== 200) {
@@ -1493,7 +1493,7 @@ function sc_mail_settings()
         'encryption' => 'tls',
     );
 
-    $database = SC_ROOT . 'database/database.sqlite';
+    $database = SC_ROOT . 'storage/database/database.sqlite';
 
     if (!class_exists('PDO') || !is_file($database)) {
         return $settings;
@@ -1764,7 +1764,7 @@ function sc_render_html($results, $env)
 
     $body .= '<p class="note">Страница открывается по ключу <code>SERVER_CHECK_KEY</code> из <code>config/local.php</code>. '
         . 'После проверки удалите <code>server-check.php</code> с сервера или уберите ключ — без него отчёт закрыт. '
-        . 'Из консоли: <code>php server-check.php</code>.</p>';
+        . 'Из консоли: <code>php public/server-check.php</code>.</p>';
 
     echo sc_html_page('Проверка сервера', $body);
 }

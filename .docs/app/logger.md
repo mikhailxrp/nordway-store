@@ -1,7 +1,7 @@
 # Error Logger
 
 **Файл:** `app/core/error-logger.php`
-**Подключение:** `index.php` — `app_register_error_handlers()` вызывается первым, до любых `require`.
+**Подключение:** `public/index.php` — `app_register_error_handlers()` вызывается первым, до любых `require`.
 
 ---
 
@@ -62,7 +62,7 @@ Warnings пишутся без трейса. Exceptions — с трейсом. �
 
 - **Не оборачивай всё в try/catch** — система уже логирует автоматически
 - **Не выводи детали ошибок пользователю** — exception handler уже возвращает generic 500
-- Доступ к `storage/logs/` из браузера закрыт корневым `.htaccess` и `storage/logs/.htaccess` (`Require all denied`); на nginx — правилом конфига
+- Доступ к `storage/logs/` из браузера невозможен: папка лежит выше корня сайта (`public/`)
 
 ---
 

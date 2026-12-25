@@ -81,11 +81,11 @@ seo-audit-ГГГГ-ММ-ДД-2.md      ← второй аудит в тот ж�
   и модели, которые они вызывают, — какие поля есть у сущностей
   (заголовок, описание, slug, обложка, даты);
 - `templates/partials/`, `templates/components/`, `templates/pages/`;
-- `assets/css/main.css` и подключаемые им файлы — только на то, что
+- `public/assets/css/main.css` и подключаемые им файлы — только на то, что
   влияет на скорость отрисовки (шрифты, `@import`);
-- `assets/js/main.js` и модули — что подгружается и не прячет ли JS
+- `public/assets/js/main.js` и модули — что подгружается и не прячет ли JS
   контент от роботов;
-- `.htaccess`, `.user.ini`, `index.php`, `app/core/helpers.php`
+- `public/.htaccess`, `public/.user.ini`, `public/index.php`, `app/core/helpers.php`
   (`siteUrl()`, `asset()`, `abort404()`), `config/app.php`;
 - корень сайта: `robots.txt`, `sitemap.xml`, `llms.txt`, `favicon`,
   `manifest` — есть ли файлы или маршруты, которые их отдают.
@@ -445,7 +445,7 @@ HIGH:
   в форме админки, валидаторе и модели по образцу `blog`.
 - **Вёрстка** (хлебные крошки, `<time>`, автор, перелинковка) — заметные
   новые блоки по правилам «Скиллы для дизайна» в `CLAUDE.md`
-  (`frontend-design`, затем `design-slop`); стили — в `assets/css/`,
+  (`frontend-design`, затем `design-slop`); стили — в `public/assets/css/`,
   BEM, цвета переменными.
 - **Сжатие и кэш** — в `.htaccess` внутри `<IfModule …>`, чтобы
   без модуля сайт не падал в 500.

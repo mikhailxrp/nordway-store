@@ -1,4 +1,4 @@
--- Фактическая структура базы database/database.sqlite.
+-- Фактическая структура базы storage/database/database.sqlite.
 --
 -- Файл машинный: его выгружает php bin/dump-schema.php.
 -- Руками не правится и миграцией не является — схему меняют

@@ -25,14 +25,14 @@
 
 ### 2. Токены определяются на двух уровнях
 
-**Светлая тема** — в `:root` (файл `assets/css/base/vars.css`):
+**Светлая тема** — в `:root` (файл `public/assets/css/base/vars.css`):
 ```css
 :root {
     --logo-color: #000;
 }
 ```
 
-**Тёмная тема** — в `.dark-mode` (файл `assets/css/base/vars.css` или `vars-new.css`):
+**Тёмная тема** — в `.dark-mode` (файл `public/assets/css/base/vars.css` или `vars-new.css`):
 ```css
 .dark-mode {
     --logo-color: #fff;

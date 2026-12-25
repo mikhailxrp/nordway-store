@@ -17,7 +17,7 @@ git push
 `origin`, а ветка `main` привязана к нему (`git push -u origin main`
 на первой выкладке). Подробнее — «Remote в локальном git» ниже.
 
-Ручная выкладка без SSH (FTP + `/migrate.php?key=…`) и требования
+Ручная выкладка без SSH (FTP) и требования
 к серверу — `.docs/app/deployment.md`.
 
 ---
@@ -32,10 +32,10 @@ git push (origin, main)  ──SSH──▶        hooks/post-receive      ← d
                                           config: deploy.*        настройки выкладки
                                               │
                                               ▼  на push в main
-                                       <папка сайта>              document root
+                                       <папка сайта>              корень сайта — её public/
                                           файлы коммита (кроме deploy/ignore)
                                           vendor/                 composer install
-                                          database/database.sqlite  migrate.php
+                                          storage/database/database.sqlite  migrate.php
                                           storage/logs/deploy.log   журнал выкладок
 ```
 
@@ -74,12 +74,12 @@ push из другой ветки сервер примет, но на сайт 
    файлы удаляются и с сайта; файлы, которых в git нет, не трогаются.
    Пути из `deploy/ignore` не выкладываются (sparse-checkout); если путь
    добавили в список позже — он удаляется с сервера при следующем push.
-3. **Рабочие папки.** Создаются `database/`, `uploads/`, `storage/*`, если их нет.
+3. **Рабочие папки.** Создаются `public/uploads/`, `storage/*`, если их нет.
 4. **Зависимости.** `composer install --no-dev --optimize-autoloader` —
    на первой выкладке, при изменении `composer.json`/`composer.lock`
    или если нет `vendor/autoload.php`.
 5. **Миграции.** Если `migrate.php --status` видит новые миграции:
-   - снимается слепок базы `database/predeploy-ДАТА-КОММИТ.bak.sqlite`
+   - снимается слепок базы `storage/database/predeploy-ДАТА-КОММИТ.bak.sqlite`
      (`VACUUM INTO`), хранятся последние `deploy.keep` (5);
    - запускается `php migrate.php`; учёт применённых — таблица
      `schema_migrations`, как и при ручном запуске.
@@ -102,8 +102,8 @@ Push считается принятым git-ом в любом случае —
 | Файлы из git, кроме `deploy/ignore` | выкладываются каждым push |
 | `deploy/ignore`: `.docs/`, `_phases/`, `USERGUIDE/`, `.claude/`, `.agents/`, `.codex/`, `prototypes/`, `deploy/`, `CLAUDE.md`, `AGENTS.md`, `README.md`, `seo-audit-*.md`, `dev-router.php`, `.editorconfig` | не выкладываются |
 | `vendor/` | ставится composer-ом на сервере |
-| `database/database.sqlite` | создаётся миграциями на сервере, push её не трогает |
-| `uploads/*`, `storage/*` | живут на сервере, push их не трогает |
+| `storage/database/database.sqlite` | создаётся миграциями на сервере, push её не трогает |
+| `public/uploads/*`, `storage/*` | живут на сервере, push их не трогает |
 | `config/local.php` | создаётся на сервере один раз (`/deploy-init`), в git не хранится |
 
 **Правило:** появилась папка или файл, которые не нужны на сайте
@@ -125,7 +125,7 @@ git -C ~/repos/<проект>.git config deploy.composer ~/bin/composer   # ил
 
 | Ключ | По умолчанию | Смысл |
 |---|---|---|
-| `deploy.worktree` | — (обязателен) | папка сайта (document root) |
+| `deploy.worktree` | — (обязателен) | папка проекта на сервере; корень сайта — `public/` внутри неё |
 | `deploy.branch` | `main` | ветка выкладки |
 | `deploy.php` | `php` | PHP для консоли. На хостингах `php` в SSH часто старее, чем у сайта — нужен `php8.x` |
 | `deploy.composer` | `composer` | команда composer; `off` — не запускать (vendor/ загружается вручную) |
@@ -145,7 +145,7 @@ git -C ~/repos/<проект>.git config deploy.composer ~/bin/composer   # ил
 4. **Миграция упала** — сайт может отвечать «Схема базы устарела».
    Исправить миграцию **новым коммитом** (уже применённые не правятся)
    и сделать push снова. Слепок базы до выкладки — в
-   `database/predeploy-*.bak.sqlite`.
+   `storage/database/predeploy-*.bak.sqlite`.
 5. **Откат кода** — `git revert` и push. Миграции при этом назад
    не откатываются: если откатываемый коммит менял схему, вернуть базу —
    из слепка `predeploy-…` (по SSH, при остановленной записи) или из
@@ -154,9 +154,8 @@ git -C ~/repos/<проект>.git config deploy.composer ~/bin/composer   # ил
 6. **Push --force в `main`** выкладывает указанный коммит как есть —
    использовать только для отката, понимая пункт 5.
 7. **Ключи web-страниц не нужны.** С SSH миграции и проверка сервера
-   идут из консоли, поэтому `SERVER_CHECK_KEY` и `MIGRATE_KEY` в
-   `config/local.php` на сервере остаются закомментированными —
-   `/server-check.php` и `/migrate.php` из браузера закрыты.
+   идут из консоли, поэтому `SERVER_CHECK_KEY` в `config/local.php`
+   на сервере остаётся закомментированным — `/server-check.php` из браузера закрыт.
 8. **Файлы на сервере руками не правятся.** Правка в папке сайта
    перезапишется следующим push, а `checkout -f` её молча затрёт.
 9. **Приватный SSH-ключ** не покидает компьютер разработчика и не
@@ -168,7 +167,7 @@ git -C ~/repos/<проект>.git config deploy.composer ~/bin/composer   # ил
 ## Проверка после выкладки
 
 ```bash
-ssh <алиас> 'cd <папка сайта> && php server-check.php --url=https://сайт/'
+ssh <алиас> 'cd <папка сайта> && php public/server-check.php --url=https://сайт/'
 ssh <алиас> 'tail -5 <папка сайта>/storage/logs/deploy.log'
 ```
 

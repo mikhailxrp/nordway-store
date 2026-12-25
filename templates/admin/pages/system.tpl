@@ -79,7 +79,7 @@ $problemCount = static fn(array $rows): int => count(array_filter(
 
 				<p class="check-group__hint">
 					Права на папки, .htaccess и соединение с почтовым сервером проверяет
-					<span class="data">server-check.php</span> в корне сайта.
+					<span class="data">public/server-check.php</span>.
 				</p>
 
 			</div>

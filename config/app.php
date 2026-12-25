@@ -3,11 +3,15 @@
 /*
 Базовая конфигурация приложения.
 
-ROOT — абсолютный путь к корню проекта, используется для файловых путей
-       (require, file_exists, пути к загрузкам).
-HOST — URL сайта с завершающим слэшем, используется для всех ссылок в коде.
+ROOT        — абсолютный путь к корню проекта: код, шаблоны, storage/, vendor/.
+PUBLIC_ROOT — абсолютный путь к public/, корню сайта для веб-сервера. От него
+              берутся файлы, у которых есть адрес: assets/ и uploads/.
+HOST        — URL сайта с завершающим слэшем, используется для всех ссылок в коде.
 
-Правило: пути к файлам — только от ROOT, ссылки — только от HOST.
+PUBLIC_ROOT и HOST указывают на одно и то же место: PUBLIC_ROOT . 'assets/x.css'
+на диске — это HOST . 'assets/x.css' в браузере.
+
+Правило: пути к файлам — только от ROOT и PUBLIC_ROOT, ссылки — только от HOST.
 Ни один путь и ни одна ссылка не пишутся в коде вручную.
 */
 
@@ -25,6 +29,7 @@ define('ADMIN_INITIAL_EMAIL', 'admin@site.com');
 define('ADMIN_INITIAL_PASSWORD', '123456');
 
 define('ROOT', dirname(__DIR__) . '/');
+define('PUBLIC_ROOT', ROOT . 'public/');
 define('HOST', (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? 'https' : 'http')
     . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . '/');
 

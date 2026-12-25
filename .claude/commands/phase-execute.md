@@ -73,7 +73,7 @@ Phase N
 [Только те файлы из «Файлы для создания», которые относятся к этому таску]
 - app/...
 - templates/...
-- assets/...
+- public/assets/...
 
 ## Out of scope
 [Файлы других тасков этой фазы + всё из «Что НЕ входит в фазу»]
@@ -111,7 +111,7 @@ Phase N
 - Новую вёрстку и стили пиши через скилл `frontend-design`, а после — прогоняй
   через `design-slop` (правило из `CLAUDE.md`). При точечных правках это не нужно.
 - CSS — только BEM, структура `base/ → blocks/ → sections/ → utils/`.
-- JS — ES-модули в `assets/js/modules/`, импорт в `assets/js/main.js`, без jQuery
+- JS — ES-модули в `public/assets/js/modules/`, импорт в `public/assets/js/main.js`, без jQuery
   и глобальных переменных.
 - Если в таске есть изменения БД — добавь файл миграции в `database/migrations/`
   (имя `YYYY_MM_DD_HHMMSS_описание.sql` или `.php`), накати его через

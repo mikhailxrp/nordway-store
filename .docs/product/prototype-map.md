@@ -1,7 +1,7 @@
 # Prototype Map
 
 Прототипы — статические HTML/CSS/JS страницы без бэкенда для интернет-магазина туристического снаряжения **NORDWAY**.
-Расположены в папке `prototypes/`, стили и скрипты подключены из `assets/css/main.css` и `assets/js/main.js`.
+Расположены в папке `prototypes/`, стили и скрипты подключены из `public/assets/css/main.css` и `public/assets/js/main.js`.
 Используются как единый источник разметки, BEM-классов и интерактивного поведения при реализации фаз.
 
 ---
@@ -166,7 +166,7 @@
 
 **Назначение:** сопоставление до 4 выбранных моделей снаряжения (из аккаунта покупателя или сессии гостя) по цене, категории, весу, объёму, материалу, водозащите, сезонности и назначению с подсветкой отличий и переходом к покупке.
 
-**Основа вёрстки:** компонент `product_comparison_table` из `prototypes/ui/app-components.html` (`#product-comparison-table`: `.table-scroll`, `.table.comparison-table`, `.comparison-table__diff`, `.toggle`) в каркасе `.store-header--page` / `.page-breadcrumbs` / `.store-footer--page`, пустое состояние `.catalog-empty` и секционные стили `assets/css/sections/compare.css`.
+**Основа вёрстки:** компонент `product_comparison_table` из `prototypes/ui/app-components.html` (`#product-comparison-table`: `.table-scroll`, `.table.comparison-table`, `.comparison-table__diff`, `.toggle`) в каркасе `.store-header--page` / `.page-breadcrumbs` / `.store-footer--page`, пустое состояние `.catalog-empty` и секционные стили `public/assets/css/sections/compare.css`.
 
 **Переходы:**
 - → `/product/{slug}` — фото, название модели, кнопка «Выбрать» для товаров с вариантами
@@ -180,7 +180,7 @@
 
 **Назначение:** товары, отложенные покупателем или гостем, новые сверху.
 
-**Основа вёрстки:** каркас `.store-header--page` / `.page-breadcrumbs` / `.store-footer--page`, заголовок `.favorites-head` по образцу `.compare-head`, сетка `.products-grid`, карточки `templates/components/product-card.tpl`, пустое состояние `.catalog-empty`, стили `assets/css/sections/favorites.css`.
+**Основа вёрстки:** каркас `.store-header--page` / `.page-breadcrumbs` / `.store-footer--page`, заголовок `.favorites-head` по образцу `.compare-head`, сетка `.products-grid`, карточки `templates/components/product-card.tpl`, пустое состояние `.catalog-empty`, стили `public/assets/css/sections/favorites.css`.
 
 **Переходы:**
 - → `/product/{slug}` — фото, название, кнопка «Выбрать» для товаров с вариантами
@@ -192,7 +192,7 @@
 ### Единый вход, регистрация, восстановление пароля и личный кабинет (Phase 8)
 
 - **`/login`, `/register`, `/forgot-password`, `/reset-password/{token}`**: перенесены в публичную часть (`templates/pages/auth/*.tpl`), используют двухколоночный split-screen макет из `prototypes/admin/login.html` (`.admin-auth-page`, `.admin-auth-visual` с `hero-camp.webp` на `≥ 900px`, `.admin-auth-main`, `.admin-auth-box`, `.auth-card`), адаптированный универсально для покупателей и администратора (без нефункционального чекбокса «Запомнить на этом устройстве» и ссылки «Дизайн-система», без `data-admin-login-form`, с переходом на витрину «Вернуться на витрину магазина» и ссылками входа/регистрации/восстановления).
-- **`/account`, `/account/orders/{number}`, `/account/trips`, `/account/profile`, `/account/password`**: без отдельного прототипа — собираются из компонентов дизайн-системы (`.avatar`, `.table.account-orders-table`, `.saved-trip-card`, `.empty-state`, `.cart-item.account-order-item`, `.order-summary`, `.card`, `.badge`, `.chip`, `.catalog-planner-cta`) и секционных стилей `assets/css/sections/account.css`: общая карточка покупателя `.account-pass` (`templates/components/account-pass.tpl`, 4 пункта меню со счётчиками заказов и проектов; на `≤ 959px` — 4 колонки, на `≤ 479px` — 2×2), раздел «Мои проекты» (`/account/trips`, `templates/pages/account/trips.tpl` + `templates/components/saved-trip-card.tpl`), блок готовности к быстрому заказу `.account-route` на `/account/profile`.
+- **`/account`, `/account/orders/{number}`, `/account/trips`, `/account/profile`, `/account/password`**: без отдельного прототипа — собираются из компонентов дизайн-системы (`.avatar`, `.table.account-orders-table`, `.saved-trip-card`, `.empty-state`, `.cart-item.account-order-item`, `.order-summary`, `.card`, `.badge`, `.chip`, `.catalog-planner-cta`) и секционных стилей `public/assets/css/sections/account.css`: общая карточка покупателя `.account-pass` (`templates/components/account-pass.tpl`, 4 пункта меню со счётчиками заказов и проектов; на `≤ 959px` — 4 колонки, на `≤ 479px` — 2×2), раздел «Мои проекты» (`/account/trips`, `templates/pages/account/trips.tpl` + `templates/components/saved-trip-card.tpl`), блок готовности к быстрому заказу `.account-route` на `/account/profile`.
 
 ---
 
@@ -298,7 +298,7 @@
 
 ## Переиспользуемые компоненты
 
-### Основные блоки дизайн-системы и прототипов (`assets/css/blocks/`)
+### Основные блоки дизайн-системы и прототипов (`public/assets/css/blocks/`)
 
 - **Кнопки** (`blocks/button.css`) — `.btn` с типами `--primary`, `--dark`, `--secondary`, `--ghost`, `--danger`, `--link`, размерами `--sm`/`--md`/`--lg` и модификаторами `--full`, `--icon`, `--circle-arrow`; используется на всех страницах витрины и админки.
 - **Поля ввода и контролы** (`blocks/input.css`) — `.field`, `.input`, `.input--mono`, `.input-icon-wrap`, `.select`, `.control` (чекбокс/радио), `.toggle`, `.range-field`/`.range-slider`, `.counter-input`, `.file-dropzone`, `.color-dots`, `.swatch-thumbs`, `.size-badges`; используется в `home.html`, `catalog.html`, `product.html`, `planner.html`, `admin/*` и `ui/general.html`.
@@ -314,12 +314,12 @@
 - **Поле пароля с «глазиком»** (`blocks/password-field.css`) — `.password-field`, `.password-field__input`, `.password-field__toggle`, `.password-field__icon`; используется в `admin/login.html` и системной авторизации админки.
 - **Витрина дизайн-системы** (`blocks/ds-layout.css`, `blocks/ds-sidebar.css`, `blocks/ds-showcase.css`) — каркас и сайдбар страниц `prototypes/ui/*`.
 
-### Базовые инфраструктурные блоки шаблона (`assets/css/blocks/`)
+### Базовые инфраструктурные блоки шаблона (`public/assets/css/blocks/`)
 
 Используются в базовых и служебных модулях движка (файловый менеджер, бэкапы, журнал ошибок, SMTP, требования сервера, статические страницы, эталонный блог):
 - `back-link.css` (`.back-link`), `backup-table.css` (`.backup-table`), `check-group.css` (`.check-group`), `copy-field.css` (`.copy-field`), `empty-state.css` (`.empty-state`), `file-card.css` (`.file-card`), `file-filter.css` (`.file-filter`), `file-input.css` (`.file-input`), `file-table.css` (`.file-table`), `file-thumb.css` (`.file-thumb`), `file-toolbar.css` (`.file-toolbar`), `form.css` (`.form`, `.inline-form`), `image-field.css` (`.image-field`), `log-entry.css` (`.log-entry`), `log-filter.css` (`.log-filter`), `log-table.css` (`.log-table`), `meta-list.css` (`.meta-list`), `page-list.css` (`.page-list`), `pagination.css` (`.pagination`), `post.css` (`.post`), `post-list.css` (`.post-list`), `presets.css` (`.presets`), `requirement-table.css` (`.requirement-table`), `site-footer.css` (`.site-footer`), `site-header.css` (`.site-header`), `status.css` (`.status`), `theme-toggle.css` (`.theme-toggle`), `toggle-field.css` (`.toggle-field`), `usage-list.css` (`.usage-list`).
 
-### Секционные стили страниц (`assets/css/sections/`)
+### Секционные стили страниц (`public/assets/css/sections/`)
 
 - `hero.css` — базовые стили `.hero-banner` и `.series-banner`
 - `home.css` — секции `prototypes/home.html` (`.home-hero` 100vh с кроссфейдом, `.home-categories`, `.home-activities`, `.products-grid`, `.home-kits`, `.home-journal`)
@@ -332,9 +332,9 @@
 
 ---
 
-## Интерактивные JS-модули (`assets/js/modules/`)
+## Интерактивные JS-модули (`public/assets/js/modules/`)
 
-Все модули подключаются и инициализируются в `assets/js/main.js` внутри `DOMContentLoaded` и привязываются к `data-*`-атрибутам:
+Все модули подключаются и инициализируются в `public/assets/js/main.js` внутри `DOMContentLoaded` и привязываются к `data-*`-атрибутам:
 
 - `notify.js` (`initNotify`, `notify`) — всплывающие toast-уведомления с `aria-live="polite"`.
 - `theme-toggle.js` (`initThemeToggle`) — переключение светлой/тёмной темы (`.dark-mode` на `<html>`, `[data-theme-toggle]`).

@@ -10,11 +10,8 @@
 ```
 project/
 │
-├── index.php                    ← единая точка входа, все запросы идут сюда
-├── .htaccess                    ← rewrite на index.php, запрет доступа к служебным файлам
-├── .user.ini                    ← настройки PHP для PHP-FPM/CGI (пара к php_value в .htaccess)
-├── server-check.php             ← проверка сервера перед запуском, закрыта ключом (.docs/app/deployment.md)
-├── migrate.php                  ← накатывание миграций схемы БД, закрыто ключом (.docs/app/deployment.md)
+├── .htaccess                    ← закрывает проект, если корень сайта по ошибке указан сюда, а не на public/
+├── migrate.php                  ← накатывание миграций схемы БД, только из консоли
 ├── .editorconfig                ← отступы и переносы строк
 ├── CLAUDE.md                    ← правила проекта, читаются агентом каждую сессию
 ├── seo-audit-ГГГГ-ММ-ДД.md      ← отчёты /seo-audit с чек-листом (появляются после аудита, на сервер не выкладываются)
@@ -52,26 +49,31 @@ project/
 │   └── dump-schema.php          ← выгрузка фактической структуры БД в database/schema.sql
 │
 ├── database/
-│   ├── database.sqlite          ← файл БД, создаётся миграциями, в git не хранится
 │   ├── migrations/              ← миграции схемы и данных, .sql и .php, в git
 │   ├── schema.sql               ← дамп фактической структуры, машинный, не править руками
 │   └── seeds/                   ← демо-контент для пустой базы, текстом и в git
 │
-├── assets/                      ← фронтенд-статика
-│   ├── css/
-│   │   ├── main.css             ← единственная точка сборки, только @import
-│   │   ├── base/                ← vars.css, reset.css, base.css
-│   │   ├── layouts/             ← сетки и контейнеры
-│   │   ├── blocks/              ← BEM-блоки, один файл на блок
-│   │   ├── sections/            ← стили конкретных страниц
-│   │   └── utils/               ← утилитарные классы
-│   ├── favicon/                 ← favicon.svg и apple-touch-icon.png, подключаются в обоих head.tpl
-│   ├── js/
-│   │   ├── main.js              ← точка входа: только импорты и вызовы init-функций
-│   │   ├── modules/             ← один файл на модуль, экспортирует init-функцию
-│   │   └── vendor/              ← сторонние библиотеки, скачанные локально (не CDN)
-│   ├── img/                     ← растровые изображения
-│   └── icons/                   ← SVG-иконки
+├── public/                      ← корень сайта: только то, у чего есть адрес в браузере
+│   ├── index.php                ← единая точка входа, все запросы идут сюда
+│   ├── .htaccess                ← rewrite на index.php, заголовки кэша
+│   ├── .user.ini                ← настройки PHP для PHP-FPM/CGI (пара к php_value в .htaccess)
+│   ├── server-check.php         ← проверка сервера перед запуском, закрыта ключом (.docs/app/deployment.md)
+│   ├── uploads/                 ← файлы, загруженные пользователями (не в git)
+│   └── assets/                  ← фронтенд-статика
+│       ├── css/
+│       │   ├── main.css             ← единственная точка сборки, только @import
+│       │   ├── base/                ← vars.css, reset.css, base.css
+│       │   ├── layouts/             ← сетки и контейнеры
+│       │   ├── blocks/              ← BEM-блоки, один файл на блок
+│       │   ├── sections/            ← стили конкретных страниц
+│       │   └── utils/               ← утилитарные классы
+│       ├── favicon/                 ← favicon.svg и apple-touch-icon.png, подключаются в обоих head.tpl
+│       ├── js/
+│       │   ├── main.js              ← точка входа: только импорты и вызовы init-функций
+│       │   ├── modules/             ← один файл на модуль, экспортирует init-функцию
+│       │   └── vendor/              ← сторонние библиотеки, скачанные локально (не CDN)
+│       ├── img/                     ← растровые изображения
+│       └── icons/                   ← SVG-иконки
 │
 ├── templates/                   ← .tpl, только отображение
 │   ├── partials/                ← head, header, footer публичной части
@@ -82,8 +84,9 @@ project/
 │       ├── components/          ← переиспользуемые блоки админки
 │       └── pages/               ← страницы админки
 │
-├── uploads/                     ← файлы, загруженные пользователями (не в git)
-├── storage/
+├── storage/                     ← данные установки, не в git; у каждого сервера свои
+│   ├── database/                ← database.sqlite, создаётся миграциями
+│   ├── backups/                 ← резервные копии /admin/backups
 │   ├── logs/                    ← логи ошибок errors-ГГГГ-ММ-ДД.log, читаются в /admin/logs
 │   ├── cache/                   ← кеш
 │   ├── temp/                    ← временные файлы
@@ -131,7 +134,13 @@ project/
 
 ## Ответственность слоёв
 
-### `index.php`
+### `public/`
+Корень сайта. Веб-сервер видит только эту папку; код, база, секреты и `vendor/`
+лежат выше и адреса не имеют. Новый файл, которому не нужен адрес, сюда не кладётся.
+Путь на диске — от `PUBLIC_ROOT`, ссылка — от `HOST`: `/assets/…`, `/uploads/…`,
+без `public` в адресе.
+
+### `public/index.php`
 Единая точка входа. Подключает конфиг, ядро и карту маршрутов.
 Бизнес-логики не содержит. Порядок подключений менять нельзя:
 `config/app.php` определяет `ROOT`, от которого идут все остальные пути.
@@ -189,10 +198,10 @@ project/
 | Новый модуль | `.docs/modules/` + строка в таблице «Модули» в `CLAUDE.md` |
 | Новую внешнюю интеграцию | `.docs/integrations/` + строка в таблице «Интеграции» в `CLAUDE.md` |
 | Новую сущность | таблица в `config/database.php`, модель в `app/models/`, валидатор в `app/validators/` |
-| Новый BEM-блок | `assets/css/blocks/{block}.css` + `@import` в `main.css` |
-| Стили конкретной страницы | `assets/css/sections/{page}.css` |
-| Новый JS-модуль | `assets/js/modules/{module}.js` + импорт и вызов в `main.js` |
-| Стороннюю JS-библиотеку | скачать в `assets/js/vendor/`, подключать локально (не CDN) |
-| Загрузку файлов | сервис в `app/services/`, файлы — в `uploads/` |
+| Новый BEM-блок | `public/assets/css/blocks/{block}.css` + `@import` в `main.css` |
+| Стили конкретной страницы | `public/assets/css/sections/{page}.css` |
+| Новый JS-модуль | `public/assets/js/modules/{module}.js` + импорт и вызов в `main.js` |
+| Стороннюю JS-библиотеку | скачать в `public/assets/js/vendor/`, подключать локально (не CDN) |
+| Загрузку файлов | сервис в `app/services/`, файлы — в `public/uploads/` |
 | Новый вид изображений | пресет в `config/images.php`, загрузка через `app/services/images.php` (`.docs/modules/images.md`) |
 | Новую колонку-ссылку на `files` | строка в `FILE_REFERENCES` (`config/files.php`) — иначе файловый менеджер сочтёт файл неиспользуемым |

@@ -72,7 +72,7 @@
         <h1 class="intro__title reveal">Проверка сервера <span class="intro__title-kit">server-check.php</span></h1>
         <p class="intro__date reveal" style="--i: 1">Добавлено <time datetime="2026-09-18">18 сентября 2026 года</time>
         </p>
-        <p class="intro__lede reveal" style="--i: 2">Один файл в корне проекта. Открываешь его на новом хостинге и сразу
+        <p class="intro__lede reveal" style="--i: 2">Один файл в папке <code>public/</code>. Открываешь его на новом хостинге и сразу
           видишь, потянет ли сервер стек: версию PHP и расширения, права на папки, SQLite, правила
           <code>.htaccess</code> и связь с SMTP. Отчёт выходит даже там, где само приложение падает на старте.</p>
       </section>
@@ -95,7 +95,7 @@
           <div class="update__body">
             <p>Проект ждёт от хостинга вполне определённых вещей: PHP 8, расширения <code>pdo_sqlite</code> и
               <code>gd</code> с поддержкой WebP, право писать в <code>database/</code>, <code>storage/</code> и
-              <code>uploads/</code>, работающий <code>mod_rewrite</code> и исходящее соединение до SMTP. Хостинг может
+              <code>public/uploads/</code>, работающий <code>mod_rewrite</code> и исходящее соединение до SMTP. Хостинг может
               не дать любой пункт из этого списка, и выясняется это обычно уже после выкладки — по белому экрану, боком
               лежащей фотографии или письму, которое не ушло.</p>
             <p>Проверка переносит эту встречу на пять минут раньше: открыл страницу, прочитал список, починил. От
@@ -118,7 +118,7 @@
                 зависимости, заполнили <code>config/local.php</code> — и прошлись по отчёту, пока не исчезнут «Ошибки».
               </li>
               <li><strong>Когда что-то отвалилось.</strong> Не грузятся картинки, не уходят письма, админка выкидывает
-                на вход — проверка обычно сразу называет виновника: нет WebP в GD, нет прав на <code>uploads/</code>,
+                на вход — проверка обычно сразу называет виновника: нет WebP в GD, нет прав на <code>public/uploads/</code>,
                 значения <code>php_value</code> из <code>.htaccess</code> не применились при PHP-FPM.</li>
               <li><strong>После переезда или обновления PHP на сервере.</strong> Хостер поднял версию или перевёл сайт с
                 mod_php на FPM — половина настроек читается уже из другого места.</li>
@@ -155,8 +155,8 @@
 https://сайт/server-check.php?key=КЛЮЧ
 
 <span class="snippet__dim"># по SSH</span>
-php server-check.php
-php server-check.php --url=https://сайт/</code></pre>
+php public/server-check.php
+php public/server-check.php --url=https://сайт/</code></pre>
             <p>Ключ — константа <code>SERVER_CHECK_KEY</code> в <code>config/local.php</code>, не короче 16 символов.
               Отчёт раскрывает версии, пути и настройки сервера, поэтому без ключа страница отдаёт 403 и короткую
               подсказку, где этот ключ прописывают. Если ключ ещё не задан, страница сама сгенерирует случайный и
@@ -204,7 +204,7 @@ define('SERVER_CHECK_KEY', 'длинный-случайный-ключ');</code>
                 <dt class="skills__name">Веб-сервер и .htaccess</dt>
                 <dd class="skills__when">Тип сервера, <code>mod_rewrite</code>, HTTPS и запросы к самому сайту: доходит
                   ли несуществующий адрес до <code>index.php</code>, закрыты ли служебные пути и файлы с точкой, нет ли
-                  листинга в <code>uploads/</code>, работают ли заголовки кэша. Для nginx выдаётся готовый кусок конфига
+                  листинга в <code>public/uploads/</code>, работают ли заголовки кэша. Для nginx выдаётся готовый кусок конфига
                   взамен <code>.htaccess</code>.</dd>
               </div>
               <div class="skills__row">
@@ -232,7 +232,7 @@ define('SERVER_CHECK_KEY', 'длинный-случайный-ключ');</code>
               <code>match</code>. На сервере с PHP 5 или 7 скрипт обязан запуститься и вежливо сказать «нужен PHP 8», а
               не упасть с Parse error, оставив человека наедине с белым экраном. При правках это проверяют так:</p>
             <pre
-              class="snippet"><code>docker run --rm -v "$PWD":/app:ro -w /app php:7.2-cli php server-check.php</code></pre>
+              class="snippet"><code>docker run --rm -v "$PWD":/app:ro -w /app php:7.2-cli php public/server-check.php</code></pre>
             <p><strong>Проверки <code>.htaccess</code> идут настоящими запросами.</strong> Скрипт открывает сокет к
               своему же серверу — сначала на <code>SERVER_ADDR:SERVER_PORT</code>, потом на 80 и 443, потом на домен из
               адресной строки — и смотрит ответы. Признак, что запрос дошёл до приложения, а не был отбит веб-сервером,

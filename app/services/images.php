@@ -38,7 +38,7 @@ function storeUploadedImage(array $uploadedFile, string $presetName, int $upload
 
     $relativeDir = IMAGE_UPLOAD_DIR . $preset['module'] . '/' . date('Y') . '/' . date('m') . '/';
 
-    if (!is_dir(ROOT . $relativeDir) && !mkdir(ROOT . $relativeDir, 0755, true)) {
+    if (!is_dir(PUBLIC_ROOT . $relativeDir) && !mkdir(PUBLIC_ROOT . $relativeDir, 0755, true)) {
         app_write_error_log('Image', 'Не удалось создать папку ' . $relativeDir, __FILE__, __LINE__);
         return 0;
     }
@@ -70,14 +70,14 @@ function storeUploadedImage(array $uploadedFile, string $presetName, int $upload
                 ? resizeImageToContain($source, $cssWidth * $density, $cssHeight * $density)
                 : cropImageToCover($source, $cssWidth * $density, $cssHeight * $density);
 
-            if (!saveImageFile($resized, ROOT . $relativePath, $preset)) {
+            if (!saveImageFile($resized, PUBLIC_ROOT . $relativePath, $preset)) {
                 app_write_error_log('Image', 'Не удалось сохранить ' . $relativePath, __FILE__, __LINE__);
                 removeImageFiles($savedPaths);
                 return 0;
             }
 
             $savedPaths[] = $relativePath;
-            $storedBytes += (int)filesize(ROOT . $relativePath);
+            $storedBytes += (int)filesize(PUBLIC_ROOT . $relativePath);
             $variants[$variantName]['files'][(string)$density] = $relativePath;
         }
     }
@@ -159,7 +159,7 @@ function getImageVariant(?string $variantsJson, string $variantName): ?array
     $srcUrl = '';
 
     foreach ($variant['files'] as $density => $relativePath) {
-        $version = is_file(ROOT . $relativePath) ? '?v=' . filemtime(ROOT . $relativePath) : '';
+        $version = is_file(PUBLIC_ROOT . $relativePath) ? '?v=' . filemtime(PUBLIC_ROOT . $relativePath) : '';
         $url     = HOST . $relativePath . $version;
         if ((string)$density === '1') {
             $srcUrl = $url;
@@ -332,8 +332,8 @@ function removeImageFiles(array $relativePaths): void
             continue;
         }
 
-        if (is_file(ROOT . $relativePath)) {
-            unlink(ROOT . $relativePath);
+        if (is_file(PUBLIC_ROOT . $relativePath)) {
+            unlink(PUBLIC_ROOT . $relativePath);
         }
     }
 }
@@ -364,7 +364,7 @@ function getStoredFileVariants(string $variantsJson): array
                 'height'  => (int)($variant['height'] ?? 0) * (int)$density,
                 'path'    => $relativePath,
                 'url'     => $isSafe ? HOST . $relativePath : '',
-                'bytes'   => $isSafe && is_file(ROOT . $relativePath) ? (int)filesize(ROOT . $relativePath) : null,
+                'bytes'   => $isSafe && is_file(PUBLIC_ROOT . $relativePath) ? (int)filesize(PUBLIC_ROOT . $relativePath) : null,
             ];
         }
     }
@@ -386,7 +386,7 @@ function getFilePreviewImage(string $variantsJson): ?array
     foreach ($variants as $variantName => $variant) {
         $firstPath = (string)($variant['files']['1'] ?? '');
 
-        if (!isUploadPathSafe($firstPath) || !is_file(ROOT . $firstPath)) {
+        if (!isUploadPathSafe($firstPath) || !is_file(PUBLIC_ROOT . $firstPath)) {
             continue;
         }
 
@@ -407,12 +407,12 @@ function isUploadPathSafe(string $relativePath): bool
 }
 
 /*
-Все файлы в папке загрузок, пути относительно ROOT. Служебные
+Все файлы в папке загрузок, пути относительно PUBLIC_ROOT. Служебные
 .gitkeep и .htaccess пропускаются, по ссылкам-симлинкам обход не идёт.
 */
 function scanUploadedFiles(): array
 {
-    $rootDir = ROOT . IMAGE_UPLOAD_DIR;
+    $rootDir = PUBLIC_ROOT . IMAGE_UPLOAD_DIR;
 
     if (!is_dir($rootDir)) {
         return [];
@@ -488,7 +488,7 @@ function findOrphanUploads(): array
         $orphans[] = [
             'path'  => $relativePath,
             'url'   => HOST . $relativePath,
-            'bytes' => (int)filesize(ROOT . $relativePath),
+            'bytes' => (int)filesize(PUBLIC_ROOT . $relativePath),
         ];
     }
 
@@ -541,11 +541,11 @@ function createOrphanUploadsArchive(): ?string
     }
 
     foreach ($orphans as $orphan) {
-        if (!is_file(ROOT . $orphan['path'])) {
+        if (!is_file(PUBLIC_ROOT . $orphan['path'])) {
             continue;
         }
 
-        $zip->addFile(ROOT . $orphan['path'], $orphan['path']);
+        $zip->addFile(PUBLIC_ROOT . $orphan['path'], $orphan['path']);
     }
 
     $added = $zip->numFiles;

@@ -117,7 +117,7 @@ Read it; do not guess prototypes by filename from the `prototypes/` folder.
 
 For every prototype page the map records its purpose, its contents block by block
 with BEM class names, and its transitions to other pages. It also documents the
-design-system pages, the reusable components from `assets/css/blocks/` and the
+design-system pages, the reusable components from `public/assets/css/blocks/` and the
 prototype JS modules.
 
 Take from the map:
@@ -126,7 +126,7 @@ Take from the map:
 - **transitions** (the «Переходы» list of each page) — if a target page is not part of
   this phase, it needs either a stub or an explicit line in «Что НЕ входит в фазу»
 - **components** each page uses — put their CSS into «Файлы для создания» only if the
-  file is missing from `assets/css/blocks/`; existing components are reused, not rewritten
+  file is missing from `public/assets/css/blocks/`; existing components are reused, not rewritten
 - **JS modules** the pages need (section «JS-модули прототипов»)
 
 Write all of this into the phase file under `## Прототипы`, and add the note: markup,
@@ -137,10 +137,10 @@ If a page you need is not in the map, check the `prototypes/` folder directly �
 may be behind. If the page has no prototype at all, say so in the phase file and fall
 back to the design system (`prototypes/ui/`).
 
-**2. Assets** — check what is in `assets/`:
+**2. Assets** — check what is in `public/assets/`:
 
-- List the CSS files found (e.g. `assets/css/blocks/`, `assets/css/base/`)
-- List JS modules found in `assets/js/modules/`
+- List the CSS files found (e.g. `public/assets/css/blocks/`, `public/assets/css/base/`)
+- List JS modules found in `public/assets/js/modules/`
 - Cross-check against the components the map lists for this phase's pages — whatever is
   already there is reused as is
 
@@ -196,7 +196,7 @@ Use this structure:
   - переходы: [куда ведёт]
 
 **Компоненты:** [нужные страницам фазы — из раздела «Переиспользуемые компоненты»
-карты; отметить те, файла которых нет в `assets/css/blocks/`]
+карты; отметить те, файла которых нет в `public/assets/css/blocks/`]
 
 **JS-модули:** [из раздела «JS-модули прототипов» карты]
 
@@ -212,7 +212,7 @@ Use this structure:
 - [ ] `templates/pages/page.tpl`
 - [ ] `templates/admin/pages/entity/list.tpl`
 - [ ] `templates/admin/pages/entity/form.tpl`
-- [ ] `assets/css/blocks/component.css`
+- [ ] `public/assets/css/blocks/component.css`
 - [ ] `config/routes.php` — добавить маршруты
 
 ## Что НЕ входит в фазу

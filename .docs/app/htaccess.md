@@ -1,28 +1,28 @@
 # Код для файла .htaccess
 
-Файл **.htaccess** должен находиться в корне проекта. Он нужен для работы роутера, который настроен на работу из одной точки входа в приложение `index.php`
+В проекте два главных файла. `public/.htaccess` — рабочий, лежит в корне сайта. `.htaccess` в корне проекта содержит только `Require all denied`: он срабатывает, если веб-сервер по ошибке направлен на папку проекта вместо `public/`, и закрывает код, базу и секреты.
+
+`public/.htaccess` нужен для работы роутера, который настроен на работу из одной точки входа в приложение `index.php`
 
 Прямой вызов `.php` запрещён всем файлам, кроме `index.php` и `server-check.php` (проверка сервера, закрыта ключом — `.docs/app/deployment.md`).
 
-Директивы `php_value`/`php_flag` обёрнуты в `<IfModule mod_php.c>`: при PHP-FPM/CGI Apache их не знает и без обёртки отвечает 500 на весь сайт. Для FPM/CGI те же значения продублированы в `.user.ini` в корне — правятся парой.
+Директивы `php_value`/`php_flag` обёрнуты в `<IfModule mod_php.c>`: при PHP-FPM/CGI Apache их не знает и без обёртки отвечает 500 на весь сайт. Для FPM/CGI те же значения продублированы в `public/.user.ini` — правятся парой.
 
 ```
 Options -Indexes
 
+# Корень проекта закрыт своим .htaccess — здесь доступ открывается обратно.
+Require all granted
+
 <IfModule mod_rewrite.c>
 RewriteEngine On
 
-# Служебные папки и файлы Composer — не отдавать из браузера никогда.
-# В storage/mail-log/ лежат письма со ссылками сброса пароля,
-# в vendor/ — чужой код, в config/ — local.php с паролями.
-RewriteRule ^(storage|vendor|config|database|deploy)(/|$) - [F,L]
-RewriteRule ^composer\.(json|lock)$ - [F,L]
+# Корень сайта — эта папка, public/. Код, база, config/local.php, storage/
+# и vendor/ лежат уровнем выше: у них нет адреса, закрывать их правилами не нужно.
 
-# Скрытые файлы и папки (.git, .claude, .codex, .gitignore, .user.ini, .DS_Store…)
-# не отдавать из браузера. Apache по умолчанию закрывает только .ht*, а через
-# /.git/config и соседние файлы можно выкачать весь репозиторий вместе с историей.
-# Найдено server-check.php. .well-known/ оставлен открытым — через него
-# выпускается SSL-сертификат Let's Encrypt.
+# Скрытые файлы и папки (.user.ini, .gitkeep, .DS_Store…) не отдавать из браузера:
+# Apache по умолчанию закрывает только .ht*. .well-known/ оставлен открытым —
+# через него выпускается SSL-сертификат Let's Encrypt.
 RewriteRule (^|/)\.(?!well-known/) - [F,L]
 
 # Serve existing files and directories directly (assets, uploads, etc.)
@@ -38,26 +38,26 @@ RewriteRule ^(.*)$ index.php [QSA,L]
     Require all denied
 </FilesMatch>
 
-# Security: deny direct access to PHP files outside root.
+# Security: deny direct access to other PHP files.
 # Исключения: index.php (точка входа) и server-check.php (проверка сервера,
-# закрыта ключом SERVER_CHECK_KEY — см. .docs/app/deployment.md).
+# закрыта ключом SERVER_CHECK_KEY) — см. .docs/app/deployment.md.
 <FilesMatch "^(?!(index|server-check)\.php$).*\.php$">
     Require all denied
 </FilesMatch>
 
 # Caching for static assets
 <IfModule mod_headers.c>
-    # JS/CSS: всегда ревалидировать по ETag (304, если не изменился).
-    # Гарантирует свежесть ES-модулей (assets/js/modules/*), которые
-    # ?v= на точке входа main.js не бустит.
+    # JS/CSS: короткий кэш в браузере, чтобы переходы по ссылкам не делали
+    # десятки синхронных 304-запросов на каждый @import, а F5 / Ctrl+R
+    # по-прежнему ревалидировал файлы по ETag.
     <FilesMatch "\.(js|css)$">
-        Header set Cache-Control "no-cache"
+        Header always set Cache-Control "public, max-age=60, stale-while-revalidate=300"
     </FilesMatch>
 
     # Изображения и шрифты меняются редко и обычно с новым именем —
     # кэшируем на 30 дней.
     <FilesMatch "\.(jpe?g|png|gif|webp|svg|ico|woff2?|ttf|eot)$">
-        Header set Cache-Control "public, max-age=2592000"
+        Header always set Cache-Control "public, max-age=2592000"
     </FilesMatch>
 </IfModule>
 
@@ -75,11 +75,11 @@ RewriteRule ^(.*)$ index.php [QSA,L]
 
 ---
 
-## `uploads/.htaccess`
+## `public/uploads/.htaccess`
 
-Второй файл — в папке загрузок. Из `uploads/` отдаётся только статика:
+Ещё один файл — в папке загрузок. Из `public/uploads/` отдаётся только статика:
 скрипты не выполняются и не отдаются, даже если такой файл туда попадёт.
-Корневой `.htaccess` и так закрывает все `.php`, кроме точек входа; этот
+`public/.htaccess` и так закрывает все `.php`, кроме точек входа; этот
 файл добавляет запрет на остальные исполняемые расширения и выключает
 PHP-движок для папки.
 
@@ -93,7 +93,7 @@ PHP-движок для папки.
 </IfModule>
 ```
 
-Файл в git (исключение `!uploads/.htaccess` в `.gitignore`) и выкладывается
-вместе с проектом. Под nginx он не работает — там скрипты из `uploads/`
+Файл в git (исключение `!/public/uploads/.htaccess` в `.gitignore`) и выкладывается
+вместе с проектом. Под nginx он не работает — там скрипты из `public/uploads/`
 не выполняются, потому что в конфиге PHP передаётся только `index.php`
 и `server-check.php` (см. `.docs/app/deployment.md`).

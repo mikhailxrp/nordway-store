@@ -3,7 +3,7 @@
 /*
 Заполнение пустой базы демо-контентом: php bin/seed.php
 
-Рабочая база (database/database.sqlite) в git не попадает, поэтому свежая
+Рабочая база (storage/database/database.sqlite) в git не попадает, поэтому свежая
 копия проекта разворачивается пустой. Схему накатывает php migrate.php,
 содержимое — этот скрипт.
 
@@ -171,7 +171,7 @@ function seedDemoCatalog(): bool
             $existingCategory = getCategoryById((int)$categoryIds[$category['slug']]);
 
             if ($existingCategory !== false && empty($existingCategory['image_file_id']) && $coverFileName !== '') {
-                $coverFileId = importLocalImage(ROOT . 'assets/img/home/' . $coverFileName, 'category_cover', 0);
+                $coverFileId = importLocalImage(PUBLIC_ROOT . 'assets/img/home/' . $coverFileName, 'category_cover', 0);
 
                 if ($coverFileId === 0) {
                     fwrite(STDERR, '  Не удалось обработать обложку ' . $coverFileName . " — подробности в storage/logs/\n\n");
@@ -199,7 +199,7 @@ function seedDemoCatalog(): bool
         $coverFileId = null;
 
         if ($coverFileName !== '') {
-            $importedId = importLocalImage(ROOT . 'assets/img/home/' . $coverFileName, 'category_cover', 0);
+            $importedId = importLocalImage(PUBLIC_ROOT . 'assets/img/home/' . $coverFileName, 'category_cover', 0);
 
             if ($importedId === 0) {
                 fwrite(STDERR, '  Не удалось обработать обложку ' . $coverFileName . " — подробности в storage/logs/\n\n");
@@ -228,7 +228,7 @@ function seedDemoCatalog(): bool
         ]);
 
         foreach ($product['images'] as $sortOrder => $fileName) {
-            $fileId = importLocalImage(ROOT . 'assets/img/products/' . $fileName, 'product_photo', 0);
+            $fileId = importLocalImage(PUBLIC_ROOT . 'assets/img/products/' . $fileName, 'product_photo', 0);
 
             if ($fileId === 0) {
                 fwrite(STDERR, '  Не удалось обработать фото ' . $fileName . " — подробности в storage/logs/\n\n");
@@ -448,7 +448,7 @@ function seedDemoJournal(): bool
             'position'  => $post['position'],
         ], $productIds);
 
-        $coverFileId = importLocalImage(ROOT . 'assets/img/blog/' . $post['cover'], 'post_cover', 0);
+        $coverFileId = importLocalImage(PUBLIC_ROOT . 'assets/img/blog/' . $post['cover'], 'post_cover', 0);
 
         if ($coverFileId === 0) {
             fwrite(STDERR, '  Не удалось обработать обложку ' . $post['cover'] . " — подробности в storage/logs/\n\n");
@@ -534,7 +534,7 @@ function seedDemoKits(): bool
         ], $productIds);
 
         if ($row['cover'] !== '') {
-            $coverFileId = importLocalImage(ROOT . 'assets/img/home/' . $row['cover'], 'kit_cover', 0);
+            $coverFileId = importLocalImage(PUBLIC_ROOT . 'assets/img/home/' . $row['cover'], 'kit_cover', 0);
 
             if ($coverFileId === 0) {
                 fwrite(STDERR, '  Не удалось обработать обложку ' . $row['cover'] . " — подробности в storage/logs/\n\n");

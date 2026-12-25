@@ -64,8 +64,8 @@ return function (PDO $pdo): void {
 Такому файлу нужна первая строка `-- no-transaction`: раннер не откроет
 транзакцию, и миграция отвечает за согласованность сама.
 
-**Накатить** — `php migrate.php` (локально) или `/migrate.php?key=КЛЮЧ`
-(на сервере, см. `.docs/app/deployment.md`). `php migrate.php --status`
+**Накатить** — `php migrate.php` в консоли, локально и на сервере
+(см. `.docs/app/deployment.md`). `php migrate.php --status`
 покажет, что будет применено, ничего не выполняя.
 
 После любого изменения — обновить этот файл и перевыгрузить дамп:
@@ -75,14 +75,14 @@ return function (PDO $pdo): void {
 
 ## Файл базы и демо-контент
 
-Рабочая база `database/database.sqlite` в git **не попадает** — она в `.gitignore`
+Рабочая база `storage/database/database.sqlite` в git **не попадает** — она в `.gitignore`
 вместе с `-wal`, `-shm` и копиями `*.bak*`. На сервер переносится руками
 (см. `.docs/app/deployment.md`), в репозитории её заменяют два текстовых
 источника:
 
 | Что | Где | Когда выполняется |
 |---|---|---|
-| Схема | `database/migrations/*.sql` | `php migrate.php` или `/migrate.php?key=КЛЮЧ` |
+| Схема | `database/migrations/*.sql` | `php migrate.php` |
 | Первый админ | `database/migrations/2026_09_20_000100_seed_initial_admin.php` | там же, один раз и только если `users` пуста |
 | Демо-контент | `database/seeds/demo-posts.php`, `database/seeds/demo-pages.php`, `database/seeds/demo-catalog.php`, `database/seeds/demo-variants.php`, `database/seeds/demo-planner.php`, `database/seeds/demo-kits.php` | только вручную: `php bin/seed.php` |
 
@@ -96,9 +96,9 @@ return function (PDO $pdo): void {
 бинарники в репозиторий, строки в `files` и ссылки в `FILE_REFERENCES`.
 
 Исключение — демо-каталог (`demo-catalog.php`, блок `seedDemoCatalog()`
-в `bin/seed.php`): 6 категорий и 30 товаров с фото (12 из прототипов, 18 по фото в `assets/img/products/`). Исходники
-фото уже лежат в репозитории как ассеты прототипов (`assets/img/products/`),
-сид режет из них версии в `uploads/products/` через `importLocalImage()` —
+в `bin/seed.php`): 6 категорий и 30 товаров с фото (12 из прототипов, 18 по фото в `public/assets/img/products/`). Исходники
+фото уже лежат в репозитории как ассеты прототипов (`public/assets/img/products/`),
+сид режет из них версии в `public/uploads/products/` через `importLocalImage()` —
 с записями в `files`, как при загрузке из формы. Поэтому сид каталога требует
 PHP с расширением GD; без него каталог пропускается с сообщением.
 
@@ -580,8 +580,8 @@ PHP с расширением GD; без него каталог пропуск�
 из `config/`, для почты это выключенный транспорт.
 
 Настройки почты хранятся только здесь — файлов-дублёров у них нет.
-Пароль SMTP лежит в открытом виде; защита — закрытый `.htaccess`
-доступ к файлу базы. Копия базы (бэкап, выгрузка на локалку) уносит
+Пароль SMTP лежит в открытом виде; защита — файл базы
+лежит вне корня сайта. Копия базы (бэкап, выгрузка на локалку) уносит
 с собой и пароль, и рабочий почтовый сервер.
 
 ---

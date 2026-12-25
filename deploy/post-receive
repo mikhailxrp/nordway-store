@@ -11,7 +11,7 @@
 #   3. если есть новые миграции — снимает слепок базы и запускает migrate.php;
 #   4. пишет строку в storage/logs/deploy.log и обновляет себя из deploy/post-receive.
 #
-# Файлы, которых нет в git (database/database.sqlite, uploads/*, config/local.php,
+# Файлы, которых нет в git (storage/database/, public/uploads/*, config/local.php,
 # storage/*, vendor/), выкладка не трогает.
 #
 # Настройки — в конфиге этого bare-репозитория (git config deploy.*):
@@ -87,7 +87,7 @@ run_composer() {
     (cd "$WORK_TREE" && "$COMPOSER" install --no-dev --optimize-autoloader --no-interaction --no-progress 2>&1) | sed 's/^/  /'
 }
 
-# Слепок базы перед миграциями: database/predeploy-ДАТА-КОММИТ.bak.sqlite.
+# Слепок базы перед миграциями: storage/database/predeploy-ДАТА-КОММИТ.bak.sqlite.
 # Базы до выкладки не было (первый push) — снимать нечего.
 snapshot_database() {
     [ "$had_database" = yes ] || return 0
@@ -95,14 +95,14 @@ snapshot_database() {
     name="predeploy-$(date +%Y%m%d-%H%M%S)-$(printf '%s' "$1" | cut -c1-8).bak.sqlite"
 
     (cd "$WORK_TREE" && "$PHP" -r '
-        $pdo = new PDO("sqlite:database/database.sqlite");
-        $pdo->exec("VACUUM INTO " . $pdo->quote("database/" . $argv[1]));
+        $pdo = new PDO("sqlite:storage/database/database.sqlite");
+        $pdo->exec("VACUUM INTO " . $pdo->quote("storage/database/" . $argv[1]));
     ' "$name") || return 1
 
-    say "слепок базы: database/$name"
+    say "слепок базы: storage/database/$name"
 
     # Старые слепки сверх deploy.keep — удаляются.
-    ls -1t "$WORK_TREE"/database/predeploy-*.bak.sqlite 2>/dev/null | tail -n +"$((KEEP + 1))" | while IFS= read -r old; do
+    ls -1t "$WORK_TREE"/storage/database/predeploy-*.bak.sqlite 2>/dev/null | tail -n +"$((KEEP + 1))" | while IFS= read -r old; do
         rm -f "$old"
     done
 }
@@ -127,7 +127,7 @@ deploy() {
 
     git symbolic-ref HEAD "refs/heads/$BRANCH"
 
-    for dir in database uploads storage/logs storage/cache storage/temp storage/mail-log storage/backups; do
+    for dir in storage/database public/uploads storage/logs storage/cache storage/temp storage/mail-log storage/backups; do
         mkdir -p "$WORK_TREE/$dir"
     done
 
@@ -140,7 +140,7 @@ deploy() {
 
     # migrate.php --status создаёт пустой файл базы, поэтому смотрим до него.
     had_database=no
-    [ -s "$WORK_TREE/database/database.sqlite" ] && had_database=yes
+    [ -s "$WORK_TREE/storage/database/database.sqlite" ] && had_database=yes
 
     pending=$(cd "$WORK_TREE" && "$PHP" migrate.php --status 2>&1 | grep -c '\[НОВАЯ\]')
 
@@ -162,7 +162,7 @@ deploy() {
 
         if [ "$left" -gt 0 ]; then
             fail "миграции применились не все (осталось $left). Сайт может отвечать «Схема базы устарела»."
-            fail "Слепок базы до выкладки — в database/predeploy-*.bak.sqlite"
+            fail "Слепок базы до выкладки — в storage/database/predeploy-*.bak.sqlite"
             log_deploy "$old" "$new" "migrate-failed"
             return 1
         fi

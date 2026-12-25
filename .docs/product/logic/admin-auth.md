@@ -143,8 +143,8 @@
 | Валидатор | `app/validators/AuthValidator.php` |
 | Контроллеры | `app/controllers/auth/{login,register,logout,forgot-password,reset-password}.php`, `app/controllers/admin/{password,email}.php` |
 | Шаблоны | `templates/pages/auth/{login,register,forgot-password,reset-password}.tpl`, `templates/admin/pages/{password,email}.tpl`, `templates/admin/components/password-field.tpl` |
-| JS | `assets/js/modules/password-toggle.js` — кнопка «показать пароль» |
-| CSS | `assets/css/blocks/password-field.css`, `assets/css/blocks/nav.css` (`.auth-card`), `assets/css/sections/account.css` |
+| JS | `public/assets/js/modules/password-toggle.js` — кнопка «показать пароль» |
+| CSS | `public/assets/css/blocks/password-field.css`, `public/assets/css/blocks/nav.css` (`.auth-card`), `public/assets/css/sections/account.css` |
 
 ---
 

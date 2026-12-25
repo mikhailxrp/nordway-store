@@ -296,7 +296,7 @@ function createBackupLocked(string $kind, string $createdBy): array
 
         foreach ($uploads['files'] as $relative) {
             $entry = 'uploads/' . $relative;
-            $zip->addFile(ROOT . $entry, $entry);
+            $zip->addFile(PUBLIC_ROOT . $entry, $entry);
 
             // Картинки уже сжаты — повторное сжатие тратит время и ничего не даёт.
             $zip->setCompressionName($entry, ZipArchive::CM_STORE);
@@ -351,7 +351,7 @@ function snapshotDatabase(string $target): void
 */
 function collectUploadsForBackup(): array
 {
-    $root   = ROOT . 'uploads/';
+    $root   = PUBLIC_ROOT . 'uploads/';
     $result = ['files' => [], 'bytes' => 0];
 
     if (!is_dir($root)) {
@@ -922,7 +922,7 @@ function prepareRestore(string $archivePath, string $workDir): void
 */
 function swapUploads(string $workDir): void
 {
-    $live = ROOT . 'uploads/';
+    $live = PUBLIC_ROOT . 'uploads/';
     $old  = $workDir . 'uploads-old/';
 
     if (!@mkdir($old, 0775)) {
@@ -950,7 +950,7 @@ function swapUploads(string $workDir): void
 */
 function rollbackUploads(string $workDir): void
 {
-    $live = ROOT . 'uploads/';
+    $live = PUBLIC_ROOT . 'uploads/';
     $old  = $workDir . 'uploads-old/';
 
     if (!is_dir($old)) {
@@ -1082,7 +1082,7 @@ function removeBackupDirectory(string $dir): void
 
 function removeBackupPath(string $path): void
 {
-    $allowed = [realpath(BACKUP_TEMP_DIR), realpath(ROOT . 'uploads')];
+    $allowed = [realpath(BACKUP_TEMP_DIR), realpath(PUBLIC_ROOT . 'uploads')];
     $parent  = realpath(dirname($path));
 
     $inside = false;

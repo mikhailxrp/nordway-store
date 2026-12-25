@@ -2,7 +2,7 @@
 
 Ты разработчик UI. Твоя задача — сгенерировать дизайн-систему проекта: три HTML-страницы
 в `prototypes/ui/` с визуальной демонстрацией всех элементов и полную структуру CSS/JS
-в папке `assets/`.
+в папке `public/assets/`.
 
 Общайся с разработчиком на **русском языке**.
 
@@ -38,10 +38,10 @@
 
 ## Шаг 2 — Сгенерируй CSS-файлы
 
-Создай следующую структуру CSS-файлов в `assets/css/`:
+Создай следующую структуру CSS-файлов в `public/assets/css/`:
 
 ```
-assets/css/
+public/assets/css/
 ├── main.css              ← точка входа: импортирует все файлы ниже через @import
 ├── base/
 │   ├── reset.css         ← сброс браузерных стилей
@@ -86,10 +86,10 @@ assets/css/
 
 ## Шаг 3 — Сгенерируй JS-файлы
 
-Создай следующую структуру JS в `assets/js/`:
+Создай следующую структуру JS в `public/assets/js/`:
 
 ```
-assets/js/
+public/assets/js/
 ├── main.js               ← точка входа: импортирует модули, инициализирует при DOMContentLoaded
 └── modules/
     ├── modal.js          ← открытие/закрытие модальных окон
@@ -112,7 +112,7 @@ assets/js/
 Создай структуру (пустые папки с `.gitkeep`):
 
 ```
-assets/img/
+public/assets/img/
 └── icons/
 ```
 
@@ -196,15 +196,15 @@ assets/img/
   не прятался под закреплённую строку.
 - Ссылки сайдбара — зона нажатия не меньше 44px по высоте,
   видимый `:focus-visible`.
-- Стили: `assets/css/blocks/ds-layout.css` и `assets/css/blocks/ds-sidebar.css`,
+- Стили: `public/assets/css/blocks/ds-layout.css` и `public/assets/css/blocks/ds-sidebar.css`,
   все цвета — переменными в `:root` с парой в `.dark-mode`.
   `nav.css` остаётся за навигацией сайта и сайдбар не описывает.
 
 ### Общие правила генерации HTML
 
 - Следуй `.docs/specs/html.md`
-- CSS: `<link rel="stylesheet" href="../../assets/css/main.css">`
-- JS: `<script type="module" src="../../assets/js/main.js"></script>`
+- CSS: `<link rel="stylesheet" href="../../public/assets/css/main.css">`
+- JS: `<script type="module" src="../../public/assets/js/main.js"></script>`
 - Шрифты подключаются локально или через Google Fonts (если указано в `direction.md`)
 - Каждая секция имеет `id` для якорной навигации и заголовок `<h2>`
 - Показывай живые примеры — реальный HTML+CSS, а не картинки
@@ -306,7 +306,7 @@ prototypes/ui/
 ├── ui.html               ← визуальные токены
 ├── general.html          ← универсальные UI-элементы
 └── app-components.html   ← компоненты приложения
-assets/
+public/assets/
 ├── css/
 │   ├── main.css
 │   ├── base/ (reset.css, vars.css, base.css)

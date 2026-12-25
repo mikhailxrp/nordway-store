@@ -15,7 +15,7 @@
 |---|---|
 | `/admin/logs` | раздел «Ошибки» в шапке админки |
 | `app/controllers/admin/index.php` | маршрут `logs` → под-роутер |
-| `index.php` | подключает `config/logs.php` |
+| `public/index.php` | подключает `config/logs.php` |
 
 ## Файлы
 
@@ -26,8 +26,8 @@
 | `app/controllers/admin/logs/index.php` | под-роутер |
 | `app/controllers/admin/logs/{list,view,download,delete,delete-all}.php` | действия, по файлу на действие |
 | `templates/admin/pages/logs/{list,view}.tpl` | список дней и записи дня |
-| `assets/css/blocks/log-table.css`, `log-filter.css`, `log-entry.css` | таблица дней, фильтр, записи |
-| `assets/css/sections/logs.css` | пояснение над списком, кнопки в шапке дня |
+| `public/assets/css/blocks/log-table.css`, `log-filter.css`, `log-entry.css` | таблица дней, фильтр, записи |
+| `public/assets/css/sections/logs.css` | пояснение над списком, кнопки в шапке дня |
 | `storage/logs/.htaccess` | `Require all denied` — вторая линия защиты, если нет `mod_rewrite` |
 
 ## Маршруты
@@ -41,7 +41,7 @@
 | `/admin/logs/delete-all` | POST + CSRF | удалить все журналы |
 
 В URL — дата, а не имя файла: адрес на `.log` Apache мог бы закрыть
-правилом `FilesMatch` из корневого `.htaccess`.
+правилом `FilesMatch` из `public/.htaccess`.
 
 ## Просмотр дня
 
@@ -83,7 +83,7 @@
   реальных файлов `errors-ГГГГ-ММ-ДД.log`.
 - Весь текст записей выводится через `e()`: в сообщении может оказаться
   ввод посетителя (адрес запроса, текст исключения).
-- `storage/logs/` закрыт корневым `.htaccess` и собственным `.htaccess`.
+- `storage/logs/` лежит выше корня сайта (`public/`).
 - В журнале бывают адреса почты и аргументы вызовов из трассировки —
   скачанный файл не пересылать посторонним.
 

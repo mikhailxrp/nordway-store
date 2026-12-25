@@ -83,4 +83,4 @@
 - Сервис: `app/services/saved-trips.php`, `app/services/planner.php`.
 - Контроллеры: `app/controllers/planner/{index,view,save}.php`, `app/controllers/account/{index,trips,trip-delete}.php`.
 - Шаблоны: `templates/pages/planner/view.tpl`, `templates/pages/account/trips.tpl`, `templates/components/saved-trip-card.tpl`, `templates/components/account-pass.tpl`.
-- JS / CSS: `assets/js/modules/gear-planner.js`, `assets/css/sections/planner.css`, `assets/css/sections/account.css`.
+- JS / CSS: `public/assets/js/modules/gear-planner.js`, `public/assets/css/sections/planner.css`, `public/assets/css/sections/account.css`.

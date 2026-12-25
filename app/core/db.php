@@ -70,7 +70,7 @@ function assertSchemaIsUpToDate(PDO $pdo): void
 
     throw new RuntimeException(
         'Схема базы устарела: не применены миграции ' . implode(', ', $pending)
-        . '. Запустите php migrate.php (или /migrate.php?key=КЛЮЧ на сервере).'
+        . '. Запустите php migrate.php.'
     );
 }
 

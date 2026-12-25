@@ -170,14 +170,14 @@ formatUtcDateTime(string $utc, string $format = 'd.m.Y H:i'): string  // UTC и�
 | `templates/admin/pages/files/{list,view,check}.tpl` | страницы |
 | `templates/admin/components/file-thumb.tpl` | превью или иконка по типу |
 | `templates/admin/components/pagination.tpl` | пагинация с сохранением GET-фильтров |
-| `assets/css/blocks/file-*.css`, `pagination.css`, `meta-list.css`, `usage-list.css`, `check-group.css`, `back-link.css` | вёрстка |
-| `assets/js/modules/copy-link.js` | кнопка «Копировать ссылку» (`data-copy-link`) |
+| `public/assets/css/blocks/file-*.css`, `pagination.css`, `meta-list.css`, `usage-list.css`, `check-group.css`, `back-link.css` | вёрстка |
+| `public/assets/js/modules/copy-link.js` | кнопка «Копировать ссылку» (`data-copy-link`) |
 
 ## Ограничения
 
 - Не-картинки менеджер показывает (иконка по типу), но сервис загрузки
   пока принимает только изображения.
-- Проверка целостности сканирует весь `uploads/` за один запрос — на
+- Проверка целостности сканирует весь `public/uploads/` за один запрос — на
   десятках тысяч файлов её стоит перевести в фоновую задачу.
 - Архив «Скачать все» собирается через `ZipArchive` — нужно расширение
   `zip` (рекомендуемое, `suggest` в `composer.json`; видно в `/admin/system`).

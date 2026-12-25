@@ -43,7 +43,7 @@ sendMail()
 | `app/controllers/admin/smtp.php` | Раздел `/admin/smtp`: форма, проверка, сброс |
 | `app/validators/SmtpValidator.php` | `validateMailSettingsData()` — проверка формы |
 | `templates/admin/pages/smtp.tpl` | Разметка раздела |
-| `assets/js/modules/smtp-form.js` | Выключатель и кнопки готовых настроек |
+| `public/assets/js/modules/smtp-form.js` | Выключатель и кнопки готовых настроек |
 | `app/helpers/mail-logger.php` | `logEmail()` — файл письма с результатом |
 | `config/mail.php` | `MAIL_DEFAULTS` — умолчания чистой установки, `SMTP_PRESETS` — известные серверы |
 
@@ -192,8 +192,8 @@ docker compose exec webserver composer install
   как раньше держали `config/local.php`.
 - Раздел `/admin/smtp` доступен только админу (`requireAdmin()` в под-роутере),
   все три действия — POST с CSRF-проверкой.
-- `.htaccess` отдаёт 403 на `config/`, `storage/`, `vendor/`, `database/`
-  и `composer.json`/`composer.lock`.
+- `config/`, `storage/`, `vendor/` и `database/` лежат выше корня сайта
+  (`public/`) и из браузера недоступны.
 - Адреса проверяет PHPMailer (`addAddress`/`setFrom` отклоняют невалидные),
   заголовки и тему он кодирует сам — подстановка заголовков через `\r\n`
   невозможна.

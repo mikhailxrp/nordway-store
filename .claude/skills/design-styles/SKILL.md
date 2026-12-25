@@ -50,7 +50,7 @@ python3 .claude/skills/design-styles/scripts/fontfind.py info "Space Grotesk"
 - разметка по BEM, порядок сборки `base/` → `layouts/` → `blocks/` →
   `sections/` → `utils/`;
 - медиа-запросы вкладываются в селектор;
-- шрифты только локальные, в `assets/fonts/`, подключение через `@font-face`.
+- шрифты только локальные, в `public/assets/fonts/`, подключение через `@font-face`.
 
 Смена направления — это правка `base/vars.css` и, если направление того
 требует, `base/fonts.css`. Блоки трогаются только там, где направление

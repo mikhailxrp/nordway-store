@@ -20,7 +20,7 @@
 Сделай резервную копию базы:
 
 ```bash
-php -r '$p=new PDO("sqlite:database/database.sqlite"); $p->exec("VACUUM INTO \"database/database.sqlite.bak-release\"");'
+php -r '$p=new PDO("sqlite:storage/database/database.sqlite"); $p->exec("VACUUM INTO \"storage/database/database.sqlite.bak-release\"");'
 ```
 
 `VACUUM INTO`, а не `cp`: при работающем сайте простое копирование
@@ -33,7 +33,7 @@ php -r '$p=new PDO("sqlite:database/database.sqlite"); $p->exec("VACUUM INTO \"d
 Собери фактическую структуру:
 
 ```bash
-php -r '$p=new PDO("sqlite:database/database.sqlite"); foreach($p->query("SELECT name FROM sqlite_master WHERE type=\"table\" AND name NOT LIKE \"sqlite_%\"") as $t){ echo "\n", $t["name"], ":\n"; foreach($p->query("PRAGMA table_info(".$t["name"].")") as $c) echo "  ", $c["name"], "\n"; }'
+php -r '$p=new PDO("sqlite:storage/database/database.sqlite"); foreach($p->query("SELECT name FROM sqlite_master WHERE type=\"table\" AND name NOT LIKE \"sqlite_%\"") as $t){ echo "\n", $t["name"], ":\n"; foreach($p->query("PRAGMA table_info(".$t["name"].")") as $c) echo "  ", $c["name"], "\n"; }'
 ```
 
 Для каждой таблицы и каждой колонки проверь, что они используются: поищи имя
@@ -57,7 +57,7 @@ php -r '$p=new PDO("sqlite:database/database.sqlite"); foreach($p->query("SELECT
 После удаления проверь целостность:
 
 ```bash
-php -r '$p=new PDO("sqlite:database/database.sqlite"); $p->exec("PRAGMA foreign_keys = ON"); var_dump($p->query("PRAGMA foreign_key_check")->fetchAll()); echo $p->query("PRAGMA integrity_check")->fetchColumn(), "\n";'
+php -r '$p=new PDO("sqlite:storage/database/database.sqlite"); $p->exec("PRAGMA foreign_keys = ON"); var_dump($p->query("PRAGMA foreign_key_check")->fetchAll()); echo $p->query("PRAGMA integrity_check")->fetchColumn(), "\n";'
 ```
 
 ---
@@ -71,7 +71,7 @@ php -r '$p=new PDO("sqlite:database/database.sqlite"); $p->exec("PRAGMA foreign_
 **`YYYY_MM_DD_000000_init.sql`** — схема целиком, снятая с фактической базы:
 
 ```bash
-php -r '$p=new PDO("sqlite:database/database.sqlite"); foreach($p->query("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE \"sqlite_%\" AND name <> \"schema_migrations\" ORDER BY CASE type WHEN \"table\" THEN 0 ELSE 1 END") as $r) echo $r["sql"], ";\n\n";'
+php -r '$p=new PDO("sqlite:storage/database/database.sqlite"); foreach($p->query("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE \"sqlite_%\" AND name <> \"schema_migrations\" ORDER BY CASE type WHEN \"table\" THEN 0 ELSE 1 END") as $r) echo $r["sql"], ";\n\n";'
 ```
 
 Результат приведи в порядок руками: таблицы раньше индексов, таблица без
@@ -123,8 +123,8 @@ php bin/dump-schema.php
 и сидов, а не только существовать файлом.
 
 ```bash
-mv database/database.sqlite /tmp/release-check-current.sqlite
-rm -f database/database.sqlite-wal database/database.sqlite-shm
+mv storage/database/database.sqlite /tmp/release-check-current.sqlite
+rm -f storage/database/database.sqlite-wal storage/database/database.sqlite-shm
 php migrate.php
 php bin/seed.php
 ```
@@ -136,7 +136,7 @@ php bin/seed.php
 Затем реши с разработчиком, какая база уходит в поставку:
 
 - **собранная заново** — чистая, но файловый менеджер пуст и у записей нет обложек
-- **прежняя** — с демо-файлами в `uploads/` и обложками; тогда верни её
+- **прежняя** — с демо-файлами в `public/uploads/` и обложками; тогда верни её
   из `/tmp/release-check-current.sqlite`
 
 Что бы ни выбрали, в базе должна быть таблица `schema_migrations` ровно с двумя
@@ -166,5 +166,5 @@ php migrate.php --status
 - какая база уходит в поставку и почему
 - результат проверки из шага 5
 
-Напомни разработчику удалить `database/database.sqlite.bak-release`
+Напомни разработчику удалить `storage/database/database.sqlite.bak-release`
 после того, как он убедится, что всё в порядке.

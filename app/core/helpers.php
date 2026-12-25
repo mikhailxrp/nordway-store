@@ -67,7 +67,7 @@ URL статического ресурса с cache-busting-суффиксом 
 function asset(string $path): string
 {
     $path     = ltrim($path, '/');
-    $fullPath = ROOT . $path;
+    $fullPath = PUBLIC_ROOT . $path;
     $url      = HOST . $path;
 
     if (is_file($fullPath)) {

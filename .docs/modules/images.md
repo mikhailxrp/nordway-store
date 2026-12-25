@@ -46,8 +46,8 @@
 | `app/services/images.php` | нарезка, сохранение, удаление, данные для разметки |
 | `app/models/files.php` | SQL таблицы `files` |
 | `templates/components/responsive-image.tpl` | компонент картинки |
-| `assets/css/blocks/image-field.css` | поле загрузки в админке |
-| `uploads/.htaccess` | запрет выполнения и отдачи скриптов из загрузок |
+| `public/assets/css/blocks/image-field.css` | поле загрузки в админке |
+| `public/uploads/.htaccess` | запрет выполнения и отдачи скриптов из загрузок |
 
 ## Настройки — `config/images.php`
 
@@ -55,11 +55,11 @@
 |---|---|---|
 | `IMAGE_ALLOWED_TYPES` | `image/jpeg`, `image/png`, `image/webp` | форматы, принимаемые на загрузке (по содержимому) |
 | `IMAGE_ALLOWED_EXTENSIONS` | `jpg`, `jpeg`, `png`, `webp` | допустимые расширения исходного имени |
-| `IMAGE_MAX_UPLOAD_BYTES` | 10 МБ | предел веса; должен быть меньше `upload_max_filesize` (20M в `.htaccess` и `.user.ini`) |
+| `IMAGE_MAX_UPLOAD_BYTES` | 10 МБ | предел веса; должен быть меньше `upload_max_filesize` (20M в `public/.htaccess` и `public/.user.ini`) |
 | `IMAGE_MAX_SOURCE_PIXELS` | 25 Мп | защита от нехватки памяти: GD держит 4 байта на пиксель |
 | `IMAGE_DEFAULT_WEBP_QUALITY` | 80 | качество WebP, 0–100 |
 | `IMAGE_DENSITIES` | `[1, 2]` | плотности каждой версии |
-| `IMAGE_UPLOAD_DIR` | `uploads/` | корень загрузок относительно `ROOT` |
+| `IMAGE_UPLOAD_DIR` | `uploads/` | корень загрузок относительно `PUBLIC_ROOT` |
 | `IMAGE_PRESETS` | см. ниже | виды изображений проекта |
 
 Все версии сохраняются в WebP, какой бы формат ни загрузили; прозрачность
@@ -72,7 +72,7 @@ PNG и WebP сохраняется. Запасного JPEG нет: WebP пон�
 
 ```php
 'post_cover' => [
-    'module'       => 'blog',     // папка в uploads/ и files.module
+    'module'       => 'blog',     // папка в public/uploads/ и files.module
     'min_width'    => 400,        // меньше — отказ; обычно = самая мелкая версия в 1x
     'min_height'   => 300,
     'webp_quality' => 80,         // необязательно, иначе IMAGE_DEFAULT_WEBP_QUALITY
@@ -98,7 +98,7 @@ uploads/blog/2026/09/aac5cded34d3bdfe-card@2x.webp
 ```
 
 Имя случайное (`random_bytes`), исходное имя файла хранится только в БД.
-Пути в БД — относительно `ROOT`, ссылка собирается через `HOST`.
+Пути в БД — относительно `PUBLIC_ROOT`, ссылка собирается через `HOST`.
 
 Таблица `files` — см. `.docs/app/database-schema.md`. Поле `variants`:
 
@@ -132,7 +132,7 @@ deleteStoredImage(int $fileId): void                                      // ф�
 getImageVariant(?string $variantsJson, string $variantName): ?array       // ['src','srcset','width','height'] | null
 ```
 
-Функции для файлового менеджера (версии на диске, скан `uploads/`,
+Функции для файлового менеджера (версии на диске, скан `public/uploads/`,
 сверка с `files`) — в том же сервисе, описаны в `.docs/modules/file-manager.md`.
 
 Порядок в контроллере:
@@ -183,8 +183,8 @@ include ROOT . 'templates/components/responsive-image.tpl';
 - Тип определяется по содержимому (`finfo` + `getimagesize`), расширение
   проверяется отдельно; несовпадение — отказ.
 - Удаление файлов идёт только внутри `IMAGE_UPLOAD_DIR`, пути с `..` пропускаются.
-- `uploads/.htaccess` запрещает отдавать и выполнять скрипты; корневой
-  `.htaccess` и так закрывает все `.php`, кроме точек входа.
+- `public/uploads/.htaccess` запрещает отдавать и выполнять скрипты; `public/.htaccess`
+  и так закрывает все `.php`, кроме точек входа.
 - Запрос больше `post_max_size` PHP отдаёт с пустыми `$_POST`/`$_FILES`;
   `isPostTooLarge()` ловит это до проверки CSRF и показывает понятную ошибку.
 - Растягивание маленького исходника даёт мягкую картинку — это

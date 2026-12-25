@@ -21,7 +21,7 @@ Goal: keep JS code simple, modular, readable, and predictable for both manual de
 All JavaScript lives in:
 
 ```
-assets/js/
+public/assets/js/
 ├── main.js              ← entry point, imports and initializes all modules
 ├── modules/
 │   ├── modal.js         ← modal window logic
@@ -541,7 +541,7 @@ function closeModal(modal) {
 ## AI Rules
 
 AI must:
-- place every new functionality in its own module file in `assets/js/modules/`
+- place every new functionality in its own module file in `public/assets/js/modules/`
 - export an `init*` function from every module
 - import and call all init functions in `main.js`
 - guard against missing DOM elements at the start of every init function
@@ -569,7 +569,7 @@ AI must not:
 ## Definition of Done
 
 JavaScript is complete when:
-- each feature lives in its own module file in `assets/js/modules/`
+- each feature lives in its own module file in `public/assets/js/modules/`
 - each module exports an `init*` function
 - all modules are imported and initialized in `main.js` inside `DOMContentLoaded`
 - modules guard against missing elements on pages where they are not needed

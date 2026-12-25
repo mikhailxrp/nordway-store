@@ -17,12 +17,12 @@ git check-ignore -v config/local.php
 
 | Раздел | Что закрыто | Почему |
 |---|---|---|
-| Секреты и локальные настройки | `config/local.php`, `config/secrets.php`, `.env` и `.env.*` | ключи `SERVER_CHECK_KEY`, `MIGRATE_KEY`, адрес сайта, всё, что отличается между локалкой и сервером. Шаблоны `config/local.example.php`, `.env.example`, `.env.dist` — в git |
+| Секреты и локальные настройки | `config/local.php`, `config/secrets.php`, `.env` и `.env.*` | ключи `SERVER_CHECK_KEY`, адрес сайта, всё, что отличается между локалкой и сервером. Шаблоны `config/local.example.php`, `.env.example`, `.env.dist` — в git |
 | Ключи и сертификаты | `*.pem`, `*.key`, `*.ppk`, `*.p12`, `*.pfx`, `*.jks`, `id_rsa*`, `id_ed25519*`, `id_ecdsa*` | SSH-ключ выкладки создаётся в `~/.ssh/` (`/deploy-init`), но копия в папке проекта — частая случайность |
 | Пароли и токены инструментов | `.htpasswd`, `auth.json` (Composer), `.npmrc`, `.netrc`, `.pgpass` | в них лежат токены и пароли в открытом виде |
 | FTP/SFTP-плагины редакторов | `sftp-config.json`, `.ftpconfig`, `.ftpquota`, `deployment.xml` | там пароль сервера для ручной выкладки |
 | Базы данных | `*.sqlite`, `*.sqlite3`, `*.db` и их `-shm`, `-wal`, `-journal`; дампы `/*.sql` в корне | у каждой установки своя база с хешами паролей и настройками почты; схема — в `database/migrations/` и `database/schema.sql`, они в git |
-| Загрузки | `uploads/*`, кроме `.gitkeep` и `.htaccess` | файлы пользователей живут на сервере; `.htaccess` запрещает выполнять скрипты в папке |
+| Загрузки | `public/uploads/*`, кроме `.gitkeep` и `.htaccess` | файлы пользователей живут на сервере; `.htaccess` запрещает выполнять скрипты в папке |
 | Хранилище | всё внутри `storage/`, кроме `.gitkeep` и `.htaccess` в любой её папке | логи, письма со ссылками сброса пароля, резервные копии, временные файлы. Правило общее: новая папка в `storage/` закрыта сразу |
 | Архивы и копии | `*.zip`, `*.tar*`, `*.tgz`, `*.gz`, `*.7z`, `*.rar`, `*.bak*`, `*.orig`, `*.old`, `*.tmp`, `*.swp`, `*~` | выгрузки сайта и базы, копии перед правкой (`database.sqlite.bak-…`) |
 | Логи | `*.log`, `error_log` | `error_log` — так PHP на виртуальном хостинге пишет ошибки в папку скрипта |
@@ -39,7 +39,7 @@ git check-ignore -v config/local.php
 - `database/migrations/`, `database/schema.sql`, `database/seeds/` — схема
   и демо-контент, база собирается из них (`php migrate.php`).
 - `config/local.example.php` — шаблон локальных настроек без значений.
-- `uploads/.htaccess`, `storage/**/.htaccess` — защита папок от веба.
+- `public/uploads/.htaccess`, `storage/**/.htaccess` — защита папок от веба.
 - Отчёты `seo-audit-*.md` в корне и `.docs/security/` — история аудитов.
   На сервер они не выкладываются (`deploy/ignore`).
 

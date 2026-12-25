@@ -81,7 +81,7 @@ prototypes/
 ├── [page].html             ← страницы публичной части
 ├── admin/
 │   └── [page].html         ← страницы админки
-assets/
+public/assets/
 ├── css/
 │   ├── main.css        ← точка входа: @import всех файлов ниже
 │   ├── base/
@@ -105,8 +105,8 @@ assets/
 
 - Следуй `.docs/specs/html.md`
 - Каждая страница — полноценный HTML-документ с `<!DOCTYPE html>`
-- Подключение CSS: `<link rel="stylesheet" href="../assets/css/main.css">` (или `../../assets/css/main.css` для страниц в `admin/`)
-- Подключение JS: `<script type="module" src="../assets/js/main.js"></script>` (или `<script type="module" src="../../assets/js/main.js"></script>` для страниц в `admin/`)
+- Подключение CSS: `<link rel="stylesheet" href="../public/assets/css/main.css">` (или `../../public/assets/css/main.css` для страниц в `admin/`)
+- Подключение JS: `<script type="module" src="../public/assets/js/main.js"></script>` (или `<script type="module" src="../../public/assets/js/main.js"></script>` для страниц в `admin/`)
 - Семантические теги: `<header>`, `<main>`, `<nav>`, `<section>`, `<article>`, `<footer>`
 - Все изображения: `<img>` с `alt`
 - **Иерархия заголовков:** на каждой странице ровно один `<h1>` (главный смысловой заголовок страницы), далее `<h2>` для основных секций, `<h3>` для подразделов внутри секций. Пропускать уровни запрещено (нельзя `h1 → h3`). В компонентах (карточки, модалки) уровень заголовка определяется позицией компонента в общей иерархии страницы.
@@ -176,7 +176,7 @@ prototypes/
 ├── [список созданных .html файлов]
 ├── admin/
 │   └── [список созданных .html файлов]
-assets/
+public/assets/
 ├── css/ ([количество] файлов)
 ├── js/ ([количество] файлов)
 └── img/icons/

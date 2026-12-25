@@ -81,11 +81,11 @@ Based on the task description and architecture rules, derive the required files:
   - `app/validators/[EntityName]Validator.php`
 
 - If it involves new UI styles:
-  - `assets/css/blocks/[block-name].css`
+  - `public/assets/css/blocks/[block-name].css`
 
 - If it involves new JS behavior:
-  - `assets/js/modules/[feature-name].js`
-  - Import in `assets/js/main.js`
+  - `public/assets/js/modules/[feature-name].js`
+  - Import in `public/assets/js/main.js`
 
 - If it involves DB changes:
   - `database/migrations/YYYY_MM_DD_HHMMSS_[description].sql` (or `.php`)
@@ -150,8 +150,8 @@ Phase [N]
 - app/models/...
 - templates/...
 - config/routes.php
-- assets/css/blocks/...
-- assets/js/modules/...
+- public/assets/css/blocks/...
+- public/assets/js/modules/...
 - ...
 
 ## Out of scope

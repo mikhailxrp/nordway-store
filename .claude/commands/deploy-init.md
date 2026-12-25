@@ -48,7 +48,7 @@ remote `origin`, ветка `main` к нему привязана.
 > 1. **Хостинг или VPS с SSH-доступом.** Адрес сервера (хост), логин и порт
 >    SSH (обычно 22). Ищи в панели хостинга: «SSH-доступ», «Доступ по SSH».
 >    Если SSH надо включить — включи сейчас.
-> 2. **Домен сайта** и **папка сайта на сервере** (document root) — куда смотрит
+> 2. **Домен сайта** и **папка сайта на сервере** (корень сайта — `public/` внутри неё) — куда смотрит
 >    домен. Если не знаешь — найдём вместе.
 > 3. На сервере нужны **git** и **PHP 8.0+ в консоли** — проверю сам.
 >
@@ -66,7 +66,7 @@ remote `origin`, ветка `main` к нему привязана.
 2. **Репозитория нет** → объясни, что это, и после «да»:
    `git init -b main`.
 3. Проверь, что секреты не попадут в git:
-   - `git check-ignore -v config/local.php database/database.sqlite`
+   - `git check-ignore -v config/local.php storage/database/database.sqlite`
      — оба должны игнорироваться (правила в `.gitignore`);
    - если репозиторий уже был — `git ls-files config/local.php database/`
      не должен показать `local.php` или `*.sqlite`. Показал — остановись:
@@ -279,8 +279,8 @@ ssh -o BatchMode=yes <алиас> 'cd <папка сайта> && test -f config/
 
 Затем приведи его к виду для git-выкладки — покажи изменения до записи:
 - `define('SITE_URL', 'https://<домен>/');` — раскомментировать с реальным адресом;
-- `SERVER_CHECK_KEY` и `MIGRATE_KEY` — **закомментировать**: с SSH они не нужны,
-  а без них `/server-check.php` и `/migrate.php` закрыты из браузера.
+- `SERVER_CHECK_KEY` — **закомментировать**: с SSH он не нужен,
+  а без него `/server-check.php` закрыт из браузера.
 
 Правь через `sed` или перезаписью по SSH; после — `ssh <алиас> 'php -l <папка>/config/local.php'`.
 
@@ -288,7 +288,7 @@ ssh -o BatchMode=yes <алиас> 'cd <папка сайта> && test -f config/
 
 ## Этап 9 — Проверка сервера и сайта
 
-1. `ssh <алиас> 'cd <папка сайта> && <php> server-check.php --url=https://<домен>/ --no-color'`.
+1. `ssh <алиас> 'cd <папка сайта> && <php> public/server-check.php --url=https://<домен>/ --no-color'`.
    Разбери: «Ошибка» — чинить сейчас (права на папки, mod_rewrite, расширения —
    рецепты в самом отчёте); «Внимание» — объяснить и спросить.
 2. `curl -sI https://<домен>/` — ответ 200, нет 500.
@@ -320,7 +320,7 @@ ssh -o BatchMode=yes <алиас> 'cd <папка сайта> && test -f config/
 Читай вывод push: строки «remote: deploy: …» — там результат миграций.
 
 Журнал выкладок:   ssh <алиас> 'tail <папка сайта>/storage/logs/deploy.log'
-Проверка сервера:  ssh <алиас> 'cd <папка сайта> && <php> server-check.php'
+Проверка сервера:  ssh <алиас> 'cd <папка сайта> && <php> public/server-check.php'
 Перед крупной выкладкой — копия в /admin/backups.
 
 Правила — .docs/app/git-deploy.md

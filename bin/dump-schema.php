@@ -40,7 +40,7 @@ $objects = $pdo->query(
      ORDER BY tbl_name, CASE type WHEN 'table' THEN 0 WHEN 'index' THEN 1 ELSE 2 END, name"
 )->fetchAll();
 
-$dump = "-- Фактическая структура базы database/database.sqlite.\n"
+$dump = "-- Фактическая структура базы storage/database/database.sqlite.\n"
     . "--\n"
     . "-- Файл машинный: его выгружает php bin/dump-schema.php.\n"
     . "-- Руками не правится и миграцией не является — схему меняют\n"

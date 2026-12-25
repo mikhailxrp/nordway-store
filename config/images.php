@@ -25,7 +25,7 @@ define('IMAGE_ALLOWED_TYPES', ['image/jpeg', 'image/png', 'image/webp']);
 define('IMAGE_ALLOWED_EXTENSIONS', ['jpg', 'jpeg', 'png', 'webp']);
 
 // Предел веса загружаемого файла. Должен быть меньше upload_max_filesize
-// в .htaccess и .user.ini, иначе PHP отбросит файл раньше, чем мы его проверим.
+// в public/.htaccess и public/.user.ini, иначе PHP отбросит файл раньше, чем мы его проверим.
 define('IMAGE_MAX_UPLOAD_BYTES', 10 * 1024 * 1024);
 
 // Предел по площади исходника. GD разворачивает картинку в память
@@ -39,7 +39,7 @@ define('IMAGE_DEFAULT_WEBP_QUALITY', 80);
 // Плотности, в которых сохраняется каждая версия.
 define('IMAGE_DENSITIES', [1, 2]);
 
-// Корень загрузок относительно ROOT. Файлы раскладываются
+// Корень загрузок относительно PUBLIC_ROOT. Файлы раскладываются
 // как uploads/{module}/{ГГГГ}/{ММ}/{имя}-{версия}@{плотность}x.webp.
 define('IMAGE_UPLOAD_DIR', 'uploads/');
 

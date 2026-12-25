@@ -132,8 +132,8 @@
               месяцу:</p>
             <pre class="snippet"><code>uploads/blog/2026/09/aac5cded34d3bdfe-card@1x.webp
 uploads/blog/2026/09/aac5cded34d3bdfe-card@2x.webp
-uploads/blog/2026/09/aac5cded34d3bdfe-full@1x.webp
-uploads/blog/2026/09/aac5cded34d3bdfe-full@2x.webp</code></pre>
+public/uploads/blog/2026/09/aac5cded34d3bdfe-full@1x.webp
+public/uploads/blog/2026/09/aac5cded34d3bdfe-full@2x.webp</code></pre>
             <p>Это одна загруженная обложка записи: две версии по два файла. При удалении записи или замене обложки все
               четыре файла уходят с диска вместе со строкой в <code>files</code>.</p>
           </div>
@@ -180,7 +180,7 @@ uploads/blog/2026/09/aac5cded34d3bdfe-full@2x.webp</code></pre>
               </div>
               <div class="options__row">
                 <dt class="options__name">IMAGE_UPLOAD_DIR</dt>
-                <dd class="options__value">Корень загрузок, <code>uploads/</code>. Внутри — папки по модулю, году и
+                <dd class="options__value">Корень загрузок, <code>public/uploads/</code>. Внутри — папки по модулю, году и
                   месяцу.</dd>
               </div>
               <div class="options__row">
@@ -205,7 +205,7 @@ uploads/blog/2026/09/aac5cded34d3bdfe-full@2x.webp</code></pre>
             <p>Пресет — это описание одного вида изображений: обложка записи, фото товара, аватар. Внутри перечислены
               версии — по одной на каждое место, где картинка показывается в своём размере.</p>
             <pre class="snippet"><code>'post_cover' =&gt; [
-    'module'       =&gt; 'blog',     <span class="snippet__dim">// папка в uploads/ и раздел в файловом менеджере</span>
+    'module'       =&gt; 'blog',     <span class="snippet__dim">// папка в public/uploads/ и раздел в файловом менеджере</span>
     'min_width'    =&gt; 400,        <span class="snippet__dim">// меньше — отказ на загрузке</span>
     'min_height'   =&gt; 300,
     'webp_quality' =&gt; 85,         <span class="snippet__dim">// своё качество вместо общего</span>
@@ -286,7 +286,7 @@ uploads/blog/2026/09/aac5cded34d3bdfe-full@2x.webp</code></pre>
               <li><strong>Расширение <code>exif</code> желательно.</strong> Без него сервис работает, но фото с телефона
                 может лечь боком. Проверить, есть ли оно на сервере, можно страницей <a
                   href="server-check.html">проверки сервера</a> — там же контролируются GD с поддержкой WebP и права на
-                запись в <code>uploads/</code>.</li>
+                запись в <code>public/uploads/</code>.</li>
               <li><strong>Запрос тяжелее <code>post_max_size</code></strong> приходит в PHP с пустой формой. Этот случай
                 отлавливается отдельно, чтобы вместо непонятного поведения показать «файл слишком большой».</li>
               <li><strong>Картинки, загруженные до перехода на WebP,</strong> остаются в JPEG или PNG: пути хранятся

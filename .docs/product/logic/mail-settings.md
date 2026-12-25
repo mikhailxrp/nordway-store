@@ -97,14 +97,14 @@
 | Сервисы | `app/services/mail-settings.php`, `app/services/mail.php` |
 | Модель | `app/models/settings.php` (таблица `settings`) |
 | Шаблон | `templates/admin/pages/smtp.tpl` |
-| JS | `assets/js/modules/smtp-form.js` |
+| JS | `public/assets/js/modules/smtp-form.js` |
 | Список серверов и умолчания | `SMTP_PRESETS`, `MAIL_DEFAULTS` в `config/mail.php` |
 
 ---
 
 ## Ограничения
 
-- Пароль SMTP лежит в базе в открытом виде. Файл базы закрыт `.htaccess`,
+- Пароль SMTP лежит в базе в открытом виде. Файл базы лежит вне корня сайта,
   но копия базы уносит пароль с собой — см. «Безопасность»
   в `.docs/integrations/smtp.md`.
 - Отправка синхронная: неотвечающий сервер задерживает запрос
