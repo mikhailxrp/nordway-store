@@ -32,7 +32,8 @@ const BACKUP_KIND_LABELS = [
 const BACKUP_NAME_PATTERN = '/^[A-Za-z0-9][A-Za-z0-9._-]{0,150}\.zip$/';
 
 // Сегмент пути внутри uploads/ в архиве: без «..», скрытых файлов и экзотики.
-const BACKUP_PATH_SEGMENT_PATTERN = '/^[A-Za-z0-9_][A-Za-z0-9._-]{0,200}$/';
+// @ нужен обязательно: он есть в имени каждой версии картинки (…-card@2x.webp).
+const BACKUP_PATH_SEGMENT_PATTERN = '/^[A-Za-z0-9_][A-Za-z0-9._@-]{0,200}$/';
 
 const BACKUP_MANIFEST_MAX_BYTES = 1024 * 1024;
 
